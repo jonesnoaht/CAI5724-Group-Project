@@ -1,0 +1,38 @@
+# Close to Home — configuration template
+# Copy this file to config.yaml and fill in your values.
+# Never commit config.yaml to GitHub (it may contain API keys).
+
+llm:
+  # Provider: "openai" or "anthropic" or "mock" (offline testing without API keys)
+  provider: mock
+  model: gpt-4o-mini
+  temperature: 0.2
+  max_tokens: 1000
+  # api_key: sk-...   # set via environment variable CLOSE_TO_HOME_LLM_KEY instead
+
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  # For biomedical domain, consider: emilyalsentzer/Bio_ClinicalBERT
+
+clinicaltrials:
+  api_base: https://clinicaltrials.gov/api/v2/studies
+  # Query for recruiting U.S. oncology trials
+  condition: cancer
+  recruitment_status: RECRUITING
+  location_country: US
+  page_size: 100
+  # Cache snapshot locally so demos don't depend on live API
+  snapshot_dir: .trial_snapshot
+
+search:
+  default_radius_miles: 100
+  max_results_shown: 10
+
+readability:
+  target_grade: 8
+  max_grade: 8
+  # Automatically rewrite if Flesch-Kincaid grade exceeds max_grade
+
+ui:
+  app_title: Close to Home — Clinical Trial Matching
+  speech_enabled_after_selection: true   # patient screen speech only post-selection

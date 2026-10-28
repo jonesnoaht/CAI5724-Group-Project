@@ -1,0 +1,633 @@
+/* Close to Home — Custom CSS */
+:root {
+    --cth-bg: __CTH_BG__;
+    --cth-card: __CTH_CARD__;
+    --cth-text: __CTH_TEXT__;
+    --cth-muted: __CTH_MUTED__;
+    --cth-primary: __CTH_PRIMARY__;
+    --cth-primary-dark: __CTH_PRIMARY_DARK__;
+    --cth-accent: __CTH_ACCENT__;
+    --cth-ribbon: __CTH_RIBBON__;
+    --cth-border: __CTH_BORDER__;
+    --cth-success: __CTH_SUCCESS__;
+    --cth-warning: __CTH_WARNING__;
+    --cth-danger: __CTH_DANGER__;
+    --cth-surface: __CTH_SURFACE__;
+    --cth-gradient: __CTH_GRADIENT__;
+    --cth-logo-bg: __CTH_LOGO_BG__;
+}
+
+/* ---------- Logo container at top of page ---------- */
+.stImage {
+    display: flex;
+    justify-content: center;
+    margin: 1rem 0;
+}
+
+.stImage img {
+    background: var(--cth-logo-bg);
+    border-radius: 12px;
+    padding: 1rem;
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.stApp {
+    background: var(--cth-bg);
+    color: var(--cth-text);
+}
+
+/* Hide Streamlit chrome */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header {visibility: hidden;}
+
+/* ---------- High contrast text enforcement (both modes) ---------- */
+.stMarkdown, .stText, .stCaption, .stAlert, .stInfo, .stSuccess, .stWarning, .stError,
+.stTextInput > label, .stNumberInput > label, .stSelectbox > label, .stTextArea > label,
+.stFileUploader > label, .stCheckbox > label, .stRadio > label,
+.stMetric > label, .stMetric > div,
+h1, h2, h3, h4, h5, h6, p, span, li, td, th {
+    color: var(--cth-text) !important;
+}
+
+/* Section labels and headings - bright and clear */
+.cth-section {
+    color: var(--cth-text) !important;
+    font-weight: 800 !important;
+}
+.cth-section-dot {
+    background: var(--cth-primary) !important;
+}
+
+/* Badges - high contrast text */
+.cth-badge {
+    color: var(--cth-text) !important;
+    font-weight: 700 !important;
+}
+
+/* Placeholder text - readable but muted */
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: var(--cth-muted) !important;
+    opacity: 0.8 !important;
+}
+
+/* Sidebar text */
+section[data-testid="stSidebar"] .stMarkdown,
+section[data-testid="stSidebar"] .stText,
+section[data-testid="stSidebar"] label {
+    color: var(--cth-text) !important;
+}
+
+/* Container text enforcement */
+div[data-testid="stMarkdownContainer"],
+div[data-testid="stTextContainer"],
+div[data-testid="stCaptionContainer"] {
+    color: var(--cth-text) !important;
+}
+
+/* ---------- Hero section ---------- */
+.cth-hero {
+    background: var(--cth-primary);
+    padding: 3rem 2rem;
+    border-radius: 24px;
+    color: white;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px -6px rgba(0,0,0,0.12);
+}
+.cth-hero::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
+}
+.cth-hero .hero-content {
+    position: relative;
+    z-index: 1;
+}
+.cth-hero .ribbon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.2rem;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+.cth-hero img {
+    display: block;
+    margin: 0 auto 1rem;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+}
+
+/* Hero header text — explicit white for high contrast on navy background */
+.cth-hero h1,
+.cth-hero h2,
+.cth-hero h3,
+.cth-hero h4,
+.cth-hero p,
+.cth-hero span,
+.cth-hero .ribbon-badge,
+.cth-hero a {
+    color: white !important;
+    opacity: 1 !important;
+}
+
+.cth-hero h1 {
+    margin: 0 0 0.75rem;
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+.cth-hero p {
+    margin: 0;
+    font-size: 1.25rem;
+    opacity: 0.95;
+    font-weight: 400;
+}
+
+/* ---------- Stat badges row ---------- */
+.cth-stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+.cth-stat {
+    flex: 1;
+    min-width: 140px;
+    background: var(--cth-card);
+    border: 1px solid var(--cth-border);
+    border-radius: 16px;
+    padding: 1.25rem 1rem;
+    box-shadow: 0 4px 12px -4px rgba(0,0,0,0.05);
+    transition: transform 0.2s, border-color 0.2s;
+}
+.cth-stat:hover {
+    transform: translateY(-2px);
+    border-color: var(--cth-primary);
+}
+.cth-stat .value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--cth-primary);
+    line-height: 1.1;
+}
+.cth-stat .label {
+    font-size: 0.75rem;
+    color: var(--cth-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.35rem;
+    font-weight: 600;
+}
+
+/* ---------- Section labels ---------- */
+.cth-section {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--cth-muted);
+    margin: 1.75rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.cth-section-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--cth-primary);
+    border-radius: 50%;
+}
+
+/* ---------- Cards ---------- */
+.cth-card {
+    background: var(--cth-card);
+    border: 1px solid var(--cth-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 4px 12px -4px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.cth-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -6px rgba(0,0,0,0.1);
+    border-color: var(--cth-primary);
+}
+.cth-card h3, .cth-card h4 {
+    margin-top: 0;
+    color: var(--cth-text);
+}
+
+/* ---------- Badges ---------- */
+.cth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin: 0.25rem 0.5rem 0.25rem 0;
+    border: 1px solid var(--cth-border);
+    background: var(--cth-surface);
+    color: var(--cth-text);
+}
+.cth-badge.primary { background: var(--cth-primary); color: white; border: none; }
+.cth-badge.ribbon { background: var(--cth-ribbon); color: white; border: none; }
+.cth-badge.met { background: var(--cth-success); color: white; border: none; }
+.cth-badge.notmet { background: var(--cth-danger); color: white; border: none; }
+.cth-badge.uncertain { background: var(--cth-warning); color: var(--cth-text); border: none; }
+.cth-badge.live {
+    background: var(--cth-success);
+    color: white;
+    border: none;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+
+/* ---------- Metric cards ---------- */
+.cth-metric {
+    background: var(--cth-card);
+    border: 1px solid var(--cth-border);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+}
+.cth-metric .value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--cth-primary);
+}
+.cth-metric .label {
+    font-size: 0.7rem;
+    color: var(--cth-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.25rem;
+    font-weight: 700;
+}
+
+/* ---------- Buttons ---------- */
+.stButton > button {
+    background: var(--cth-primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.65rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    box-shadow: 0 4px 6px -2px rgba(0,0,0,0.1);
+}
+.stButton > button:hover {
+    transform: translateY(-1px);
+    background: var(--cth-primary-dark);
+    box-shadow: 0 8px 16px -4px rgba(0,0,0,0.15);
+}
+.stButton.secondary > button {
+    background: transparent;
+    color: var(--cth-text);
+    border: 1px solid var(--cth-border);
+}
+.stButton.secondary > button:hover {
+    background: var(--cth-surface);
+}
+
+/* ---------- Progress / confidence ---------- */
+.cth-progress-track {
+    height: 6px;
+    background: var(--cth-border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 0.5rem 0 0.25rem;
+}
+.cth-progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+}
+
+/* ---------- File uploader ---------- */
+.stFileUploader > section > div {
+    border: 2px dashed var(--cth-border);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    background: var(--cth-surface);
+    transition: all 0.2s;
+}
+.stFileUploader > section > div:hover {
+    border-color: var(--cth-primary);
+    background: rgba(14, 165, 233, 0.05);
+}
+
+/* ---------- Tabs ---------- */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0.5rem;
+    background: var(--cth-surface);
+    padding: 0.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--cth-border);
+}
+.stTabs [data-baseweb="tab"] {
+    background: transparent;
+    border-radius: 8px;
+    color: var(--cth-muted);
+    font-weight: 600;
+}
+.stTabs [aria-selected="true"] {
+    background: var(--cth-card);
+    color: var(--cth-primary);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+/* ---------- Native widget dark-mode overrides ---------- */
+/* Inputs */
+.stTextInput > div > div > input,
+.stNumberInput > div > div > input,
+.stTextArea > div > div > textarea,
+.stSelectbox > div > div > div,
+.stMultiSelect > div > div {
+    background-color: var(--cth-card) !important;
+    color: var(--cth-text) !important;
+    border: 1px solid var(--cth-border) !important;
+    border-radius: 8px !important;
+}
+.stTextInput > div > div > input::placeholder,
+.stTextArea > div > div > textarea::placeholder {
+    color: var(--cth-muted) !important;
+    opacity: 0.7 !important;
+}
+
+/* File uploader */
+.stFileUploader > section > div {
+    background-color: var(--cth-surface) !important;
+    border: 2px dashed var(--cth-border) !important;
+    color: var(--cth-text) !important;
+    border-radius: 12px !important;
+}
+.stFileUploader > section > div:hover {
+    border-color: var(--cth-primary) !important;
+    background: rgba(14, 165, 233, 0.08) !important;
+}
+
+/* Checkboxes and radios */
+.stCheckbox > label,
+.stRadio > label {
+    color: var(--cth-text) !important;
+}
+.stCheckbox > div > div,
+.stRadio > div > div > div > label {
+    background-color: var(--cth-card) !important;
+    border: 1px solid var(--cth-border) !important;
+    border-radius: 6px !important;
+}
+
+/* Buttons (native Streamlit) */
+.stButton > button {
+    background: var(--cth-primary) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 0.65rem 1.5rem !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    transition: all 0.2s !important;
+    box-shadow: 0 4px 6px -2px rgba(0,0,0,0.1) !important;
+}
+.stButton > button,
+.stButton > button *,
+.stButton > button p,
+.stButton > button span {
+    color: white !important;
+}
+.stButton > button:hover {
+    transform: translateY(-1px) !important;
+    background: var(--cth-primary-dark) !important;
+    box-shadow: 0 8px 16px -4px rgba(0,0,0,0.15) !important;
+}
+.stButton > button:hover *,
+.stButton > button:hover p,
+.stButton > button:hover span {
+    color: white !important;
+}
+
+/* Metric labels/values */
+.stMetric > label {
+    color: var(--cth-muted) !important;
+}
+.stMetric > div {
+    color: var(--cth-text) !important;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: var(--cth-card) !important;
+    border-right: 1px solid var(--cth-border) !important;
+}
+section[data-testid="stSidebar"] .stMarkdown {
+    color: var(--cth-text) !important;
+}
+
+/* Sidebar buttons - high contrast in both modes */
+section[data-testid="stSidebar"] .stButton > button {
+    background: var(--cth-primary) !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+}
+section[data-testid="stSidebar"] .stButton > button,
+section[data-testid="stSidebar"] .stButton > button *,
+section[data-testid="stSidebar"] .stButton > button p,
+section[data-testid="stSidebar"] .stButton > button span {
+    color: white !important;
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+    background: var(--cth-primary-dark) !important;
+}
+section[data-testid="stSidebar"] .stButton > button:hover *,
+section[data-testid="stSidebar"] .stButton > button:hover p,
+section[data-testid="stSidebar"] .stButton > button:hover span {
+    color: white !important;
+}
+
+/* Expander */
+.streamlit-expanderHeader {
+    background-color: var(--cth-surface) !important;
+    color: var(--cth-text) !important;
+    border: 1px solid var(--cth-border) !important;
+    border-radius: 8px !important;
+}
+.streamlit-expanderContent {
+    background-color: var(--cth-card) !important;
+    border: 1px solid var(--cth-border) !important;
+    border-top: none !important;
+    border-radius: 0 0 8px 8px !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    background: var(--cth-surface) !important;
+    border: 1px solid var(--cth-border) !important;
+}
+.stTabs [data-baseweb="tab"] {
+    color: var(--cth-muted) !important;
+}
+.stTabs [aria-selected="true"] {
+    color: var(--cth-primary) !important;
+    background: var(--cth-card) !important;
+}
+
+/* Download button */
+.stDownloadButton > button {
+    background: var(--cth-primary) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 10px !important;
+}
+.stDownloadButton > button:hover {
+    background: var(--cth-primary-dark) !important;
+}
+
+/* ---------- Map clarification ---------- */
+/* Folium uses OpenStreetMap / CartoDB Positron tiles by default — no API key required. */
+
+/* ---------- Theme toggle ---------- */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: var(--cth-card);
+    border: 1px solid var(--cth-border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Selected card state ---------- */
+.cth-card.selected {
+    border: 3px solid var(--cth-primary) !important;
+    background: rgba(14, 165, 233, 0.12) !important;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.25) !important;
+}
+
+/* ---------- Toggle button styling ---------- */
+div.toggle-btn > button {
+    width: 100% !important;
+    padding: 0.85rem 1rem !important;
+    font-weight: 800 !important;
+    font-size: 0.95rem !important;
+    border-radius: 10px !important;
+    border: 2px solid var(--cth-border) !important;
+    background: var(--cth-card) !important;
+    color: var(--cth-text) !important;
+    transition: all 0.2s !important;
+}
+div.toggle-btn > button:hover {
+    border-color: var(--cth-primary) !important;
+    background: rgba(14, 165, 233, 0.08) !important;
+}
+div.toggle-btn.selected > button {
+    background: var(--cth-primary) !important;
+    color: white !important;
+    border-color: var(--cth-primary) !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3) !important;
+}
+
+/* ---------- Dark mode contrast fixes ---------- */
+/* Force all text to use theme colors with high contrast */
+.stMarkdown, .stText, .stCaption, .stAlert, .stInfo, .stSuccess, .stWarning, .stError {
+    color: var(--cth-text) !important;
+}
+
+/* Patient details and all text elements */
+.stTextInput > label, .stNumberInput > label, .stSelectbox > label, .stTextArea > label,
+.stFileUploader > label, .stCheckbox > label, .stRadio > label {
+    color: var(--cth-text) !important;
+    font-weight: 600 !important;
+}
+
+/* Make section labels brighter */
+.cth-section {
+    color: var(--cth-text) !important;
+}
+.cth-section-dot {
+    background: var(--cth-primary) !important;
+}
+
+/* Ensure headings are bright */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--cth-text) !important;
+}
+
+/* Make muted text lighter for dark mode readability */
+.cth-badge {
+    color: var(--cth-text) !important;
+}
+
+/* Input placeholders */
+.stTextInput input::placeholder, .stTextArea textarea::placeholder {
+    color: var(--cth-muted) !important;
+    opacity: 0.7 !important;
+}
+
+/* Sidebar text */
+section[data-testid="stSidebar"] .stMarkdown,
+section[data-testid="stSidebar"] .stText,
+section[data-testid="stSidebar"] label {
+    color: var(--cth-text) !important;
+}
+
+/* Caption text */
+.stCaption {
+    color: var(--cth-muted) !important;
+    opacity: 0.9 !important;
+}
+
+/* Success/warning/info alerts */
+.stAlert > div {
+    color: var(--cth-text) !important;
+}
+
+/* Ensure metric values and labels are readable */
+.stMetric [data-testid="stMetricValue"],
+.stMetric [data-testid="stMetricLabel"] {
+    color: var(--cth-text) !important;
+}
+
+/* Override any remaining low-contrast text */
+* {
+    box-sizing: border-box;
+}
+
+/* Force high contrast on all text not explicitly styled */
+p, span, div, li, td, th {
+    /* Only apply if no explicit color set */
+}
+
+/* Make all streamlit text containers use theme text color */
+div[data-testid="stMarkdownContainer"],
+div[data-testid="stTextContainer"],
+div[data-testid="stCaptionContainer"] {
+    color: var(--cth-text) !important;
+}

@@ -1,0 +1,7 @@
+{
+  "vignette_id": "example_001",
+  "patient_notes": "62-year-old female with newly diagnosed stage IIIA non-small cell lung cancer, ECOG 1, EGFR mutation positive. Lives in Gainesville, FL. No prior systemic therapies. Comorbidities: hypertension, type 2 diabetes. Key labs: hemoglobin 12.1 g/dL, creatinine 0.9 mg/dL. Willing to travel up to 100 miles.",
+  "expected_match": "NCT00000003",
+  "expected_not_match": "NCT00000002",
+  "notes": "Synthetic example for offline development. Not real patient data."
+}
