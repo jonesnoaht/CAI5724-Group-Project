@@ -230,3 +230,97 @@ def expanded_access(
             raise ValueError("A supplied public-list entry needs provenance")
         suggestions.append(AccessSuggestion(entry))
     return tuple(suggestions)
+
+
+@dataclass(frozen=True)
+class SourceSpan:
+    start: int
+    end: int
+    text: str
+
+    def __post_init__(self):
+        if (
+            type(self.start) is not int
+            or type(self.end) is not int
+            or not isinstance(self.text, str)
+            or self.start < 0
+            or self.end <= self.start
+            or self.end - self.start != len(self.text)
+        ):
+            raise ValueError("Invalid source span")
+
+
+@dataclass(frozen=True)
+class IntakeCandidate:
+    field: str
+    fact: Fact
+    span: SourceSpan
+
+
+def _intake_digits(value):
+    return bool(value) and all("0" <= char <= "9" for char in value)
+
+
+def _intake_decimal(value):
+    parts = value.split(".")
+    return len(parts) in (1, 2) and all(
+        _intake_digits(part) for part in parts
+    )
+
+
+def _intake_statement(line):
+    if line.startswith("Age: ") and line.endswith(" years."):
+        value = line[len("Age: "):-len(" years.")]
+        if _intake_digits(value):
+            return "age_years", Decimal(value), "years"
+    elif line.startswith("Creatinine: ") and line.endswith(" mg/dL."):
+        value = line[len("Creatinine: "):-len(" mg/dL.")]
+        if _intake_decimal(value):
+            return "creatinine", Decimal(value), "mg/dL"
+    elif line.startswith("Medication mention: ") and line.endswith("."):
+        value = line[len("Medication mention: "):-1]
+        letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        if (
+            value
+            and value[0] in letters
+            and value[-1] in letters
+            and all(char in letters + " -" for char in value)
+        ):
+            return "medication_mention", value, None
+    return None
+
+
+def extract_plain_text(
+    text: str, source: Source, *, synthetic: bool,
+) -> tuple[IntakeCandidate, ...]:
+    if synthetic is not True:
+        raise ValueError("This slice accepts synthetic fixtures only")
+    if not isinstance(text, str):
+        raise TypeError("Plain-text intake requires a string")
+    if not isinstance(source, Source):
+        raise ValueError("Plain-text intake requires source attribution")
+    candidates = []
+    offset = 0
+    for segment in text.split("\n"):
+        line = segment[:-1] if segment.endswith("\r") else segment
+        parsed = _intake_statement(line)
+        if parsed is not None:
+            field, value, unit = parsed
+            span = SourceSpan(offset, offset + len(line), line)
+            fact = Fact(
+                value, unit, "mention", replace(source, span=span.text),
+            )
+            candidates.append(IntakeCandidate(field, fact, span))
+        offset += len(segment) + 1
+    conflicting = set()
+    for field in ("age_years", "creatinine"):
+        values = {
+            item.fact.value for item in candidates if item.field == field
+        }
+        if len(values) > 1:
+            conflicting.add(field)
+    return tuple(
+        replace(item, fact=replace(item.fact, conflict=True))
+        if item.field in conflicting else item
+        for item in candidates
+    )
