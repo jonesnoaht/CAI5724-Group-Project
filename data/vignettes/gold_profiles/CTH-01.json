@@ -1,0 +1,126 @@
+{
+  "vignette_id": "CTH-01",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 67,
+    "sex": "Female",
+    "location_city": "Glasgow",
+    "location_state": "MT",
+    "search_radius_miles": 1000,
+    "diagnosis": "Non-small cell lung cancer, adenocarcinoma",
+    "icd_10_cm": "C34.12",
+    "cancer_type": "lung",
+    "stage": "IVB",
+    "disease_status": "metastatic, progressed on osimertinib",
+    "biomarkers": [
+      "EGFR: exon 19 deletion",
+      "EGFR_C797S: detected (ctDNA, post-progression)",
+      "EGFR_T790M: not detected",
+      "MET_amplification: not detected",
+      "ALK/ROS1/RET/BRAF/HER2: not detected",
+      "PD-L1_TPS: 5%"
+    ],
+    "performance_status": "1",
+    "prior_therapies": [
+      "osimertinib"
+    ],
+    "comorbidities": [
+      "hypothyroidism",
+      "GERD",
+      "osteopenia"
+    ],
+    "key_labs": {
+      "ANC_10e9_L": "3.2",
+      "hemoglobin_g_dL": "11.8",
+      "platelets_10e9_L": "210",
+      "creatinine_mg_dL": "0.8",
+      "eGFR_mL_min": "76",
+      "bilirubin_mg_dL": "0.6",
+      "AST_U_L": "28",
+      "ALT_U_L": "24",
+      "albumin_g_dL": "3.9",
+      "QTcF_ms": "438"
+    },
+    "missing_fields": [
+      "LVEF",
+      "willingness to provide tissue/biopsy"
+    ],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 67,
+      "sex": "female",
+      "city": "Glasgow",
+      "state": "MT",
+      "zip": "59230",
+      "search_radius_miles": 1000
+    },
+    "vitals": {
+      "height_cm": 160,
+      "weight_kg": 58,
+      "bp": "132/78"
+    },
+    "diagnosis": {
+      "primary": "Non-small cell lung cancer, adenocarcinoma",
+      "icd10": "C34.12",
+      "stage": "IVB",
+      "date_dx": "2024-08",
+      "metastatic_sites": [
+        "bone (T10, right iliac)",
+        "contralateral lung"
+      ],
+      "cns_metastases": "none (MRI 2026-09-18)"
+    },
+    "biomarkers": {
+      "EGFR": "exon 19 deletion",
+      "EGFR_C797S": "detected (ctDNA, post-progression)",
+      "EGFR_T790M": "not detected",
+      "MET_amplification": "not detected",
+      "ALK/ROS1/RET/BRAF/HER2": "not detected",
+      "PD-L1_TPS": "5%"
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "osimertinib",
+        "setting": "metastatic",
+        "start": "2024-09",
+        "end": "2026-10-10",
+        "best_response": "PR",
+        "reason_stopped": "progression"
+      }
+    ],
+    "performance_status": {
+      "ecog": 1
+    },
+    "labs": {
+      "date": "2026-10-14",
+      "ANC_10e9_L": 3.2,
+      "hemoglobin_g_dL": 11.8,
+      "platelets_10e9_L": 210,
+      "creatinine_mg_dL": 0.8,
+      "eGFR_mL_min": 76,
+      "bilirubin_mg_dL": 0.6,
+      "AST_U_L": 28,
+      "ALT_U_L": 24,
+      "albumin_g_dL": 3.9,
+      "QTcF_ms": 438,
+      "LVEF_pct": null
+    },
+    "comorbidities": [
+      "hypothyroidism",
+      "GERD",
+      "osteopenia"
+    ],
+    "medications": [
+      "levothyroxine 75 mcg daily",
+      "omeprazole 20 mg daily"
+    ],
+    "measurable_disease": "yes - LUL mass 3.4 cm",
+    "missing_fields": [
+      "LVEF",
+      "willingness to provide tissue/biopsy"
+    ]
+  }
+}

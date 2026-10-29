@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-01",
+  "input_format": "clinician_narrative",
+  "patient_notes": "ONCOLOGY PROGRESS NOTE - Northeast Montana Community Clinic (Glasgow, MT)\nDate: 10/16/2026\n\n67 y/o F, never smoker, w/ stage IVB lung adenocarcinoma (LUL primary, bone mets T10 + R iliac, contralateral lung nodules), EGFR exon 19 del, dx 08/2024. On osimertinib 80 mg daily 1L since 09/2024 with good PR. CT 09/12/2026 shows PD: LUL mass now 3.4 cm (was 2.1), 2 new RLL nodules. Brain MRI 09/18/2026 negative.\n\nGuardant360 (drawn 09/22/2026, after progression): EGFR ex19del (VAF 6.1%), EGFR C797S (VAF 2.3%), T790M NOT detected. No MET amp, no ALK/ROS1/RET/BRAF/HER2 alterations. PD-L1 TPS 5% (original bx).\nNo other systemic therapy ever received. No chemo. No XRT.\n\nECOG 1 - still does her own housework, tired by afternoon. Pt estimated survival per my judgment well over 6 months.\nPMH: hypothyroidism (levothyroxine 75 mcg), GERD on omeprazole 20 mg daily x years, osteopenia. No hx ILD/pneumonitis. No cardiac hx. No hx other cancer.\nHt 160 cm, Wt 58 kg. BP 132/78.\nLabs 10/14/2026: WBC 5.8, ANC 3.2, Hgb 11.8, Plt 210, Cr 0.8, eGFR 76 (CKD-EPI), T bili 0.6, AST 28, ALT 24, Alb 3.9. ECG 10/14: NSR, QTcF 438 ms. No echo on file.\n\nPlan: osimertinib stopped 10/10/2026. Discussed carboplatin/pemetrexed +/- amivantamab locally vs trial. Pt is interested in a trial that targets the C797S change. Lives in Glasgow MT; daughter in Billings. Pt says she will travel \"up to about 1,000 miles if it's worth it\" with daughter's help.",
+  "structured_input": null,
+  "expected_match": [
+    "NCT06567015",
+    "NCT05785741"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-01.json",
+  "notes": "Synthetic, fictional patient (Margaret (synthetic)). NSCLC, EGFR exon 19 deletion, post-osimertinib. Not real patient data."
+}

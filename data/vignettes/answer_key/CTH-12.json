@@ -1,0 +1,177 @@
+{
+  "vignette_id": "CTH-12",
+  "pseudonym": "Carol (synthetic)",
+  "tumor": "BRAF V600E melanoma with untreated brain metastases after adjuvant nivolumab",
+  "input_format": "structured_json",
+  "search_radius_miles": 300,
+  "tests": [
+    "values exactly at thresholds (ANC 1.5, dexamethasone 2 mg)",
+    "creatinine expressed as x ULN vs CrCl",
+    "rural Appalachia but a cooperative-group trial site 64 mi away"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT04511013",
+      "title": "Encorafenib + Binimetinib + Nivolumab vs Ipilimumab + Nivolumab in BRAF-V600 Melanoma With Brain Metastases (SWOG S2000)",
+      "phase": "Phase 2",
+      "sponsor": "SWOG Cancer Research Network",
+      "url": "https://clinicaltrials.gov/study/NCT04511013",
+      "record_last_updated": "2026-09-15",
+      "us_sites_total": 331,
+      "us_sites_recruiting": 303,
+      "nearest_recruiting_site": "Strecker Cancer Center-Belpre, Belpre, OH",
+      "nearest_site_miles_straight_line": 64,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 1,
+      "rationale": "Cooperative-group study for BRAF V600 melanoma brain metastases with no prior systemic therapy for metastatic disease; adjuvant nivolumab is permitted. ANC sits exactly at the 1,500 threshold. Belpre, OH ~64 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Melanoma metastatic to brain; non-uveal primary",
+          "status": "met",
+          "evidence": "cutaneous primary"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "BRAF V600 mutation by CLIA lab",
+          "status": "met",
+          "evidence": "V600E"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "At least 1 measurable brain metastasis >= 0.5 cm not irradiated",
+          "status": "met",
+          "evidence": "1.1 cm and 0.7 cm, no radiation"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Dexamethasone <= 8 mg/day for >= 7 days",
+          "status": "met",
+          "evidence": "2 mg x 10 days"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Zubrod (ECOG) <= 2",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC >= 1,500/mcL",
+          "status": "met",
+          "evidence": "1.5 x10^9/L = 1,500 (exactly at threshold)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Hgb >= 8, Plt >= 75k, bili <= 1.5x ULN, AST/ALT <= 2.5x ULN",
+          "status": "met",
+          "evidence": "within limits"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Creatinine <= 2.0x ULN",
+          "status": "met",
+          "evidence": "1.4 / 1.1 = 1.27x ULN"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior systemic therapy for metastatic disease (adjuvant allowed if relapsed)",
+          "status": "met",
+          "evidence": "adjuvant nivolumab only"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Grade 3-4 irAE needing > 12 weeks of steroids",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Planning hormonal contraception",
+          "status": "met",
+          "evidence": "postmenopausal"
+        }
+      ]
+    },
+    {
+      "nct": "NCT05026983",
+      "title": "Binimetinib and Encorafenib for Metastatic Melanoma and CNS Metastases",
+      "phase": "Phase 2",
+      "sponsor": "M.D. Anderson Cancer Center",
+      "url": "https://clinicaltrials.gov/study/NCT05026983",
+      "record_last_updated": "2026-04-16",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "M D Anderson Cancer Center, Houston, TX",
+      "nearest_site_miles_straight_line": 983,
+      "within_search_radius": false,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 2,
+      "rationale": "Cohort B (BRAF/MEK-naive with CNS metastases; prior immunotherapy allowed). Several values sit at or near thresholds; controlled glaucoma should be reviewed against the retinal-vein-occlusion risk exclusion. Single site, Houston ~983 mi - outside radius.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Cohort B: BRAF V600 melanoma, BRAF/MEK-naive, CNS metastases; prior immunotherapy permitted",
+          "status": "met",
+          "evidence": "no BRAF/MEK; adjuvant nivolumab"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "At least 1 progressing parenchymal lesion 0.5-3 cm",
+          "status": "met",
+          "evidence": "1.1 cm and 0.7 cm, new"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Dexamethasone <= 2 mg/24 h for parenchymal metastases",
+          "status": "met",
+          "evidence": "2 mg (exactly at threshold)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG <= 2",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC >= 1.5 x10^9/L",
+          "status": "met",
+          "evidence": "1.5 (exactly at threshold)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Creatinine <= 1.5x ULN OR CrCl >= 50 mL/min",
+          "status": "met",
+          "evidence": "1.27x ULN; CrCl 52"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Albumin >= 2.5; Hgb >= 9; Plt >= 75; INR <= 1.5x ULN",
+          "status": "met",
+          "evidence": "within limits"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "LVEF < 50% or QTcF >= 480",
+          "status": "met",
+          "evidence": "LVEF 58, QTcF 446"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Retinal vein occlusion or risk factors (e.g., uncontrolled glaucoma)",
+          "status": "met",
+          "evidence": "glaucoma controlled; flag for ophthalmology review"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Thromboembolic event < 12 weeks",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    }
+  ]
+}

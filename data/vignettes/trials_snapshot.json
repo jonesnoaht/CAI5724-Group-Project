@@ -1,0 +1,303 @@
+{
+  "snapshot_date": "2026-10-28",
+  "source": "ClinicalTrials.gov API v2",
+  "trials": [
+    {
+      "nct": "NCT06567015",
+      "title": "Study of FIH of STX-241 in Locally Advanced or Metastatic NSCLC Resistant to EGFR TKIs",
+      "phase": "Phase 1/2",
+      "sponsor": "Pierre Fabre Medicament",
+      "us_sites_total": 2,
+      "us_sites_recruiting": 2,
+      "record_last_updated": "2026-09-02"
+    },
+    {
+      "nct": "NCT05785741",
+      "title": "A Study of DB-1310 in Advanced/Metastatic Solid Tumors",
+      "phase": "Phase 1/2",
+      "sponsor": "DualityBio Inc.",
+      "us_sites_total": 15,
+      "us_sites_recruiting": 12,
+      "record_last_updated": "2026-04-06"
+    },
+    {
+      "nct": "NCT06128551",
+      "title": "Study of Elironrasib and Daraxonrasib as Monotherapies and Combination Therapy in Participants With Advanced KRAS G12C Mutant Solid Tumors",
+      "phase": "Phase 1/2",
+      "sponsor": "Revolution Medicines, Inc.",
+      "us_sites_total": 23,
+      "us_sites_recruiting": 20,
+      "record_last_updated": "2026-09-22"
+    },
+    {
+      "nct": "NCT06343402",
+      "title": "Open-label Study of BBO-8520 in Adult Subjects With KRASG12C Non-small Cell Lung Cancer",
+      "phase": "Phase 1",
+      "sponsor": "TheRas, Inc. (BBOT)",
+      "us_sites_total": 23,
+      "us_sites_recruiting": 23,
+      "record_last_updated": "2026-09-03"
+    },
+    {
+      "nct": "NCT06345729",
+      "title": "A Study of Calderasib (MK-1084) Plus Pembrolizumab in KRAS G12C Mutant NSCLC With PD-L1 TPS >=50% (KANDLELIT-004)",
+      "phase": "Phase 3",
+      "sponsor": "Merck Sharp & Dohme LLC",
+      "us_sites_total": 15,
+      "us_sites_recruiting": 12,
+      "record_last_updated": "2026-10-26"
+    },
+    {
+      "nct": "NCT05696626",
+      "title": "Lasofoxifene + Abemaciclib vs Fulvestrant + Abemaciclib in ER+/HER2- Breast Cancer With an ESR1 Mutation",
+      "phase": "Phase 3",
+      "sponsor": "LeonaBio",
+      "us_sites_total": 36,
+      "us_sites_recruiting": 29,
+      "record_last_updated": "2026-06-22"
+    },
+    {
+      "nct": "NCT07222215",
+      "title": "Capecitabine + Elacestrant vs Capecitabine Alone in ER+ Breast Cancer (CAPELA)",
+      "phase": "Phase 2",
+      "sponsor": "Kristina A. Fanucci (Dana-Farber)",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-08-26"
+    },
+    {
+      "nct": "NCT06926868",
+      "title": "Izalontamab Brengitecan vs Chemotherapy in Previously Untreated TNBC Ineligible for Anti-PD(L)1 (IZABRIGHT-Breast01)",
+      "phase": "Phase 2/3",
+      "sponsor": "Bristol-Myers Squibb",
+      "us_sites_total": 46,
+      "us_sites_recruiting": 28,
+      "record_last_updated": "2026-08-10"
+    },
+    {
+      "nct": "NCT06841354",
+      "title": "Sacituzumab Tirumotecan +/- Pembrolizumab in TNBC (TroFuse-011)",
+      "phase": "Phase 3",
+      "sponsor": "Merck Sharp & Dohme LLC",
+      "us_sites_total": 39,
+      "us_sites_recruiting": 36,
+      "record_last_updated": "2026-10-13"
+    },
+    {
+      "nct": "NCT06992258",
+      "title": "Fruquintinib + TAS-102 vs Fruquintinib in Refractory Metastatic Colorectal Cancer",
+      "phase": "Phase 2",
+      "sponsor": "Criterium, Inc.",
+      "us_sites_total": 13,
+      "us_sites_recruiting": 13,
+      "record_last_updated": "2026-10-15"
+    },
+    {
+      "nct": "NCT06589440",
+      "title": "SR-8541A + Botensilimab and Balstilimab in Refractory MSS Colorectal Cancer",
+      "phase": "Phase 2",
+      "sponsor": "Stingray Therapeutics",
+      "us_sites_total": 6,
+      "us_sites_recruiting": 6,
+      "record_last_updated": "2026-08-12"
+    },
+    {
+      "nct": "NCT07805954",
+      "title": "Zoldonrasib + Daraxonrasib vs Gemcitabine/Nab-Paclitaxel, First-Line KRAS G12D Metastatic Pancreatic Adenocarcinoma",
+      "phase": "Phase 3",
+      "sponsor": "Revolution Medicines, Inc.",
+      "us_sites_total": 5,
+      "us_sites_recruiting": 5,
+      "record_last_updated": "2026-10-16"
+    },
+    {
+      "nct": "NCT07226856",
+      "title": "BMS-986340 + Nivolumab, Gemcitabine and Nab-paclitaxel for Metastatic and Recurrent Pancreatic Adenocarcinoma",
+      "phase": "Phase 2",
+      "sponsor": "Mayo Clinic",
+      "us_sites_total": 3,
+      "us_sites_recruiting": 3,
+      "record_last_updated": "2026-10-02"
+    },
+    {
+      "nct": "NCT04221542",
+      "title": "Study of AMG 509 (Xaluritamig) in Metastatic Castration-Resistant Prostate Cancer",
+      "phase": "Phase 1",
+      "sponsor": "Amgen",
+      "us_sites_total": 25,
+      "us_sites_recruiting": 21,
+      "record_last_updated": "2026-08-21"
+    },
+    {
+      "nct": "NCT03972657",
+      "title": "REGN5678 (Nezastomig) Alone or With Cemiplimab in mCRPC and Other Tumors",
+      "phase": "Phase 1/2",
+      "sponsor": "Regeneron Pharmaceuticals",
+      "us_sites_total": 24,
+      "us_sites_recruiting": 23,
+      "record_last_updated": "2026-07-09"
+    },
+    {
+      "nct": "NCT07032714",
+      "title": "Mezigdomide and Talquetamab in Relapsed and Refractory Multiple Myeloma",
+      "phase": "Phase 1",
+      "sponsor": "Massachusetts General Hospital",
+      "us_sites_total": 3,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-04-13"
+    },
+    {
+      "nct": "NCT07181941",
+      "title": "Response-Based Dose Reduction of Linvoseltamab in Relapsed/Refractory Multiple Myeloma",
+      "phase": "Phase 1/2",
+      "sponsor": "Fred Hutchinson Cancer Center",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-09-16"
+    },
+    {
+      "nct": "NCT06015880",
+      "title": "Mosunetuzumab, Polatuzumab Vedotin, and Lenalidomide for Relapsed/Refractory DLBCL",
+      "phase": "Phase 1",
+      "sponsor": "National Cancer Institute (NCI)",
+      "us_sites_total": 8,
+      "us_sites_recruiting": 8,
+      "record_last_updated": "2026-10-26"
+    },
+    {
+      "nct": "NCT06544265",
+      "title": "SynKIR-310 for Relapsed/Refractory B-NHL",
+      "phase": "Phase 1",
+      "sponsor": "Verismo Therapeutics",
+      "us_sites_total": 5,
+      "us_sites_recruiting": 5,
+      "record_last_updated": "2026-04-14"
+    },
+    {
+      "nct": "NCT06161025",
+      "title": "Raludotatug Deruxtecan (R-DXd) in Platinum-resistant High-grade Ovarian, Primary Peritoneal, or Fallopian Tube Cancer",
+      "phase": "Phase 2/3",
+      "sponsor": "Daiichi Sankyo",
+      "us_sites_total": 45,
+      "us_sites_recruiting": 27,
+      "record_last_updated": "2026-10-26"
+    },
+    {
+      "nct": "NCT07214779",
+      "title": "INCB123667 vs Investigator's Choice Chemotherapy in Platinum-Resistant Ovarian Cancer With Cyclin E1 Overexpression",
+      "phase": "Phase 3",
+      "sponsor": "Incyte Corporation",
+      "us_sites_total": 63,
+      "us_sites_recruiting": 12,
+      "record_last_updated": "2026-10-15"
+    },
+    {
+      "nct": "NCT04541082",
+      "title": "Oral ONC206 in Recurrent and Rare Primary CNS Neoplasms",
+      "phase": "Phase 1",
+      "sponsor": "Jazz Pharmaceuticals",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-10-23"
+    },
+    {
+      "nct": "NCT06934889",
+      "title": "ABBV-637 or ABBV-155 With ERAS-801 for Glioblastoma",
+      "phase": "Phase 1",
+      "sponsor": "Memorial Sloan Kettering Cancer Center",
+      "us_sites_total": 11,
+      "us_sites_recruiting": 11,
+      "record_last_updated": "2026-09-09"
+    },
+    {
+      "nct": "NCT04511013",
+      "title": "Encorafenib + Binimetinib + Nivolumab vs Ipilimumab + Nivolumab in BRAF-V600 Melanoma With Brain Metastases (SWOG S2000)",
+      "phase": "Phase 2",
+      "sponsor": "SWOG Cancer Research Network",
+      "us_sites_total": 331,
+      "us_sites_recruiting": 303,
+      "record_last_updated": "2026-09-15"
+    },
+    {
+      "nct": "NCT05026983",
+      "title": "Binimetinib and Encorafenib for Metastatic Melanoma and CNS Metastases",
+      "phase": "Phase 2",
+      "sponsor": "M.D. Anderson Cancer Center",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-04-16"
+    },
+    {
+      "nct": "NCT06526104",
+      "title": "Tremelimumab and Durvalumab (T300+D) in Advanced HCC With Child-Pugh-B Cirrhosis",
+      "phase": "Phase 2",
+      "sponsor": "UT Health Science Center at San Antonio",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-01-06"
+    },
+    {
+      "nct": "NCT07219459",
+      "title": "Visugromab, Nivolumab and Lenvatinib vs Double Placebo and Lenvatinib in HCC Post Anti-PD-(L)1 Failure",
+      "phase": "Phase 2",
+      "sponsor": "CatalYm GmbH",
+      "us_sites_total": 6,
+      "us_sites_recruiting": 6,
+      "record_last_updated": "2026-09-23"
+    },
+    {
+      "nct": "NCT07768189",
+      "title": "CRB-701 vs Investigator's Choice in Previously Treated Oropharyngeal SCC",
+      "phase": "Phase 3",
+      "sponsor": "Corbus Pharmaceuticals Inc.",
+      "us_sites_total": 38,
+      "us_sites_recruiting": 3,
+      "record_last_updated": "2026-10-08"
+    },
+    {
+      "nct": "NCT07063212",
+      "title": "Sacituzumab Govitecan + Cetuximab in Head and Neck Squamous Cell Cancer",
+      "phase": "Phase 2",
+      "sponsor": "Memorial Sloan Kettering Cancer Center",
+      "us_sites_total": 7,
+      "us_sites_recruiting": 7,
+      "record_last_updated": "2026-02-19"
+    },
+    {
+      "nct": "NCT05727176",
+      "title": "Futibatinib in Advanced Cholangiocarcinoma With FGFR2 Fusion or Rearrangement",
+      "phase": "Phase 2",
+      "sponsor": "Taiho Oncology, Inc.",
+      "us_sites_total": 10,
+      "us_sites_recruiting": 0,
+      "record_last_updated": "2026-09-01"
+    },
+    {
+      "nct": "NCT06728410",
+      "title": "Pemigatinib Plus Durvalumab in Previously Treated Advanced Intrahepatic Cholangiocarcinoma With FGFR2 Fusion",
+      "phase": "Phase 2",
+      "sponsor": "Mehmet Akce (UAB)",
+      "us_sites_total": 3,
+      "us_sites_recruiting": 3,
+      "record_last_updated": "2026-10-05"
+    },
+    {
+      "nct": "NCT06439485",
+      "title": "Pemigatinib + Atezolizumab + Bevacizumab for Advanced Cholangiocarcinoma With FGFR2 Fusion",
+      "phase": "Phase 1/2",
+      "sponsor": "M.D. Anderson Cancer Center",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-08-17"
+    },
+    {
+      "nct": "NCT07780838",
+      "title": "Alternating Chemo-immunotherapy and FGFR Inhibitor for FGFR-positive Biliary or Cholangiocarcinoma",
+      "phase": "Phase 2",
+      "sponsor": "Ohio State University Comprehensive Cancer Center",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "record_last_updated": "2026-09-10"
+    }
+  ]
+}

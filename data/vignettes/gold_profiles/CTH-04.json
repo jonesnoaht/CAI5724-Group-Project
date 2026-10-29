@@ -1,0 +1,111 @@
+{
+  "vignette_id": "CTH-04",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 44,
+    "sex": "Female",
+    "location_city": "Bronx",
+    "location_state": "NY",
+    "search_radius_miles": 25,
+    "diagnosis": "Breast cancer, triple-negative",
+    "icd_10_cm": "C50.912",
+    "cancer_type": "breast",
+    "stage": "recurrent, metastatic",
+    "disease_status": "recurrent, metastatic",
+    "biomarkers": [
+      "ER: 0%",
+      "PR: 0%",
+      "HER2: IHC 1+",
+      "PD-L1_CPS_22C3: 4",
+      "germline_BRCA1_2: negative"
+    ],
+    "performance_status": "0",
+    "prior_therapies": [
+      "neoadjuvant pembrolizumab + carboplatin/paclitaxel then AC; surgery; adjuvant pembrolizumab"
+    ],
+    "comorbidities": [
+      "immune-related hypothyroidism after pembrolizumab, on levothyroxine",
+      "grade 1 peripheral neuropathy (paclitaxel)"
+    ],
+    "key_labs": {
+      "ANC": "3.6",
+      "hemoglobin": "12.9",
+      "platelets": "254",
+      "creatinine": "0.7",
+      "bilirubin": "0.4",
+      "AST": "19",
+      "ALT": "17",
+      "LVEF_pct": "60",
+      "QTcF": "430"
+    },
+    "missing_fields": [],
+    "source": "form"
+  },
+  "full_profile": {
+    "patient": {
+      "age": 44,
+      "sex": "female",
+      "zip": "10462",
+      "city": "Bronx",
+      "state": "NY",
+      "search_radius_miles": 25,
+      "height_cm": 165,
+      "weight_kg": 70,
+      "menopausal_status": "premenopausal (IUD)"
+    },
+    "diagnosis": {
+      "cancer_type": "Breast cancer",
+      "subtype": "triple-negative",
+      "icd10": "C50.912",
+      "stage": "recurrent, metastatic",
+      "initial_diagnosis": "2023-02, stage IIB",
+      "recurrence_date": "2026-09",
+      "metastatic_sites": [
+        "lung",
+        "mediastinal lymph nodes"
+      ]
+    },
+    "biomarkers": {
+      "ER": "0%",
+      "PR": "0%",
+      "HER2": "IHC 1+",
+      "PD-L1_CPS_22C3": 4,
+      "germline_BRCA1_2": "negative"
+    },
+    "prior_therapies": [
+      {
+        "line": "early-stage",
+        "regimen": "neoadjuvant pembrolizumab + carboplatin/paclitaxel then AC; surgery; adjuvant pembrolizumab",
+        "start": "2023-03",
+        "end": "2024-11",
+        "best_response": "pathologic residual disease (RCB-II)",
+        "reason_stopped": "completed"
+      }
+    ],
+    "metastatic_lines_received": 0,
+    "performance_status": {
+      "ecog": 0
+    },
+    "labs": {
+      "date": "2026-10-20",
+      "ANC": 3.6,
+      "hemoglobin": 12.9,
+      "platelets": 254,
+      "creatinine": 0.7,
+      "bilirubin": 0.4,
+      "AST": 19,
+      "ALT": 17,
+      "LVEF_pct": 60,
+      "QTcF": 430
+    },
+    "comorbidities": [
+      "immune-related hypothyroidism after pembrolizumab, on levothyroxine",
+      "grade 1 peripheral neuropathy (paclitaxel)"
+    ],
+    "medications": [
+      "levothyroxine 100 mcg daily"
+    ],
+    "cns_status": "brain MRI 2026-10 negative",
+    "measurable_disease": "RUL nodule 2.2 cm; subcarinal node 1.8 cm short axis"
+  }
+}

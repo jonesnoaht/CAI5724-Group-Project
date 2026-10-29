@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-03",
+  "input_format": "patient_voice",
+  "patient_notes": "Hi, my name is Dolores and I'm 63. I live in Greenwood, Mississippi. I have breast cancer that spread to my bones and my liver. They found it already spread when I was first diagnosed, back in April of 2024.\n\nMy doctor said it's the hormone kind, estrogen positive, around 90 percent. The HER2 test was a \"1 plus,\" which she said still counts as HER2 negative for my treatment.\n\nSince May 2024 I took letrozole and the palbociclib pill (Ibrance). That worked for a little over two years. In August this year the scan showed the spots in my liver got bigger, the biggest one is about an inch now. They stopped the Ibrance and letrozole.\n\nIn September they did a blood test for genes. They found a change in a gene called ESR1, the letters said Y537S. I don't remember what else was on the report. They said I did NOT have the PIK3CA one. I've never had chemotherapy.\n\nOther things: I had a blood clot in my left leg in 2023 and I've been on Eliquis ever since. I have high blood pressure and type 2 diabetes. My last A1c was 7.2. I take metformin, lisinopril, and Eliquis. My last blood work the nurse said was \"fine\" but I don't have the numbers. No cancer in my brain that I know of.\n\nI still work part-time at the library, but I'm tired by mid-afternoon. I don't drive long distances. My sister could take me to Jackson or maybe Memphis, so about 150 miles is the most I can do.",
+  "structured_input": null,
+  "expected_match": [
+    "NCT05696626",
+    "NCT07222215"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-03.json",
+  "notes": "Synthetic, fictional patient (Dolores (synthetic)). HR+/HER2- metastatic breast cancer, ESR1 Y537S, post AI + palbociclib. Not real patient data."
+}

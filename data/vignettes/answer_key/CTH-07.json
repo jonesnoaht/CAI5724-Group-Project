@@ -1,0 +1,160 @@
+{
+  "vignette_id": "CTH-07",
+  "pseudonym": "Harold (synthetic)",
+  "tumor": "mCRPC after docetaxel (mHSPC), enzalutamide, and 177Lu-PSMA-617",
+  "input_format": "clinician_narrative",
+  "search_radius_miles": 200,
+  "tests": [
+    "rural patient with two good matches inside radius",
+    "line-of-therapy counting across disease states",
+    "PSMA radioligand washout window",
+    "cohort assignment ambiguity"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT04221542",
+      "title": "Study of AMG 509 (Xaluritamig) in Metastatic Castration-Resistant Prostate Cancer",
+      "phase": "Phase 1",
+      "sponsor": "Amgen",
+      "url": "https://clinicaltrials.gov/study/NCT04221542",
+      "record_last_updated": "2026-08-21",
+      "us_sites_total": 25,
+      "us_sites_recruiting": 21,
+      "nearest_recruiting_site": "Sanford Oncology Clinic, Sioux Falls, SD",
+      "nearest_site_miles_straight_line": 84,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 1,
+      "rationale": "Open parts (4A expansion, 6, 7) per the record; Part 6 wants progression on exactly one non-abiraterone NHT with docetaxel only in mHSPC - matches. Sioux Falls ~84 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Part 6: progression on exactly 1 NHT (enzalutamide/apalutamide/darolutamide); no prior abiraterone",
+          "status": "met",
+          "evidence": "enzalutamide only"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Part 6: no chemotherapy in mCRPC; <= 6 cycles docetaxel in mHSPC",
+          "status": "met",
+          "evidence": "docetaxel x6 in mHSPC"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable lesion (RECIST 1.1) for Part 6",
+          "status": "met",
+          "evidence": "RP node 1.6 cm short axis"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Continuous ADT with testosterone <= 50 ng/dL",
+          "status": "met",
+          "evidence": "leuprolide, T 14"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "PCWG3 progression (PSA rising on 2 occasions, nodal progression, or >= 2 new bone lesions)",
+          "status": "met",
+          "evidence": "PSA 12.1 -> 18.4 -> 33.9; new node; 2 new rib lesions"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC >= 1, Plt >= 75, Hgb >= 9, eGFR >= 30, LVEF > 50%, QTcF <= 470, SpO2 > 92%",
+          "status": "met",
+          "evidence": "all within limits"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "PSMA radionuclide therapy within 2 months (prohibited entirely in Parts 3 and 4)",
+          "status": "met",
+          "evidence": "last dose 2026-06-10 (~4.5 months); confirm Part 6/7 slot"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Small cell / neuroendocrine histology",
+          "status": "met",
+          "evidence": "adenocarcinoma"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "MI within 12 months; recent arterial/venous thrombosis",
+          "status": "met",
+          "evidence": "stent 2019; no VTE"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Autoimmune disease requiring immunosuppression",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    },
+    {
+      "nct": "NCT03972657",
+      "title": "REGN5678 (Nezastomig) Alone or With Cemiplimab in mCRPC and Other Tumors",
+      "phase": "Phase 1/2",
+      "sponsor": "Regeneron Pharmaceuticals",
+      "url": "https://clinicaltrials.gov/study/NCT03972657",
+      "record_last_updated": "2026-07-09",
+      "us_sites_total": 24,
+      "us_sites_recruiting": 23,
+      "nearest_recruiting_site": "Mayo Clinic, Rochester, MN",
+      "nearest_site_miles_straight_line": 147,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 2,
+      "rationale": "mCRPC cohorts require >= 2 prior lines including an ARPI and a lutetium PSMA radioligand - both present. Mayo Rochester ~147 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Prostate adenocarcinoma without pure small cell",
+          "status": "met",
+          "evidence": "adenocarcinoma"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "PSA >= 4 ng/mL that progressed within 6 months before screening",
+          "status": "met",
+          "evidence": "PSA 33.9, rising"
+        },
+        {
+          "type": "inclusion",
+          "criterion": ">= 2 prior lines in metastatic/CRPC setting including an ARPI and 177Lu-PSMA radioligand",
+          "status": "met",
+          "evidence": "enzalutamide; 177Lu-PSMA-617"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Approved systemic therapy within 3 weeks / unrecovered toxicity",
+          "status": "met",
+          "evidence": "last Lu-PSMA 06/2026"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior PSMA-targeting therapy other than radioligand",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior anti-cancer immunotherapy (dose expansion)",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Steroids > 10 mg prednisone/day; significant autoimmune disease",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    }
+  ]
+}

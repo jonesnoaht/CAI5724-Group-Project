@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-07",
+  "input_format": "clinician_narrative",
+  "patient_notes": "GU ONCOLOGY NOTE - Spencer, Iowa outreach clinic - 10/22/2026\n\n71 yo M w/ prostate adenoCA (Gleason 4+4=8), dx 02/2021 w/ bone mets (de novo mHSPC).\n- Leuprolide continuous since 03/2021 (ongoing). Testosterone 14 ng/dL (10/15/26).\n- Docetaxel x 6 cycles 04/2021-08/2021 (mHSPC).\n- mCRPC 05/2023 -> enzalutamide 06/2023-02/2025 (PD).\n- PSMA PET positive -> Lu-177 PSMA-617 x 6 cycles 04/2025-06/2026; last dose 06/10/2026.\nNo other systemic tx. No immunotherapy, no PARPi, no abiraterone.\n\nNow progressing: PSA 12.1 (8/14) -> 18.4 (9/16) -> 33.9 (10/15). CT 10/10: new retroperitoneal LN 2.3 x 1.6 cm (short axis 1.6), bone scan w/ 2 new rib lesions. No brain mets known. Histology adenoCA only, no small cell.\n\nECOG 1 - farms part-time w/ son. Wt 84 kg.\nPMH: CAD s/p DES 2019 (no events since), HTN, T2DM, no VTE, no autoimmune dz.\nLabs 10/15/26: ANC 2.1, Hgb 10.4, Plt 118, eGFR (MDRD) 58, T bili 0.5, AST 24, ALT 19. Echo 07/2026 LVEF 55%. ECG QTcF 452. SpO2 96% RA.\n\nSon can drive him; they would go up to ~200 miles (Sioux Falls, Omaha, Rochester).",
+  "structured_input": null,
+  "expected_match": [
+    "NCT04221542",
+    "NCT03972657"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-07.json",
+  "notes": "Synthetic, fictional patient (Harold (synthetic)). mCRPC after docetaxel (mHSPC), enzalutamide, and 177Lu-PSMA-617. Not real patient data."
+}

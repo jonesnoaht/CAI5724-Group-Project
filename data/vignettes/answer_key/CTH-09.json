@@ -1,0 +1,159 @@
+{
+  "vignette_id": "CTH-09",
+  "pseudonym": "Marcus (synthetic)",
+  "tumor": "Relapsed/refractory DLBCL with residual disease at day +30 after axi-cel",
+  "input_format": "clinician_narrative",
+  "search_radius_miles": 500,
+  "tests": [
+    "date arithmetic (days since CAR-T, steroid and antibiotic washouts)",
+    "ambiguous exclusion (does ICANS count as a CNS disorder?)",
+    "big-city patient whose matching trials are not local"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT06015880",
+      "title": "Mosunetuzumab, Polatuzumab Vedotin, and Lenalidomide for Relapsed/Refractory DLBCL",
+      "phase": "Phase 1",
+      "sponsor": "National Cancer Institute (NCI)",
+      "url": "https://clinicaltrials.gov/study/NCT06015880",
+      "record_last_updated": "2026-10-26",
+      "us_sites_total": 8,
+      "us_sites_recruiting": 8,
+      "nearest_recruiting_site": "University of Oklahoma Health Sciences Center, Oklahoma City, OK",
+      "nearest_site_miles_straight_line": 414,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 1,
+      "rationale": "Expansion cohort A is for Deauville >= 3 within the first 90 days after standard-of-care CAR-T - exactly this situation. IV antibiotics ended 33 days ago (just outside the 4-week window). Oklahoma City ~414 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "DLBCL NOS, HGBL, or transformed indolent lymphoma",
+          "status": "met",
+          "evidence": "DLBCL NOS"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Cohort A: Deauville >= 3 within first 90 days after SOC CAR-T",
+          "status": "met",
+          "evidence": "Deauville 4 at day +30"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease >= 1.5 cm",
+          "status": "met",
+          "evidence": "4.1 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG <= 2",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC >= 1,000; Plt >= 50,000 without transfusion for 2 weeks; Hgb >= 9",
+          "status": "met",
+          "evidence": "ANC 1.1, Plt 62 (last transfusion day +20, >2 weeks before labs), Hgb 9.8 (borderline)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Bilirubin, AST/ALT, ALP, CrCl, INR within limits",
+          "status": "met",
+          "evidence": "all within limits"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Peripheral neuropathy > grade 1",
+          "status": "met",
+          "evidence": "grade 1"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Active CNS lymphoma",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Infection requiring IV antibiotics or hospitalization within 4 weeks",
+          "status": "met",
+          "evidence": "cefepime ended 2026-09-25 (33 days ago; borderline)"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Known HLH, PML, active autoimmune disease, solid organ transplant",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06544265",
+      "title": "SynKIR-310 for Relapsed/Refractory B-NHL",
+      "phase": "Phase 1",
+      "sponsor": "Verismo Therapeutics",
+      "url": "https://clinicaltrials.gov/study/NCT06544265",
+      "record_last_updated": "2026-04-14",
+      "us_sites_total": 5,
+      "us_sites_recruiting": 5,
+      "nearest_recruiting_site": "The University of Kansas Cancer Center, Fairway, KS",
+      "nearest_site_miles_straight_line": 641,
+      "within_search_radius": false,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 2,
+      "rationale": "Requires prior CAR-T and >= 2 prior lines - met. Recent ICANS may fall under the CNS-disorder exclusion (investigator call). Fairway, KS ~641 mi, outside the 500-mile radius.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Histologically confirmed B-NHL",
+          "status": "met",
+          "evidence": "DLBCL"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Prior CAR-T (or unwilling/unable)",
+          "status": "met",
+          "evidence": "axi-cel"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Relapsed/refractory after 2 prior lines",
+          "status": "met",
+          "evidence": "R-CHOP, axi-cel"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (Lugano)",
+          "status": "met",
+          "evidence": "4.1 cm mass"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Systemic immunosuppressive drugs within 4 weeks",
+          "status": "met",
+          "evidence": "dexamethasone ended 2026-09-21 (37 days; borderline)"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Primary CNS disorder (e.g., encephalopathy) unless recovered without recurrence for 2 years",
+          "status": "uncertain",
+          "evidence": "ICANS 5-6 weeks ago, resolved; whether ICANS counts is an investigator decision"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Investigational agent within 30 days",
+          "status": "met",
+          "evidence": "axi-cel is approved product"
+        }
+      ]
+    }
+  ]
+}

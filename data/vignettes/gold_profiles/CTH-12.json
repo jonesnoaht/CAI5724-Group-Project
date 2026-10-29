@@ -1,0 +1,128 @@
+{
+  "vignette_id": "CTH-12",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 57,
+    "sex": "Female",
+    "location_city": "Charleston",
+    "location_state": "WV",
+    "search_radius_miles": 300,
+    "diagnosis": "Melanoma",
+    "icd_10_cm": "C43.59",
+    "cancer_type": "melanoma",
+    "stage": "IV (M1d)",
+    "disease_status": "metastatic (recurrent)",
+    "biomarkers": [
+      "BRAF: V600E (tissue, CLIA lab, 2023)"
+    ],
+    "performance_status": "1",
+    "prior_therapies": [
+      "nivolumab x 12 months"
+    ],
+    "comorbidities": [
+      "open-angle glaucoma, controlled on latanoprost",
+      "hypertension"
+    ],
+    "key_labs": {
+      "ANC": "1.5",
+      "hemoglobin": "12.1",
+      "platelets": "160",
+      "bilirubin": "0.7",
+      "AST": "21",
+      "ALT": "18",
+      "creatinine": "1.4",
+      "creatinine_ULN": "1.1",
+      "CrCl": "52",
+      "albumin": "3.9",
+      "INR": "1.0",
+      "LVEF_pct": "58",
+      "QTcF": "446"
+    },
+    "missing_fields": [],
+    "source": "form"
+  },
+  "full_profile": {
+    "patient": {
+      "age": 57,
+      "sex": "female",
+      "zip": "25301",
+      "city": "Charleston",
+      "state": "WV",
+      "search_radius_miles": 300,
+      "height_cm": 168,
+      "weight_kg": 77,
+      "menopausal_status": "postmenopausal"
+    },
+    "diagnosis": {
+      "cancer_type": "Melanoma",
+      "primary_site": "cutaneous, upper back",
+      "icd10": "C43.59",
+      "initial_stage": "IIIB (2023-07)",
+      "current_stage": "IV (M1d)",
+      "recurrence_date": "2026-10-06",
+      "metastatic_sites": [
+        "brain (2 lesions)",
+        "lung"
+      ]
+    },
+    "brain_mri_2026_10_06": {
+      "lesions": [
+        {
+          "site": "right frontal",
+          "size_cm": 1.1
+        },
+        {
+          "site": "left parietal",
+          "size_cm": 0.7
+        }
+      ],
+      "symptoms": "none (mild edema on imaging)",
+      "prior_brain_radiation": "none",
+      "leptomeningeal_disease": "none"
+    },
+    "biomarkers": {
+      "BRAF": "V600E (tissue, CLIA lab, 2023)"
+    },
+    "prior_therapies": [
+      {
+        "line": "adjuvant",
+        "regimen": "nivolumab x 12 months",
+        "start": "2023-09",
+        "end": "2024-09",
+        "reason_stopped": "completed",
+        "immune_related_AEs": "none above grade 1"
+      }
+    ],
+    "metastatic_lines_received": 0,
+    "performance_status": {
+      "ecog": 1
+    },
+    "current_steroids": "dexamethasone 2 mg daily (stable x 10 days)",
+    "labs": {
+      "date": "2026-10-20",
+      "ANC": 1.5,
+      "hemoglobin": 12.1,
+      "platelets": 160,
+      "bilirubin": 0.7,
+      "AST": 21,
+      "ALT": 18,
+      "creatinine": 1.4,
+      "creatinine_ULN": 1.1,
+      "CrCl": 52,
+      "albumin": 3.9,
+      "INR": 1.0,
+      "LVEF_pct": 58,
+      "QTcF": 446
+    },
+    "comorbidities": [
+      "open-angle glaucoma, controlled on latanoprost",
+      "hypertension"
+    ],
+    "medications": [
+      "latanoprost eye drops",
+      "losartan",
+      "dexamethasone 2 mg daily"
+    ],
+    "measurable_extracranial_disease": "RLL nodule 1.6 cm"
+  }
+}

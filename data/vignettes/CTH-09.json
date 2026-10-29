@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-09",
+  "input_format": "clinician_narrative",
+  "patient_notes": "HEME/ONC NOTE - Houston, TX - 10/28/2026 (Day +45 post CAR-T)\n\n54 y/o M w/ DLBCL, GCB type (NOS), stage IV at dx 11/2025.\n1L R-CHOP x6 12/2025-04/2026 -> EOT PET Deauville 5 (primary refractory).\n2L axicabtagene ciloleucel infused 09/13/2026.\n - CRS gr 2 (tocilizumab x2, 9/14-9/15)\n - ICANS gr 2 (ICE 6), dexamethasone 10 mg q6h 9/18-9/21, fully resolved, no recurrence.\n - Febrile neutropenia, cefepime 9/18-9/25. No infections since.\nDay +30 PET-CT 10/13/2026: Deauville 4, residual mesenteric mass 4.1 x 3.0 cm (was 7.8 cm pre-CAR-T). No CNS involvement.\n\nECOG 1. Gr 1 sensory neuropathy (vincristine). No autoimmune dz, no HLH, no transplant.\nLabs 10/20/2026: ANC 1.1, Hgb 9.8, Plt 62 (no transfusion since Day +20), T bili 0.8, AST 30, ALT 27, ALP 90, CrCl 88, INR 1.1.\nNo current steroids or immunosuppressants.\n\nPt and wife prefer to stay in TX or a neighboring state; ~500 mi max.",
+  "structured_input": null,
+  "expected_match": [
+    "NCT06015880",
+    "NCT06544265"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-09.json",
+  "notes": "Synthetic, fictional patient (Marcus (synthetic)). Relapsed/refractory DLBCL with residual disease at day +30 after axi-cel. Not real patient data."
+}

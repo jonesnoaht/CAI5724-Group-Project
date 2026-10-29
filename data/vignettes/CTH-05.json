@@ -1,0 +1,14 @@
+{
+  "vignette_id": "CTH-05",
+  "input_format": "clinician_narrative",
+  "patient_notes": "GI ONC CLINIC NOTE - Fresno, CA - 10/21/2026\n\n58M w/ metastatic sigmoid adenoCA to liver (multiple, largest seg VII 4.8 cm) and bilat lung nodules, dx 06/2024 (de novo stage IVB). MMR IHC intact (pMMR) / MSS. KRAS G12D, NRAS wt, BRAF wt, HER2 not amplified.\n\nTx hx:\n1) FOLFOX + bev 07/2024 - 05/2025 -> PD on 5FU/bev maintenance\n2) FOLFIRI + bev 06/2025 - 09/2026 -> PD (CT 09/30/2026: liver lesions enlarging, new lung nodule)\nNever received regorafenib, TAS-102, or fruquintinib. No anti-EGFR (RAS mutant). No immunotherapy.\n\nECOG 1. Wt 72 kg, Ht 175 cm. HTN controlled (138/84) on amlodipine + lisinopril. No VTE hx. No GI bleed/perf. No hx of brain mets.\nLabs 10/20/2026: ANC 2.9, Hgb 10.6, Plt 165, Cr 1.5 (CrCl ~55 mL/min, C-G), T bili 1.0, AST 52 (ULN 40), ALT 44, Alb 3.5. UA dipstick protein 1+ (UPCR not yet done). Troponin and echo not done.\n\nPlan: discussed std 3L options (fruquintinib, or TAS-102 + bev) vs trial. Pt is open to trials but works as a farm equipment mechanic and wants to stay within ~250 miles (LA or SF area OK).",
+  "structured_input": null,
+  "expected_match": [
+    "NCT06992258"
+  ],
+  "expected_not_match": [
+    "NCT06589440"
+  ],
+  "answer_key": "data/vignettes/answer_key/CTH-05.json",
+  "notes": "Synthetic, fictional patient (Ernesto (synthetic)). Metastatic MSS colorectal cancer, KRAS G12D, after FOLFOX-bev and FOLFIRI-bev. Not real patient data."
+}

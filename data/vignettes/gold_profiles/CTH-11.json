@@ -1,0 +1,90 @@
+{
+  "vignette_id": "CTH-11",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 49,
+    "sex": "Male",
+    "location_city": "Fargo",
+    "location_state": "ND",
+    "search_radius_miles": 1000,
+    "diagnosis": "Glioblastoma, IDH-wildtype, WHO grade 4",
+    "icd_10_cm": "C71.2",
+    "cancer_type": "brain",
+    "stage": null,
+    "disease_status": "recurrent",
+    "biomarkers": [
+      "IDH: wild-type"
+    ],
+    "performance_status": null,
+    "prior_therapies": [
+      "gross total resection; RT 60 Gy + temozolomide; adjuvant temozolomide x6"
+    ],
+    "comorbidities": [],
+    "key_labs": {},
+    "missing_fields": [
+      "KPS",
+      "MGMT",
+      "EGFR amplification",
+      "lab values",
+      "seizure type",
+      "tissue availability",
+      "LVEF",
+      "QTcF"
+    ],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 49,
+      "sex": "male",
+      "city": "Fargo",
+      "state": "ND",
+      "zip": "58103",
+      "search_radius_miles": 1000
+    },
+    "diagnosis": {
+      "primary": "Glioblastoma, IDH-wildtype, WHO grade 4",
+      "icd10": "C71.2",
+      "location": "right temporal",
+      "date_dx": "2025-08",
+      "recurrence_date": "2026-10-02",
+      "measurable_disease": "enhancing nodule 1.8 x 1.5 cm (RANO measurable)"
+    },
+    "biomarkers": {
+      "IDH": "wild-type",
+      "MGMT_promoter": null,
+      "EGFR_amplification": null
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "gross total resection; RT 60 Gy + temozolomide; adjuvant temozolomide x6",
+        "start": "2025-08",
+        "end": "2026-04"
+      }
+    ],
+    "performance_status": {
+      "kps": null,
+      "functional_note": "works part-time from home; does not drive"
+    },
+    "labs": {
+      "note": "reported within normal limits 2026-09; no values"
+    },
+    "medications": [
+      "levetiracetam 1000 mg BID",
+      "dexamethasone 2 mg daily"
+    ],
+    "seizures": "breakthrough seizure ~3 weeks ago, type not specified",
+    "surgical_status": "re-resection under evaluation",
+    "missing_fields": [
+      "KPS",
+      "MGMT",
+      "EGFR amplification",
+      "lab values",
+      "seizure type",
+      "tissue availability",
+      "LVEF",
+      "QTcF"
+    ]
+  }
+}

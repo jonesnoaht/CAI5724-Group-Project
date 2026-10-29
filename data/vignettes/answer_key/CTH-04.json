@@ -1,0 +1,153 @@
+{
+  "vignette_id": "CTH-04",
+  "pseudonym": "Keisha (synthetic)",
+  "tumor": "Recurrent metastatic triple-negative breast cancer, PD-L1 CPS 4, after perioperative pembrolizumab",
+  "input_format": "structured_json",
+  "search_radius_miles": 25,
+  "tests": [
+    "urban contrast case: two strong matches within 12 miles",
+    "PD-L1 cutoff logic (CPS 4 means not a pembrolizumab candidate for one trial, not excluded by CPS>=10 rule in the other)",
+    "immune-related hypothyroidism on replacement"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT06926868",
+      "title": "Izalontamab Brengitecan vs Chemotherapy in Previously Untreated TNBC Ineligible for Anti-PD(L)1 (IZABRIGHT-Breast01)",
+      "phase": "Phase 2/3",
+      "sponsor": "Bristol-Myers Squibb",
+      "url": "https://clinicaltrials.gov/study/NCT06926868",
+      "record_last_updated": "2026-08-10",
+      "us_sites_total": 46,
+      "us_sites_recruiting": 28,
+      "nearest_recruiting_site": "Memorial Sloan Kettering Cancer Center, New York, NY",
+      "nearest_site_miles_straight_line": 12,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 1,
+      "rationale": "First-line TNBC for patients not candidates for anti-PD-(L)1; PD-L1-negative status documented before screening qualifies. Site ~12 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "TNBC per ASCO/CAP (ER<1%, PgR<1%, HER2 0-2+ ISH-neg)",
+          "status": "met",
+          "evidence": "ER 0, PR 0, HER2 1+"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Recurrence at least 6 months after last curative-intent therapy",
+          "status": "met",
+          "evidence": "~22 months"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Ineligible for 1L anti-PD(L)1 + chemo (e.g., PD-L1-negative documented as standard of care)",
+          "status": "met",
+          "evidence": "CPS 4"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "No prior systemic therapy in incurable setting",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (RECIST 1.1)",
+          "status": "met",
+          "evidence": "RUL 2.2 cm"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Germline BRCA1/2 with PARP inhibitor as best 1L option",
+          "status": "met",
+          "evidence": "gBRCA negative"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Untreated symptomatic CNS metastases",
+          "status": "met",
+          "evidence": "MRI negative"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Known LVEF < 50% or QTcF >= 470 (females)",
+          "status": "met",
+          "evidence": "LVEF 60%, QTcF 430"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior EGFR/HER3 ADC or topoisomerase-1 payload ADC",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06841354",
+      "title": "Sacituzumab Tirumotecan +/- Pembrolizumab in TNBC (TroFuse-011)",
+      "phase": "Phase 3",
+      "sponsor": "Merck Sharp & Dohme LLC",
+      "url": "https://clinicaltrials.gov/study/NCT06841354",
+      "record_last_updated": "2026-10-13",
+      "us_sites_total": 39,
+      "us_sites_recruiting": 36,
+      "nearest_recruiting_site": "John Theurer Cancer Center at Hackensack UMC, Hackensack, NJ",
+      "nearest_site_miles_straight_line": 10,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 2,
+      "rationale": "First-line TNBC with PD-L1 CPS <10; arms include sacituzumab tirumotecan with or without pembrolizumab. Prior perioperative pembrolizumab and irAE hypothyroidism on replacement are not listed exclusions; confirm pembrolizumab candidacy. Site ~10 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Locally recurrent unresectable or metastatic TNBC, not curable",
+          "status": "met",
+          "evidence": "lung + nodal recurrence"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "No prior systemic treatment for recurrent/metastatic disease",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Early-stage therapy completed >= 6 months before recurrence",
+          "status": "met",
+          "evidence": "completed 2024-11, recurred 2026-09"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Candidate for pembrolizumab and one physician's-choice chemotherapy",
+          "status": "uncertain",
+          "evidence": "prior perioperative pembrolizumab with irAE hypothyroidism; clinician to confirm"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "PD-L1 CPS >= 10",
+          "status": "met",
+          "evidence": "CPS 4"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Grade >= 2 peripheral neuropathy",
+          "status": "met",
+          "evidence": "grade 1"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Active autoimmune disease needing systemic treatment in past 2 years (replacement therapy allowed)",
+          "status": "met",
+          "evidence": "levothyroxine replacement only"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Known active CNS metastases",
+          "status": "met",
+          "evidence": "MRI negative"
+        }
+      ]
+    }
+  ]
+}

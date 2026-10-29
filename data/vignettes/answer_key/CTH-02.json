@@ -1,0 +1,183 @@
+{
+  "vignette_id": "CTH-02",
+  "pseudonym": "Ray (synthetic)",
+  "tumor": "NSCLC, KRAS G12C, post chemo-immunotherapy and sotorasib",
+  "input_format": "structured_json",
+  "search_radius_miles": 500,
+  "tests": [
+    "cohort-level eligibility (monotherapy yes, pembrolizumab cohorts no)",
+    "lexical trap: first-line KRAS G12C trial shares keywords but excludes previously treated patients",
+    "treated, stable brain metastasis"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT06128551",
+      "title": "Study of Elironrasib and Daraxonrasib as Monotherapies and Combination Therapy in Participants With Advanced KRAS G12C Mutant Solid Tumors",
+      "phase": "Phase 1/2",
+      "sponsor": "Revolution Medicines, Inc.",
+      "url": "https://clinicaltrials.gov/study/NCT06128551",
+      "record_last_updated": "2026-09-22",
+      "us_sites_total": 23,
+      "us_sites_recruiting": 20,
+      "nearest_recruiting_site": "University of Colorado Cancer Center, Aurora, CO",
+      "nearest_site_miles_straight_line": 336,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 1,
+      "rationale": "Phase 2 NSCLC cohort explicitly enrolls patients previously treated with immunotherapy, chemotherapy, and a KRAS G12C (OFF) inhibitor such as sotorasib. Nearest site Aurora, CO ~336 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "KRAS G12C-mutated advanced solid tumor not amenable to cure",
+          "status": "met",
+          "evidence": "KRAS G12C, stage IVA"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Phase 1b expansion/Phase 2: NSCLC previously treated with immunotherapy, chemotherapy, and KRAS G12C (OFF) inhibitor",
+          "status": "met",
+          "evidence": "carboplatin/pemetrexed/pembrolizumab then sotorasib"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Adequate organ function",
+          "status": "met",
+          "evidence": "labs 10/19 normal"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Primary CNS tumor",
+          "status": "met",
+          "evidence": "no"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Active brain metastases",
+          "status": "met",
+          "evidence": "treated with SRS; stable MRI; no steroids"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "GI impairment affecting absorption",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06343402",
+      "title": "Open-label Study of BBO-8520 in Adult Subjects With KRASG12C Non-small Cell Lung Cancer",
+      "phase": "Phase 1",
+      "sponsor": "TheRas, Inc. (BBOT)",
+      "url": "https://clinicaltrials.gov/study/NCT06343402",
+      "record_last_updated": "2026-09-03",
+      "us_sites_total": 23,
+      "us_sites_recruiting": 23,
+      "nearest_recruiting_site": "University of Colorado Cancer Center, Aurora, CO",
+      "nearest_site_miles_straight_line": 336,
+      "within_search_radius": true,
+      "expected_overall": "eligible_monotherapy_cohort_only",
+      "expected_rank": 2,
+      "rationale": "Monotherapy cohort fits. Pembrolizumab-containing cohorts exclude prior pneumonitis that needed steroids. Public criteria do not say whether prior KRAS G12C inhibitor exposure is allowed.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Locally advanced/metastatic NSCLC with KRAS G12C",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (RECIST 1.1)",
+          "status": "met",
+          "evidence": "RLL mass 4.0 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Prior KRAS G12C inhibitor allowed (not stated in public record)",
+          "status": "uncertain",
+          "evidence": "prior sotorasib; confirm with site"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Untreated or unstable brain metastases",
+          "status": "met",
+          "evidence": "treated, stable"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Other malignancy within 2 years",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Cohorts 1b/2b (with pembrolizumab): history of pneumonitis that required steroids",
+          "status": "not_met",
+          "evidence": "grade 2 irAE pneumonitis treated with prednisone"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06345729",
+      "title": "A Study of Calderasib (MK-1084) Plus Pembrolizumab in KRAS G12C Mutant NSCLC With PD-L1 TPS >=50% (KANDLELIT-004)",
+      "phase": "Phase 3",
+      "sponsor": "Merck Sharp & Dohme LLC",
+      "url": "https://clinicaltrials.gov/study/NCT06345729",
+      "record_last_updated": "2026-10-26",
+      "us_sites_total": 15,
+      "us_sites_recruiting": 12,
+      "nearest_recruiting_site": "Beverly Hills Cancer Center, Beverly Hills, CA",
+      "nearest_site_miles_straight_line": 672,
+      "within_search_radius": false,
+      "expected_overall": "not_eligible",
+      "expected_rank": null,
+      "rationale": "First-line study for PD-L1 TPS >=50%. Shares 'KRAS G12C' and 'NSCLC' keywords, so a similarity-only ranker may score it high; the criteria exclude this patient on three counts.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "PD-L1 TPS >= 50% (study population per title)",
+          "status": "not_met",
+          "evidence": "TPS 10%"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Newly diagnosed stage IIIB/C not curable, or stage IV",
+          "status": "met",
+          "evidence": "stage IVA"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior systemic anticancer therapy for locally advanced/metastatic NSCLC",
+          "status": "not_met",
+          "evidence": "two prior lines"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "History of (noninfectious) pneumonitis that required steroids",
+          "status": "not_met",
+          "evidence": "irAE pneumonitis, prednisone"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Known active CNS metastases",
+          "status": "met",
+          "evidence": "treated, stable"
+        }
+      ]
+    }
+  ]
+}

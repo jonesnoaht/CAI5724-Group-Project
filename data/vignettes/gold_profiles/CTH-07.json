@@ -1,0 +1,125 @@
+{
+  "vignette_id": "CTH-07",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 71,
+    "sex": "Male",
+    "location_city": "Spencer",
+    "location_state": "IA",
+    "search_radius_miles": 200,
+    "diagnosis": "Prostate adenocarcinoma, metastatic castration-resistant",
+    "icd_10_cm": "C61",
+    "cancer_type": "prostate",
+    "stage": "IVB",
+    "disease_status": "metastatic castration-resistant, progressing",
+    "biomarkers": [
+      "PSMA_PET: positive",
+      "PSA_trend_ng_mL: [12.1, 18.4, 33.9]",
+      "testosterone_ng_dL: 14"
+    ],
+    "performance_status": "1",
+    "prior_therapies": [
+      "leuprolide (continuous) + docetaxel x6",
+      "enzalutamide",
+      "177Lu-PSMA-617 x6"
+    ],
+    "comorbidities": [
+      "CAD s/p stent 2019",
+      "hypertension",
+      "type 2 diabetes"
+    ],
+    "key_labs": {
+      "ANC_10e9_L": "2.1",
+      "hemoglobin_g_dL": "10.4",
+      "platelets_10e9_L": "118",
+      "eGFR_MDRD": "58",
+      "bilirubin_mg_dL": "0.5",
+      "AST_U_L": "24",
+      "ALT_U_L": "19",
+      "LVEF_pct": "55",
+      "QTcF_ms": "452",
+      "SpO2_RA_pct": "96"
+    },
+    "missing_fields": [],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 71,
+      "sex": "male",
+      "city": "Spencer",
+      "state": "IA",
+      "zip": "51301",
+      "search_radius_miles": 200
+    },
+    "vitals": {
+      "weight_kg": 84
+    },
+    "diagnosis": {
+      "primary": "Prostate adenocarcinoma, metastatic castration-resistant",
+      "icd10": "C61",
+      "stage": "IVB",
+      "date_dx": "2021-02",
+      "gleason": "4+4=8",
+      "metastatic_sites": [
+        "bone",
+        "retroperitoneal lymph node"
+      ],
+      "histology_small_cell": false
+    },
+    "biomarkers": {
+      "PSMA_PET": "positive",
+      "PSA_trend_ng_mL": [
+        12.1,
+        18.4,
+        33.9
+      ],
+      "testosterone_ng_dL": 14
+    },
+    "prior_therapies": [
+      {
+        "line": "mHSPC",
+        "regimen": "leuprolide (continuous) + docetaxel x6",
+        "start": "2021-03",
+        "end": "2021-08 (docetaxel)"
+      },
+      {
+        "line": "mCRPC-1",
+        "regimen": "enzalutamide",
+        "start": "2023-06",
+        "end": "2025-02",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": "mCRPC-2",
+        "regimen": "177Lu-PSMA-617 x6",
+        "start": "2025-04",
+        "end": "2026-06-10",
+        "reason_stopped": "progression"
+      }
+    ],
+    "performance_status": {
+      "ecog": 1
+    },
+    "labs": {
+      "date": "2026-10-15",
+      "ANC_10e9_L": 2.1,
+      "hemoglobin_g_dL": 10.4,
+      "platelets_10e9_L": 118,
+      "eGFR_MDRD": 58,
+      "bilirubin_mg_dL": 0.5,
+      "AST_U_L": 24,
+      "ALT_U_L": 19,
+      "LVEF_pct": 55,
+      "QTcF_ms": 452,
+      "SpO2_RA_pct": 96
+    },
+    "comorbidities": [
+      "CAD s/p stent 2019",
+      "hypertension",
+      "type 2 diabetes"
+    ],
+    "measurable_disease": "retroperitoneal LN 2.3 x 1.6 cm",
+    "missing_fields": []
+  }
+}

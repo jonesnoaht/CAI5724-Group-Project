@@ -1,0 +1,97 @@
+{
+  "vignette_id": "CTH-02",
+  "input_format": "structured_json",
+  "patient_notes": null,
+  "structured_input": {
+    "patient": {
+      "age": 58,
+      "sex": "male",
+      "zip": "87108",
+      "city": "Albuquerque",
+      "state": "NM",
+      "search_radius_miles": 500,
+      "height_cm": 178,
+      "weight_kg": 81
+    },
+    "diagnosis": {
+      "cancer_type": "Non-small cell lung cancer",
+      "histology": "adenocarcinoma",
+      "icd10": "C34.31",
+      "stage": "IVA (malignant pleural effusion)",
+      "diagnosis_date": "2025-03",
+      "metastatic_sites": [
+        "pleura",
+        "contralateral lung",
+        "brain (single 6 mm lesion)"
+      ]
+    },
+    "biomarkers": {
+      "KRAS": "G12C",
+      "STK11": "mutated",
+      "PD-L1_TPS": "10%",
+      "EGFR": "wild-type",
+      "ALK": "negative",
+      "ROS1": "negative"
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "carboplatin + pemetrexed + pembrolizumab",
+        "start": "2025-04",
+        "end": "2025-12",
+        "best_response": "SD",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": 2,
+        "regimen": "sotorasib",
+        "start": "2026-01",
+        "end": "2026-09",
+        "best_response": "PR",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": null,
+        "regimen": "stereotactic radiosurgery to 6 mm brain metastasis",
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "best_response": null,
+        "reason_stopped": null
+      }
+    ],
+    "performance_status": {
+      "ecog": 1
+    },
+    "labs": {
+      "date": "2026-10-19",
+      "ANC": 4.1,
+      "hemoglobin": 12.6,
+      "platelets": 232,
+      "creatinine": 1.0,
+      "CrCl": 92,
+      "bilirubin": 0.5,
+      "AST": 22,
+      "ALT": 30
+    },
+    "comorbidities": [
+      "immune-related pneumonitis grade 2 on pembrolizumab (11/2025), treated with prednisone taper, resolved",
+      "hypertension",
+      "former smoker 30 pack-years"
+    ],
+    "medications": [
+      "lisinopril 20 mg daily"
+    ],
+    "cns_status": "single 6 mm brain metastasis treated with SRS 2026-09-30; follow-up MRI 2026-10-21 stable; no steroids",
+    "measurable_disease": "right lower lobe mass 4.0 cm",
+    "notes": "Patient prefers oral therapy; can drive to Denver."
+  },
+  "expected_match": [
+    "NCT06128551",
+    "NCT06343402"
+  ],
+  "expected_not_match": [
+    "NCT06345729"
+  ],
+  "answer_key": "data/vignettes/answer_key/CTH-02.json",
+  "notes": "Synthetic, fictional patient (Ray (synthetic)). NSCLC, KRAS G12C, post chemo-immunotherapy and sotorasib. Not real patient data."
+}

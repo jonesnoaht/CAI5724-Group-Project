@@ -1,0 +1,99 @@
+{
+  "vignette_id": "CTH-10",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 61,
+    "sex": "Female",
+    "location_city": "Boise",
+    "location_state": "ID",
+    "search_radius_miles": 500,
+    "diagnosis": "High-grade serous ovarian carcinoma",
+    "icd_10_cm": "C56.9",
+    "cancer_type": "ovarian",
+    "stage": "IIIC",
+    "disease_status": "recurrent, platinum-resistant",
+    "biomarkers": [
+      "BRCA1/2: negative",
+      "HRD: negative",
+      "FR_alpha: low"
+    ],
+    "performance_status": "1",
+    "prior_therapies": [
+      "carboplatin + paclitaxel + bevacizumab, interval debulking, bevacizumab maintenance",
+      "carboplatin + pegylated liposomal doxorubicin + bevacizumab x6",
+      "weekly paclitaxel"
+    ],
+    "comorbidities": [],
+    "key_labs": {},
+    "missing_fields": [
+      "lesion measurements",
+      "laboratory values",
+      "cyclin E1 status"
+    ],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 61,
+      "sex": "female",
+      "city": "Boise",
+      "state": "ID",
+      "zip": "83702",
+      "search_radius_miles": 500
+    },
+    "diagnosis": {
+      "primary": "High-grade serous ovarian carcinoma",
+      "icd10": "C56.9",
+      "stage": "IIIC",
+      "date_dx": "2023-03",
+      "metastatic_sites": [
+        "peritoneum",
+        "lymph node"
+      ]
+    },
+    "biomarkers": {
+      "BRCA1/2": "negative",
+      "HRD": "negative",
+      "FR_alpha": "low",
+      "cyclin_E1_CCNE1": null
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "carboplatin + paclitaxel + bevacizumab, interval debulking, bevacizumab maintenance",
+        "start": "2023-03",
+        "end": "2024-07"
+      },
+      {
+        "line": 2,
+        "regimen": "carboplatin + pegylated liposomal doxorubicin + bevacizumab x6",
+        "start": "2025-03",
+        "end": "2025-08",
+        "reason_stopped": "completed; progression 2025-12"
+      },
+      {
+        "line": 3,
+        "regimen": "weekly paclitaxel",
+        "start": "2026-01",
+        "end": "2026-09",
+        "reason_stopped": "progression"
+      }
+    ],
+    "platinum_status": "platinum-resistant (progression ~4 months after last platinum, after 2 platinum lines)",
+    "performance_status": {
+      "ecog": "1 (inferred)"
+    },
+    "toxicities": [
+      "grade 2 peripheral sensory neuropathy, stable ~12 months"
+    ],
+    "other": {
+      "paracentesis": "twice; last ~5 weeks ago"
+    },
+    "measurable_disease": "uncertain - new peritoneal implants and enlarged node, sizes unknown",
+    "missing_fields": [
+      "lesion measurements",
+      "laboratory values",
+      "cyclin E1 status"
+    ]
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "vignette_id": "CTH-05",
+  "pseudonym": "Ernesto (synthetic)",
+  "tumor": "Metastatic MSS colorectal cancer, KRAS G12D, after FOLFOX-bev and FOLFIRI-bev",
+  "input_format": "clinician_narrative",
+  "search_radius_miles": 250,
+  "tests": [
+    "borderline renal threshold (CrCl 55 vs >=60 requirement)",
+    "proteinuria follow-up not done",
+    "cohort-dependent liver metastasis exclusion",
+    "both sites outside radius"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT06992258",
+      "title": "Fruquintinib + TAS-102 vs Fruquintinib in Refractory Metastatic Colorectal Cancer",
+      "phase": "Phase 2",
+      "sponsor": "Criterium, Inc.",
+      "url": "https://clinicaltrials.gov/study/NCT06992258",
+      "record_last_updated": "2026-10-15",
+      "us_sites_total": 13,
+      "us_sites_recruiting": 13,
+      "nearest_recruiting_site": "Swedish Cancer Institute, Seattle, WA",
+      "nearest_site_miles_straight_line": 762,
+      "within_search_radius": false,
+      "expected_overall": "likely_eligible_pending_items",
+      "expected_rank": 1,
+      "rationale": "Refractory MSS CRC after fluoropyrimidine, oxaliplatin, irinotecan, and bevacizumab; RAS-mutant so anti-EGFR not required. Proteinuria needs UPCR. Nearest site Seattle ~762 mi, outside 250-mile radius; the component drugs are available locally as standard 3L options.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "ECOG <= 1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Prior fluoropyrimidine, oxaliplatin, irinotecan, bevacizumab (anti-EGFR only if RAS wild-type)",
+          "status": "met",
+          "evidence": "FOLFOX-bev, FOLFIRI-bev; KRAS mutant"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "MMR-proficient by local IHC; RAS and BRAF documented",
+          "status": "met",
+          "evidence": "pMMR; KRAS G12D; BRAF wt"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (RECIST 1.1)",
+          "status": "met",
+          "evidence": "liver 4.8 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "CrCl >= 30 mL/min",
+          "status": "met",
+          "evidence": "CrCl ~55"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "AST/ALT < 3x ULN (<= 5x with liver mets); bilirubin <= 1.5x ULN",
+          "status": "met",
+          "evidence": "AST 1.3x ULN"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "BRAF V600 mutation",
+          "status": "met",
+          "evidence": "BRAF wt"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior regorafenib, TAS-102, or fruquintinib",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Urine protein >= 2+ or >= 1 g/24h (1+ requires UPCR or 24-h urine)",
+          "status": "uncertain",
+          "evidence": "dipstick 1+, UPCR not done"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Uncontrolled hypertension (>= 160/100 despite therapy)",
+          "status": "met",
+          "evidence": "138/84"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "VTE within 3 months; arterial event within 6 months",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06589440",
+      "title": "SR-8541A + Botensilimab and Balstilimab in Refractory MSS Colorectal Cancer",
+      "phase": "Phase 2",
+      "sponsor": "Stingray Therapeutics",
+      "url": "https://clinicaltrials.gov/study/NCT06589440",
+      "record_last_updated": "2026-08-12",
+      "us_sites_total": 6,
+      "us_sites_recruiting": 6,
+      "nearest_recruiting_site": "Swedish, Seattle, WA",
+      "nearest_site_miles_straight_line": 762,
+      "within_search_radius": false,
+      "expected_overall": "not_eligible_as_documented",
+      "expected_rank": null,
+      "rationale": "Requires CrCl >= 60 mL/min; estimated CrCl is ~55 (borderline - a measured CrCl could change this). Part 2 Cohort A excludes active liver metastases, though other cohorts enroll them. Seattle ~762 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Non-MSI-H / non-dMMR metastatic CRC",
+          "status": "met",
+          "evidence": "pMMR/MSS"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "At least 1 prior chemotherapy regimen for metastatic CRC",
+          "status": "met",
+          "evidence": "2 lines"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Creatinine clearance >= 60 mL/min",
+          "status": "not_met",
+          "evidence": "CrCl ~55 (estimated)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Archival or fresh tumor tissue at screening",
+          "status": "uncertain",
+          "evidence": "not discussed"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Part 2 Cohort A only: active liver metastases",
+          "status": "uncertain",
+          "evidence": "active liver mets present; cohort-dependent"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior PD-1/PD-L1/CTLA-4 therapy",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "LVEF < 50%; troponin I > ULN",
+          "status": "uncertain",
+          "evidence": "not measured"
+        }
+      ]
+    }
+  ]
+}

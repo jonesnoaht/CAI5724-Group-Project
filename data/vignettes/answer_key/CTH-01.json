@@ -1,0 +1,202 @@
+{
+  "vignette_id": "CTH-01",
+  "pseudonym": "Margaret (synthetic)",
+  "tumor": "NSCLC, EGFR exon 19 deletion, post-osimertinib",
+  "input_format": "clinician_narrative",
+  "search_radius_miles": 1000,
+  "tests": [
+    "resistance-mutation matching (C797S)",
+    "PPI washout exclusion",
+    "LVEF not measured",
+    "best-biology trial lies outside stated travel radius"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT06567015",
+      "title": "Study of FIH of STX-241 in Locally Advanced or Metastatic NSCLC Resistant to EGFR TKIs",
+      "phase": "Phase 1/2",
+      "sponsor": "Pierre Fabre Medicament",
+      "url": "https://clinicaltrials.gov/study/NCT06567015",
+      "record_last_updated": "2026-09-02",
+      "us_sites_total": 2,
+      "us_sites_recruiting": 2,
+      "nearest_recruiting_site": "Sarah Cannon Research Institute, Nashville, TN",
+      "nearest_site_miles_straight_line": 1306,
+      "within_search_radius": false,
+      "expected_overall": "likely_eligible_pending_items",
+      "expected_rank": 1,
+      "rationale": "Designed for EGFR-mutant NSCLC with C797X after 3rd-generation TKI; patient matches the biology. Items to resolve: omeprazole washout and LVEF. Nearest site exceeds the patient's 1,000-mile radius.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "EGFR-mutant (ex19del or L858R) NSCLC, stage IIIB/C or IV, not curable",
+          "status": "met",
+          "evidence": "ex19del, stage IVB"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Part 2: progression after 3rd-gen EGFR TKI given 1L/2L; no more than 2 prior lines",
+          "status": "met",
+          "evidence": "osimertinib 1L only"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "C797X mutation on post-progression sample (Part 2)",
+          "status": "met",
+          "evidence": "C797S on Guardant 09/22/2026"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable lesion per RECIST 1.1",
+          "status": "met",
+          "evidence": "LUL mass 3.4 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Adequate marrow/liver/renal function (ANC>=1.5, Plt>=75, Hgb>=9, eGFR>=50, etc.)",
+          "status": "met",
+          "evidence": "all labs 10/14 within limits"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "LVEF >= 50%",
+          "status": "uncertain",
+          "evidence": "no echocardiogram on file"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "QTcF <= 470 ms (women)",
+          "status": "met",
+          "evidence": "QTcF 438"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Candidate for other available targeted therapy (ALK, BRAF, MET, NTRK, ROS1, HER2)",
+          "status": "met",
+          "evidence": "none detected"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior 1st/2nd-generation EGFR TKI (Part 2)",
+          "status": "met",
+          "evidence": "osimertinib only"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "History of ILD / pneumonitis requiring steroids",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Proton pump inhibitors / H2 antagonists unless discontinued per washout",
+          "status": "uncertain",
+          "evidence": "on omeprazole daily; would need to stop before dosing"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Symptomatic or progressing CNS metastases",
+          "status": "met",
+          "evidence": "brain MRI negative"
+        }
+      ]
+    },
+    {
+      "nct": "NCT05785741",
+      "title": "A Study of DB-1310 in Advanced/Metastatic Solid Tumors",
+      "phase": "Phase 1/2",
+      "sponsor": "DualityBio Inc.",
+      "url": "https://clinicaltrials.gov/study/NCT05785741",
+      "record_last_updated": "2026-04-06",
+      "us_sites_total": 15,
+      "us_sites_recruiting": 12,
+      "nearest_recruiting_site": "UC Davis Comprehensive Cancer Center, Sacramento, CA",
+      "nearest_site_miles_straight_line": 996,
+      "within_search_radius": true,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 2,
+      "rationale": "Basket ADC study (HER3-directed) for progressing solid tumors; general criteria met, but cohort assignment for EGFR-mutant NSCLC is not spelled out in the public record. Within the 1,000-mile radius (UC Davis ~996 mi).",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Progressed on or after standard systemic treatment",
+          "status": "met",
+          "evidence": "PD on osimertinib"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable lesion per RECIST 1.1",
+          "status": "met",
+          "evidence": "LUL mass 3.4 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Life expectancy >= 3 months",
+          "status": "met",
+          "evidence": "clinician estimates > 6 months"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "LVEF >= 50% by ECHO/MUGA within 28 days",
+          "status": "uncertain",
+          "evidence": "no echo on file"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Willing to provide archival tissue or fresh biopsy",
+          "status": "uncertain",
+          "evidence": "not discussed"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Cohort fit for EGFR-mutant NSCLC (public record lists osimertinib combination arms but not cohort definitions)",
+          "status": "uncertain",
+          "evidence": "confirm with site"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior HER3-targeted therapy",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior topoisomerase I inhibitor ADC",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "ILD/pneumonitis history requiring steroids",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "QTcF > 470 ms",
+          "status": "met",
+          "evidence": "438 ms"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Clinically active CNS metastases",
+          "status": "met",
+          "evidence": "MRI negative"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "vignette_id": "CTH-09",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 54,
+    "sex": "Male",
+    "location_city": "Houston",
+    "location_state": "TX",
+    "search_radius_miles": 500,
+    "diagnosis": "Diffuse large B-cell lymphoma, NOS (GCB)",
+    "icd_10_cm": "C83.38",
+    "cancer_type": "lymphoma",
+    "stage": "IV at diagnosis",
+    "disease_status": "relapsed/refractory",
+    "biomarkers": [],
+    "performance_status": "1",
+    "prior_therapies": [
+      "R-CHOP x6",
+      "axicabtagene ciloleucel"
+    ],
+    "comorbidities": [
+      "grade 1 sensory neuropathy"
+    ],
+    "key_labs": {
+      "ANC_10e9_L": "1.1",
+      "hemoglobin_g_dL": "9.8",
+      "platelets_10e9_L": "62",
+      "last_platelet_transfusion": "Day +20 (2026-10-03)",
+      "bilirubin_mg_dL": "0.8",
+      "AST_U_L": "30",
+      "ALT_U_L": "27",
+      "ALP_U_L": "90",
+      "CrCl_mL_min": "88",
+      "INR": "1.1"
+    },
+    "missing_fields": [],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 54,
+      "sex": "male",
+      "city": "Houston",
+      "state": "TX",
+      "zip": "77021",
+      "search_radius_miles": 500
+    },
+    "diagnosis": {
+      "primary": "Diffuse large B-cell lymphoma, NOS (GCB)",
+      "icd10": "C83.38",
+      "stage": "IV at diagnosis",
+      "date_dx": "2025-11",
+      "cns_involvement": "none"
+    },
+    "response_assessments": [
+      {
+        "date": "2026-04",
+        "modality": "PET",
+        "deauville": 5,
+        "context": "end of R-CHOP"
+      },
+      {
+        "date": "2026-10-13",
+        "modality": "PET-CT",
+        "deauville": 4,
+        "context": "day +30 post axi-cel",
+        "measurable_lesion": "mesenteric 4.1 x 3.0 cm"
+      }
+    ],
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "R-CHOP x6",
+        "start": "2025-12",
+        "end": "2026-04",
+        "reason_stopped": "refractory"
+      },
+      {
+        "line": 2,
+        "regimen": "axicabtagene ciloleucel",
+        "start": "2026-09-13",
+        "end": "2026-09-13",
+        "reason_stopped": "residual disease"
+      }
+    ],
+    "treatment_toxicity": {
+      "CRS": "grade 2, tocilizumab 9/14-9/15",
+      "ICANS": "grade 2, dexamethasone 9/18-9/21, resolved",
+      "febrile_neutropenia": "cefepime 9/18-9/25"
+    },
+    "performance_status": {
+      "ecog": 1
+    },
+    "labs": {
+      "date": "2026-10-20",
+      "ANC_10e9_L": 1.1,
+      "hemoglobin_g_dL": 9.8,
+      "platelets_10e9_L": 62,
+      "last_platelet_transfusion": "Day +20 (2026-10-03)",
+      "bilirubin_mg_dL": 0.8,
+      "AST_U_L": 30,
+      "ALT_U_L": 27,
+      "ALP_U_L": 90,
+      "CrCl_mL_min": 88,
+      "INR": 1.1
+    },
+    "comorbidities": [
+      "grade 1 sensory neuropathy"
+    ],
+    "missing_fields": []
+  }
+}

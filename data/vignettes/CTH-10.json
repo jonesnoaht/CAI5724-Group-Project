@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-10",
+  "input_format": "patient_voice",
+  "patient_notes": "I'm Linda, I'm 61, from Boise, Idaho. I was diagnosed with ovarian cancer in March 2023. The pathology said high-grade serous, stage 3C.\n\nFirst I had carboplatin and Taxol with Avastin, then surgery in between, and then I stayed on Avastin by itself until July 2024. My BRCA test was negative and the HRD test was negative, so they didn't give me the PARP pill.\n\nIt came back in February 2025. I had carboplatin and Doxil with Avastin for 6 rounds, March through August 2025. Then in December 2025 the CT showed it growing again, about four months after my last carboplatin. They said it's \"platinum resistant\" now.\n\nThen I had weekly Taxol from January to September 2026, and it stopped working. The September CT showed new spots on the lining of my belly and a bigger lymph node. I don't know the sizes.\n\nThey tested for the folate receptor and said it was low, so the eye-drop drug, Elahere, wasn't an option. Nobody has tested me for \"cyclin E\" or anything like that.\n\nI have tingling and numbness in my feet from the Taxol. It's been the same for about a year, I can still button my shirt and walk fine, but I can't feel the floor well. My doctor called it grade 2. I've had fluid drained from my belly twice, the last time was about five weeks ago.\n\nI'm still doing my own errands. I'd go to Salt Lake City, or even Portland or Seattle, if the study helps with travel. Maybe 500 miles.",
+  "structured_input": null,
+  "expected_match": [
+    "NCT06161025",
+    "NCT07214779"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-10.json",
+  "notes": "Synthetic, fictional patient (Linda (synthetic)). Platinum-resistant high-grade serous ovarian cancer, 3 prior lines. Not real patient data."
+}
