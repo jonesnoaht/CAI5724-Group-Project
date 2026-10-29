@@ -100,6 +100,11 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+st.caption(
+    "Prescreening aid for the course demo. A failed numeric cutoff stays not met. "
+    "Similarity, a keep action, and this page are not an eligibility determination "
+    "and not proof of security or clinical performance."
+)
 
 # ---------------------------------------------------------------------------
 # Inject custom CSS

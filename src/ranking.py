@@ -25,6 +25,7 @@ import numpy as np
 
 from .patient_schema import PatientProfile
 from .clinicaltrials_client import TrialRecord, ClinicalTrialsClient
+from .honesty_bridge import age_cutoff_status
 
 
 @dataclass
@@ -154,7 +155,7 @@ class TrialRanker:
                 trial=t,
                 score=score,
                 confidence=confidence,
-                reason_summary="; ".join(reasons) if reasons else "Eligibility appears plausible.",
+                reason_summary="; ".join(reasons) if reasons else "No failed numeric cutoff was found in this pass. This is not an eligibility determination.",
             ))
         return ranked
 
@@ -213,9 +214,10 @@ class TrialRanker:
             return "uncertain", "EGFR status not documented in profile."
 
         if "age" in c_lower:
-            if profile.age is not None:
-                return "met", f"Patient age {profile.age} recorded."
-            return "uncertain", "Patient age not provided."
+            judged = age_cutoff_status(profile.age, criterion)
+            if judged is not None:
+                return judged
+            return "uncertain", "Age criterion could not be compared."
 
         # Default: uncertain (we cannot verify prose criteria automatically)
         return "uncertain", "Criterion requires clinician review."
