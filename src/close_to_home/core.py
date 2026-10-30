@@ -324,3 +324,59 @@ def extract_plain_text(
         if item.field in conflicting else item
         for item in candidates
     )
+
+
+@dataclass(frozen=True)
+class ConflictResolution:
+    candidates: tuple[IntakeCandidate, ...]
+    chosen: IntakeCandidate
+    reviewer: str
+    reason: str
+    resolved: Fact
+
+
+def resolve_conflict(
+    candidates: tuple[IntakeCandidate, ...], *,
+    chosen: IntakeCandidate, actor: str, reviewer: str,
+    reason: str, synthetic: bool,
+) -> ConflictResolution:
+    _clinician(actor, reviewer)
+    if synthetic is not True:
+        raise ValueError("This slice accepts synthetic fixtures only")
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("A resolution reason is required")
+    if (
+        not isinstance(candidates, tuple)
+        or len(candidates) < 2
+        or any(not isinstance(item, IntakeCandidate) for item in candidates)
+    ):
+        raise ValueError("Resolution requires an immutable conflict group")
+    field = candidates[0].field
+    if field == "age_years":
+        unit = "years"
+    elif field == "creatinine":
+        unit = "mg/dL"
+    else:
+        raise ValueError("Unsupported conflict field")
+    for item in candidates:
+        if (
+            item.field != field
+            or not isinstance(item.fact, Fact)
+            or item.fact.conflict is not True
+            or not _number(item.fact.value)
+            or item.fact.unit != unit
+            or not isinstance(item.fact.source, Source)
+            or not isinstance(item.span, SourceSpan)
+            or item.fact.source.span != item.span.text
+        ):
+            raise ValueError("Invalid conflicting candidate evidence")
+    if len({item.fact.value for item in candidates}) < 2:
+        raise ValueError("Resolution requires distinct conflicting values")
+    if not any(chosen is item for item in candidates):
+        raise ValueError("Choose an existing candidate from this conflict group")
+    resolved = replace(
+        chosen.fact, confirmed_by=reviewer, conflict=False,
+    )
+    return ConflictResolution(
+        candidates, chosen, reviewer, reason, resolved,
+    )
