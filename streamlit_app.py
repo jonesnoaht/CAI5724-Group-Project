@@ -31,6 +31,7 @@ from src.ranking import TrialRanker, RankedTrial
 from src.explanations import ExplanationGenerator
 from src.qa_agent import QAAgent
 from src import ui_components as sac_ui
+from src.conflict_review_panel import render_conflict_review_panel
 
 # ---------------------------------------------------------------------------
 # Optional document parsers
@@ -477,6 +478,7 @@ if st.session_state.page == "Provider Dashboard":
     with st.container(border=True):
         st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>Patient details</div>', unsafe_allow_html=True)
 
+        render_conflict_review_panel()
         with st.form("intake_form"):
             c1, c2, c3 = st.columns(3)
             with c1:
