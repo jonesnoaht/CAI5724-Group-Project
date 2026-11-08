@@ -1,0 +1,13 @@
+ONCOLOGY REFERRAL NOTE - synthetic mCODE example
+Patient: Jenny M
+Sex: female
+Date of birth: 1965-01-01
+Address: 123 Main St Anytown 12345 United States
+
+Patient Jenny M. is a 55 year old female with a past medical history significant for depression, a 20-pack-year history of smoking, anxiety, and hypertension.
+An ultrasound-guided breast biopsy showed ER positive, PR negative, and HER2 negative.
+Clinical stage cT3 N0. Pathologic stage pT3 pN0, stage group IIB.
+A 21-gene assay recurrence score was 47.
+ECOG performance score of 0.
+She received doxorubicin and cyclophosphamide followed by paclitaxel.
+This note is a fictional HL7 mCODE teaching example, not a real chart.

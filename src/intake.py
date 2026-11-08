@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Optional
 
 from .patient_schema import PatientProfile, missing_required, REQUIRED_FIELDS
@@ -156,8 +157,36 @@ class IntakeExtractor:
             source="mock",
         )
 
-        # Very naive keyword heuristics — clearly labeled as a placeholder.
-        if "lung" in text:
+        age = re.search(
+            r"\b(\d{1,3})\s*(?:y/o|yo|year-old|years old|year old)\b",
+            text,
+        )
+        if age:
+            profile.age = int(age.group(1))
+        sex = re.search(r"\by/o\s*([mf])\b", text)
+        if sex:
+            profile.sex = "Female" if sex.group(1) == "f" else "Male"
+        elif re.search(r"\bfemale\b", text):
+            profile.sex = "Female"
+        elif re.search(r"\bmale\b", text):
+            profile.sex = "Male"
+        place = re.search(r"\(([A-Za-z .]+),\s*([A-Z]{2})\)", notes)
+        if not place:
+            place = re.search(
+                r"\b(?:lives in|city:)\s*([A-Za-z .]+?)(?:,|\s+)([A-Z]{2})\b",
+                notes,
+                flags=re.IGNORECASE,
+            )
+        if place:
+            profile.location_city = place.group(1).strip()
+            profile.location_state = place.group(2)
+        city_line = re.search(r"^City:\s*(.+)$", notes, flags=re.MULTILINE)
+        state_line = re.search(r"^State:\s*([A-Z]{2})\s*$", notes, flags=re.MULTILINE)
+        if city_line:
+            profile.location_city = city_line.group(1).strip()
+        if state_line:
+            profile.location_state = state_line.group(1)
+        if "lung" in text or ("adenocarcinoma" in text and "breast" not in text):
             profile.cancer_type = "lung"
             profile.diagnosis = "non-small cell lung cancer"
         if "breast" in text:
@@ -166,20 +195,18 @@ class IntakeExtractor:
         if "colorectal" in text or "colon" in text:
             profile.cancer_type = "colorectal"
             profile.diagnosis = "colorectal cancer"
+        if "prostate" in text:
+            profile.cancer_type = "prostate"
+            profile.diagnosis = "prostate neoplasm"
         if "egfr" in text:
             profile.biomarkers.append("EGFR mutation")
+        if "her2 negative" in text:
+            profile.biomarkers.append("HER2 negative")
         if "msi-h" in text or "dmmr" in text:
             profile.biomarkers.append("MSI-H / dMMR")
-        if "egog 0" in text or "ecog 0" in text:
-            profile.performance_status = "0"
-        if "egog 1" in text or "ecog 1" in text:
-            profile.performance_status = "1"
-        if "gainesville" in text:
-            profile.location_city = "Gainesville"
-            profile.location_state = "FL"
-        if "jacksonville" in text:
-            profile.location_city = "Jacksonville"
-            profile.location_state = "FL"
+        ecog = re.search(r"\becog(?:\s+performance\s+score)?(?:\s+of)?\s*([0-4])\b", text)
+        if ecog:
+            profile.performance_status = ecog.group(1)
 
         # Flag missing required fields
         profile.missing_fields = missing_required(profile)

@@ -1,0 +1,7 @@
+CONTINUITY OF CARE SUMMARY - fictional HL7 sample
+Patient: Eve Betterhalf
+City: Beaverton
+State: OR
+Allergies: penicillin (nausea), codeine (wheezing).
+Family history: father, myocardial infarction at 57, diabetes at 40.
+This file is a fictional C-CDA teaching sample, not a real chart.
