@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from .conflict_review_audit_export import format_conflict_review_audit_export
 from .conflict_review_bridge import (
     submit_conflict_review,
     synthetic_conflict_candidates,
@@ -104,6 +105,13 @@ def render_conflict_review_panel():
 
     resolution = st.session_state.get(_RESULT_KEY)
     if resolution is not None:
+        try:
+            export_text = format_conflict_review_audit_export(
+                resolution, synthetic=True,
+            )
+        except (ValueError, TypeError) as error:
+            st.error(f"No review export is available: {error}")
+            return
         st.write("Last accepted review — not unsaved form edits")
         st.write({
             "reviewer": resolution.reviewer,
@@ -122,4 +130,16 @@ def render_conflict_review_panel():
         st.info(
             "No trial eligibility was determined. This result has not "
             "changed intake values, trial ranking, or trial selection."
+        )
+        st.caption(
+            "Download the last accepted synthetic review, not unsaved edits. "
+            "The downloaded copy is a session artifact, not a clinical record "
+            "or an eligibility determination."
+        )
+        st.download_button(
+            "Download last accepted synthetic review",
+            data=export_text,
+            file_name="synthetic-conflict-review.txt",
+            mime="text/plain; charset=utf-8",
+            key="conflict_review_ui_download_v1",
         )
