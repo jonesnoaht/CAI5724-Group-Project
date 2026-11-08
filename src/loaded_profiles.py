@@ -1,0 +1,244 @@
+"""Load fictional vignettes that are already on disk.
+
+Structured intake is used only for keys that match PatientProfile, plus the
+same facts when the vignette stores them under the structured-form names
+(city, state, icd10, ecog, labs, regimen). Nothing else is filled in.
+When structured_input is null, the mock intake reader is the only source.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import fields
+from pathlib import Path
+
+from .intake import IntakeExtractor
+from .patient_schema import PatientProfile, missing_required
+
+_PROFILE_FIELDS = {item.name for item in fields(PatientProfile)}
+_STRING_FIELDS = {
+    "sex",
+    "location_city",
+    "location_state",
+    "diagnosis",
+    "icd_10_cm",
+    "cancer_type",
+    "stage",
+    "disease_status",
+    "performance_status",
+    "source",
+}
+_LIST_FIELDS = {"biomarkers", "prior_therapies", "comorbidities", "missing_fields"}
+_ALIASES = {
+    "city": "location_city",
+    "state": "location_state",
+    "icd10": "icd_10_cm",
+    "icd_10": "icd_10_cm",
+}
+_SEX = {
+    "f": "Female",
+    "female": "Female",
+    "m": "Male",
+    "male": "Male",
+    "other": "Other",
+    "unknown": "Unknown",
+    "prefer not to say": "Prefer not to say",
+}
+
+
+def list_vignette_choices(root) -> list[tuple[str, Path]]:
+    """Return (label, path) for each CTH vignette directly under the vignette dir."""
+    directory = _vignette_dir(Path(root))
+    choices: list[tuple[str, Path]] = []
+    for path in sorted(directory.glob("CTH-*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        vignette_id = str(data.get("vignette_id") or path.stem)
+        if not vignette_id.startswith("CTH-"):
+            continue
+        kind = str(data.get("input_format") or "vignette").replace("_", " ")
+        choices.append((f"{vignette_id} · {kind}", path))
+    return choices
+
+
+def profile_from_vignette_file(path) -> PatientProfile:
+    """Build a profile from one vignette file without inventing missing fields."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    structured = data.get("structured_input")
+    if structured is None:
+        notes = data.get("patient_notes") or ""
+        return IntakeExtractor(provider="mock").extract(notes)
+    if not isinstance(structured, dict):
+        return _empty_structured_profile()
+    return _profile_from_structured(structured)
+
+
+def form_values_from_profile(profile: PatientProfile) -> dict:
+    """Map a profile onto the keys the intake form already reads."""
+    return {
+        "age": profile.age,
+        "sex": profile.sex,
+        "city": profile.location_city,
+        "state": profile.location_state,
+        "radius": profile.search_radius_miles,
+        "diagnosis": profile.diagnosis or "",
+        "icd_10_cm": profile.icd_10_cm or "",
+        "cancer_type": profile.cancer_type or "",
+        "stage": profile.stage or "",
+        "disease_status": profile.disease_status or "",
+        "performance_status": profile.performance_status or "",
+        "biomarkers": ", ".join(profile.biomarkers or []),
+        "prior_therapies": ", ".join(profile.prior_therapies or []),
+        "comorbidities": ", ".join(profile.comorbidities or []),
+    }
+
+
+def _vignette_dir(root: Path) -> Path:
+    if any(root.glob("CTH-*.json")):
+        return root
+    nested = root / "data" / "vignettes"
+    if nested.is_dir():
+        return nested
+    return root
+
+
+def _empty_structured_profile() -> PatientProfile:
+    profile = PatientProfile(search_radius_miles=None, source="structured_input")
+    profile.missing_fields = missing_required(profile)
+    return profile
+
+
+def _profile_from_structured(structured: dict) -> PatientProfile:
+    exact: dict = {}
+    aliases: dict = {}
+    _collect(structured, exact, aliases)
+
+    values: dict = {}
+    for name in _PROFILE_FIELDS:
+        if name in exact:
+            values[name] = exact[name]
+        elif name in aliases:
+            values[name] = aliases[name]
+
+    diagnosis = values.get("diagnosis")
+    if not isinstance(diagnosis, str):
+        values.pop("diagnosis", None)
+
+    performance = values.get("performance_status")
+    if isinstance(performance, dict):
+        ecog = performance.get("ecog")
+        if ecog is None or ecog == "":
+            values.pop("performance_status", None)
+        else:
+            values["performance_status"] = str(ecog)
+    elif performance is not None and not isinstance(performance, str):
+        values.pop("performance_status", None)
+
+    biomarkers = _string_list(values.get("biomarkers"))
+    if biomarkers is None and isinstance(exact.get("biomarkers"), dict):
+        biomarkers = _biomarker_lines(exact["biomarkers"])
+    prior = _string_list(values.get("prior_therapies"))
+    comorbidities = _string_list(values.get("comorbidities"))
+    labs = values.get("key_labs")
+    if not isinstance(labs, dict):
+        labs = {}
+
+    profile = PatientProfile(
+        age=_as_int(values.get("age")),
+        sex=_canonical_sex(values.get("sex")),
+        location_city=_as_text(values.get("location_city")),
+        location_state=_as_text(values.get("location_state")),
+        search_radius_miles=_as_int(values.get("search_radius_miles")),
+        diagnosis=_as_text(values.get("diagnosis")),
+        icd_10_cm=_as_text(values.get("icd_10_cm")),
+        cancer_type=_as_text(values.get("cancer_type")),
+        stage=_as_text(values.get("stage")),
+        disease_status=_as_text(values.get("disease_status")),
+        biomarkers=biomarkers or [],
+        performance_status=_as_text(values.get("performance_status")),
+        prior_therapies=prior or [],
+        comorbidities=comorbidities or [],
+        key_labs=_string_dict(labs),
+        source=_as_text(values.get("source")) or "structured_input",
+    )
+    profile.missing_fields = missing_required(profile)
+    return profile
+
+
+def _collect(obj, exact: dict, aliases: dict) -> None:
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key in _PROFILE_FIELDS and key not in exact:
+                exact[key] = value
+            elif key in _ALIASES:
+                target = _ALIASES[key]
+                if target not in exact and target not in aliases:
+                    aliases[target] = value
+            elif key == "labs" and isinstance(value, dict) and "key_labs" not in exact:
+                aliases.setdefault("key_labs", value)
+        for value in obj.values():
+            if isinstance(value, dict):
+                _collect(value, exact, aliases)
+        return
+    if isinstance(obj, list):
+        for item in obj:
+            if isinstance(item, dict):
+                _collect(item, exact, aliases)
+
+
+def _as_int(value):
+    if isinstance(value, bool) or value is None or value == "":
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return None
+
+
+def _as_text(value):
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    return text or None
+
+
+def _canonical_sex(value):
+    text = _as_text(value)
+    if text is None:
+        return None
+    return _SEX.get(text.lower(), text)
+
+
+def _string_list(value):
+    if not isinstance(value, list):
+        return None
+    if all(isinstance(item, str) for item in value):
+        return [item.strip() for item in value if item.strip()]
+    lines = []
+    for item in value:
+        if not isinstance(item, dict):
+            return None
+        regimen = item.get("regimen")
+        if isinstance(regimen, str) and regimen.strip():
+            lines.append(regimen.strip())
+    return lines
+
+
+def _biomarker_lines(value: dict) -> list[str]:
+    lines = []
+    for key, item in value.items():
+        if item is None or item == "":
+            continue
+        lines.append(f"{key}: {item}")
+    return lines
+
+
+def _string_dict(value: dict) -> dict:
+    out = {}
+    for key, item in value.items():
+        if item is None or item == "":
+            continue
+        out[str(key)] = item if isinstance(item, str) else str(item)
+    return out
