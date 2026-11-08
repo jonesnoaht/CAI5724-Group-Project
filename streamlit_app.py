@@ -34,8 +34,8 @@ from src import ui_components as sac_ui
 from src.conflict_review_panel import render_conflict_review_panel
 from src.loaded_profiles import (
     form_values_from_profile,
-    list_vignette_choices,
-    profile_from_vignette_file,
+    list_gold_profile_choices,
+    profile_from_gold_file,
 )
 
 # ---------------------------------------------------------------------------
@@ -430,12 +430,16 @@ def profile_from_form(form: dict) -> PatientProfile:
 
 
 def _apply_loaded_vignette(path: Path) -> None:
-    """Point matching at a vignette already on disk. Do not fill missing fields."""
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    profile = profile_from_vignette_file(path)
+    """Point matching at an authored synthetic profile. Do not read the note."""
+    profile = profile_from_gold_file(path)
+    note_path = path.parent.parent / path.name
+    notes = ""
+    if note_path.is_file():
+        raw = json.loads(note_path.read_text(encoding="utf-8"))
+        notes = raw.get("patient_notes") or ""
     st.session_state.profile = profile
     st.session_state.form_values = form_values_from_profile(profile)
-    st.session_state.uploaded_notes_text = raw.get("patient_notes") or ""
+    st.session_state.uploaded_notes_text = notes
     st.session_state.applied_vignette_path = str(path)
     st.session_state.form_nonce = st.session_state.get("form_nonce", 0) + 1
     st.session_state.ranked = []
@@ -445,14 +449,18 @@ def _apply_loaded_vignette(path: Path) -> None:
 
 
 def _render_loaded_vignette_select() -> None:
-    choices = list_vignette_choices(Path(__file__).resolve().parent)
+    choices = list_gold_profile_choices(Path(__file__).resolve().parent)
     label_to_path = {label: path for label, path in choices}
     placeholder = "—"
     selected = st.selectbox(
-        "Select a loaded vignette",
+        "Select a loaded vignette profile",
         options=[placeholder, *label_to_path],
         key="loaded_vignette_choice",
-        help="Fictional vignettes already on disk. Empty fields stay empty.",
+        help=(
+            "Authored synthetic profiles already on disk. "
+            "This is the stored profile, not a reading of the note, "
+            "and it is not an eligibility decision."
+        ),
     )
     if not selected or selected == placeholder:
         return

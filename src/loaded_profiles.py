@@ -46,6 +46,56 @@ _SEX = {
 }
 
 
+def list_gold_profile_choices(root) -> list[tuple[str, Path]]:
+    """Return (label, path) for each authored synthetic profile already on disk."""
+    directory = _gold_dir(Path(root))
+    choices: list[tuple[str, Path]] = []
+    for path in sorted(directory.glob("CTH-*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("synthetic") is not True:
+            continue
+        vignette_id = str(data.get("vignette_id") or path.stem)
+        if not vignette_id.startswith("CTH-"):
+            continue
+        diagnosis = ""
+        profile = data.get("patient_profile")
+        if isinstance(profile, dict) and isinstance(profile.get("diagnosis"), str):
+            diagnosis = profile["diagnosis"]
+        label = vignette_id if not diagnosis else f"{vignette_id} · {diagnosis}"
+        choices.append((label, path))
+    return choices
+
+
+def profile_from_gold_file(path) -> PatientProfile:
+    """Load one authored synthetic profile. Do not read the note or fill gaps."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if data.get("synthetic") is not True:
+        raise ValueError("Only synthetic authored profiles can be selected")
+    stored = data.get("patient_profile")
+    if not isinstance(stored, dict):
+        raise ValueError("The authored profile is missing")
+    profile = PatientProfile(
+        age=_as_int(stored.get("age")),
+        sex=_canonical_sex(stored.get("sex")),
+        location_city=_as_text(stored.get("location_city")),
+        location_state=_as_text(stored.get("location_state")),
+        search_radius_miles=_as_int(stored.get("search_radius_miles")),
+        diagnosis=_as_text(stored.get("diagnosis")),
+        icd_10_cm=_as_text(stored.get("icd_10_cm")),
+        cancer_type=_as_text(stored.get("cancer_type")),
+        stage=_as_text(stored.get("stage")),
+        disease_status=_as_text(stored.get("disease_status")),
+        biomarkers=_string_list(stored.get("biomarkers")) or [],
+        performance_status=_as_text(stored.get("performance_status")),
+        prior_therapies=_string_list(stored.get("prior_therapies")) or [],
+        comorbidities=_string_list(stored.get("comorbidities")) or [],
+        key_labs=_string_dict(stored.get("key_labs") or {}),
+        missing_fields=list(stored.get("missing_fields") or []),
+        source="authored_vignette",
+    )
+    return profile
+
+
 def list_vignette_choices(root) -> list[tuple[str, Path]]:
     """Return (label, path) for each CTH vignette directly under the vignette dir."""
     directory = _vignette_dir(Path(root))
@@ -92,6 +142,15 @@ def form_values_from_profile(profile: PatientProfile) -> dict:
     }
 
 
+def _gold_dir(root: Path) -> Path:
+    if root.name == "gold_profiles":
+        return root
+    nested = root / "data" / "vignettes" / "gold_profiles"
+    if nested.is_dir():
+        return nested
+    return root / "gold_profiles"
+
+
 def _vignette_dir(root: Path) -> Path:
     if any(root.glob("CTH-*.json")):
         return root
@@ -120,7 +179,13 @@ def _profile_from_structured(structured: dict) -> PatientProfile:
             values[name] = aliases[name]
 
     diagnosis = values.get("diagnosis")
-    if not isinstance(diagnosis, str):
+    if isinstance(diagnosis, dict):
+        stated = diagnosis.get("cancer_type")
+        if isinstance(stated, str) and stated.strip():
+            values["diagnosis"] = stated.strip()
+        else:
+            values.pop("diagnosis", None)
+    elif not isinstance(diagnosis, str):
         values.pop("diagnosis", None)
 
     performance = values.get("performance_status")
