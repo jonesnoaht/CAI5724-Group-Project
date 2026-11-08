@@ -426,10 +426,13 @@ def profile_from_form(form: dict) -> PatientProfile:
 # PAGE — PROVIDER DASHBOARD
 # ===========================================================================
 if st.session_state.page == "Provider Dashboard":
-    st.markdown(
-        '<div class="cth-section"><span class="cth-section-dot"></span>Step 1 — Patient Intake</div>',
-        unsafe_allow_html=True,
-    )
+    st.subheader("Provider steps")
+    st.markdown("1. Conflict review\n2. Patient intake\n3. Match")
+
+    st.subheader("1. Conflict review")
+    render_conflict_review_panel()
+
+    st.subheader("2. Patient intake")
     st.write(
         "Upload a clinical note (PDF, TXT, or DOCX) to auto-populate the form, "
         "or enter details manually. You can edit any field after upload."
@@ -437,7 +440,7 @@ if st.session_state.page == "Provider Dashboard":
 
     # ---- File upload card -------------------------------------------------
     with st.container(border=True):
-        st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>Upload clinical note</div>', unsafe_allow_html=True)
+        st.subheader("Upload clinical note")
         up = st.file_uploader(
             "Choose a referral letter, clinic note, or summary",
             type=["pdf", "txt", "docx"],
@@ -476,9 +479,7 @@ if st.session_state.page == "Provider Dashboard":
     fv = st.session_state.form_values
 
     with st.container(border=True):
-        st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>Patient details</div>', unsafe_allow_html=True)
-
-        render_conflict_review_panel()
+        st.subheader("Patient details")
         with st.form("intake_form"):
             c1, c2, c3 = st.columns(3)
             with c1:
@@ -585,10 +586,7 @@ if st.session_state.page == "Provider Dashboard":
     # ---- Follow-up questions ---------------------------------------------
     miss = missing_required(profile)
     if miss:
-        st.markdown(
-            '<div class="cth-section"><span class="cth-section-dot" style="background:var(--cth-warning);"></span>⚠️ Required information needed</div>',
-            unsafe_allow_html=True,
-        )
+        st.subheader("Required information needed")
         st.write(
             "The following required fields are missing before matching can run: "
             + ", ".join(miss)
@@ -621,10 +619,7 @@ if st.session_state.page == "Provider Dashboard":
         st.stop()
 
     # ---- Matching ---------------------------------------------------------
-    st.markdown(
-        '<div class="cth-section"><span class="cth-section-dot"></span>Step 2 — Trial Matching</div>',
-        unsafe_allow_html=True,
-    )
+    st.subheader("3. Match")
     st.write(
         f"Patient: {profile.age}-year-old {profile.sex} | "
         f"{profile.diagnosis or 'diagnosis pending'} | "
@@ -686,10 +681,7 @@ if st.session_state.page == "Provider Dashboard":
         )
 
     # ---- Trial map -------------------------------------------------------
-    st.markdown(
-        '<div class="cth-section"><span class="cth-section-dot"></span>Trial Location Map</div>',
-        unsafe_allow_html=True,
-    )
+    st.subheader("Trial location map")
     st.write(
         "Map shows patient location (red marker), trial sites (green markers), "
         "and the search radius circle."
@@ -702,10 +694,7 @@ if st.session_state.page == "Provider Dashboard":
     st.divider()
 
     # ---- Trial cards grid -------------------------------------------------
-    st.markdown(
-        f'<div class="cth-section"><span class="cth-section-dot"></span>Top {len(ranked)} matches</div>',
-        unsafe_allow_html=True,
-    )
+    st.subheader(f"Top {len(ranked)} matches")
 
     for i in range(0, len(ranked), 2):
         row = ranked[i : i + 2]
