@@ -14,6 +14,7 @@ theme:
 nav:
   - Overview: index.md
   - Quickstart: quickstart.md
+  - Provider walkthrough: provider-walkthrough.md
   - Test intake: intake.md
   - Honesty rules: honesty.md
   - Reference: reference.md

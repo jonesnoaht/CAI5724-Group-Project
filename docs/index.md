@@ -7,12 +7,13 @@ The running demo and these pages live on `bionic/initial_frontend`. The honesty 
 ## Start here
 
 - [Run the demo](quickstart.md)
+- [Review the Provider Dashboard](provider-walkthrough.md)
 - [Test intake with synthetic files](intake.md)
 - [Honesty rules](honesty.md)
 - [Field reference](reference.md)
 
 ## What is verified
 
-The mock intake reader fills age, sex, city, state, cancer type, and ECOG only when the note states them. A note that omits a required field leaves that field empty. The check is `tests/test_intake_samples.py`: 4 passed.
+Auto-fill is a keyword reader. It can misread incidental words. A filled field is not proof that the note stated that fact.
 
-The conflict-review panel is on the Provider Dashboard. It uses a fixed synthetic age pair. It does not read the uploaded note, and it does not mark a trial eligible.
+The conflict-review panel is on the Provider Dashboard. It uses a fixed synthetic age pair. It does not read the uploaded note. A recorded review is not an eligibility determination.
