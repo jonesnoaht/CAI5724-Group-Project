@@ -148,6 +148,7 @@ class PanelTests(unittest.TestCase):
         self.st.text_input.return_value = "Synthetic reviewer"
         self.st.text_area.return_value = "Synthetic reason"
         self.st.form_submit_button.return_value = False
+        self.st.button.return_value = False
         with patch.dict(sys.modules, {"streamlit": self.st}):
             self.panel = importlib.import_module("src.conflict_review_panel")
         self.st_patch = patch.object(self.panel, "st", self.st)

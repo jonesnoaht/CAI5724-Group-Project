@@ -13,6 +13,11 @@ _GROUP_KEY = "conflict_review_ui_candidates_v1"
 _RESULT_KEY = "conflict_review_ui_resolution_v1"
 
 
+def reset_conflict_review_session(session_state):
+    session_state.pop(_RESULT_KEY, None)
+    return None
+
+
 def _label(candidate):
     if candidate is None:
         return "Select an original candidate"
@@ -102,6 +107,10 @@ def render_conflict_review_panel():
                     "Conflict review recorded for this session only. "
                     "Original evidence remains unchanged."
                 )
+
+    if st.session_state.get(_RESULT_KEY) is not None:
+        if st.button("Reset last accepted synthetic review", key="conflict_review_ui_reset_v1"):
+            reset_conflict_review_session(st.session_state)
 
     resolution = st.session_state.get(_RESULT_KEY)
     if resolution is not None:
