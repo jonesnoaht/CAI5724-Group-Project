@@ -10,7 +10,9 @@ Port 80 answers only when the request host is `nixos-1` or `nixos-1.tail3ccf11.t
 
 ## Intake did not fill a field that is in the file
 
-The uploader reads `.txt`, `.pdf`, and `.docx` text. It does not read FHIR JSON or C-CDA XML. Save a plain-text note first. The mock reader also skips a fact it does not recognize. An empty field in that case is the expected result.
+The uploader reads `.txt`, `.pdf`, and `.docx` text. It does not read FHIR JSON or C-CDA XML. Save a plain-text note first. The mock reader also skips a fact it does not recognize, including a procedure name, a lab name, and an incidental organ word. An empty field in that case is the expected result.
+
+To match against a complete fictional profile, use **Select a loaded vignette profile** instead of auto-fill. That control loads the authored profile. It does not parse the note.
 
 ## Matching fails after a profile is saved
 

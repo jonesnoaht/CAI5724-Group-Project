@@ -14,6 +14,8 @@ The running demo and these pages live on `bionic/initial_frontend`. The honesty 
 
 ## What is verified
 
-Auto-fill is a keyword reader. It can misread incidental words. A filled field is not proof that the note stated that fact.
+**Select a loaded vignette profile** loads one of 15 authored synthetic profiles. That selection is the stored profile, not a reading of the note.
 
-The conflict-review panel is on the Provider Dashboard. It uses a fixed synthetic age pair. It does not read the uploaded note. A recorded review is not an eligibility determination.
+An untouched intake form leaves age, sex, city, state, diagnosis, and notes empty. Auto-fill is a keyword reader. It can miss a stated fact, and a filled field is not proof that the note stated that fact.
+
+The conflict-review panel uses a fixed synthetic age pair. It does not read the uploaded note. A recorded review, its text download, and a session reset are not an eligibility determination.

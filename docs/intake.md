@@ -7,7 +7,9 @@ Use this when you want to try auto-fill on a fictional note.
 - Stay on the Provider Dashboard.
 - Use a `.txt`, `.pdf`, or `.docx` file. The uploader does not parse FHIR JSON or C-CDA XML.
 - The live page uses the mock reader. It does not call a model.
-- Auto-fill is a keyword reader. It can misread incidental words.
+- Auto-fill is a keyword reader. It can miss a stated fact, and it can still misread some phrases.
+- **Select a loaded vignette profile** loads an authored synthetic profile. It does not read the uploaded note.
+- An untouched form leaves age, sex, city, state, diagnosis, and notes empty.
 
 ## Files you can upload
 

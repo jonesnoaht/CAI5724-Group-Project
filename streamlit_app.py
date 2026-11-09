@@ -532,7 +532,6 @@ if st.session_state.page == "Provider Dashboard":
 
     with st.container(border=True):
         st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>Patient details</div>', unsafe_allow_html=True)
-        render_conflict_review_panel()
         with st.form(f"intake_form_{st.session_state.form_nonce}"):
             c1, c2, c3 = st.columns(3)
             with c1:

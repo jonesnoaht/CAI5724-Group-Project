@@ -1,6 +1,6 @@
 # Review the Provider Dashboard
 
-Use this when you want to see the intake area and the conflict-review panel on the running demo.
+Use this when you want to see the conflict-review panel, the profile selector, and the intake form on the running demo.
 
 The screenshots are from `http://10.200.2.218:8094/`. They are not a mockup.
 
@@ -9,30 +9,32 @@ The screenshots are from `http://10.200.2.218:8094/`. They are not a mockup.
 - The demo is already running. If `/_stcore/health` is not `ok`, follow [Run the demo](quickstart.md) first.
 - On this computer, open `http://10.200.2.218:8094/`. Classmates on the `jonesnoaht` tailnet use the address in the quickstart, not this one.
 - Stay on **Provider Dashboard**.
-- This page does not determine eligibility. A filled form, a saved profile, and a recorded review are not an eligibility decision.
+- This page does not determine eligibility. A selected profile, a saved form, and a recorded review are not an eligibility decision.
 
 ## Steps
 
 1. Open the Provider Dashboard.
 
-   The sidebar **Navigate** control is already on **Provider Dashboard**. The main column starts with **Step 1 — Patient Intake** and the upload card.
+   The sidebar **Navigate** control is already on **Provider Dashboard**. The main column lists the order: conflict review, patient intake, then match.
 
-   ![Provider Dashboard on Step 1, with the clinical-note upload card and the start of the conflict-review panel](images/provider-dashboard.png)
+   ![Provider Dashboard with the step order and the start of the conflict-review panel](images/provider-dashboard.png)
 
-2. Read the intake area. You do not have to upload a file to see it.
+2. Read the conflict-review panel under **1. Conflict review**.
 
-   The upload card accepts a `.pdf`, `.txt`, or `.docx` note. **Auto-fill intake form from note** is a keyword reader. It can misread incidental words. Values already in the form in the screenshot are page defaults. They are not the conflict pair, and they are not a reading of an uploaded note.
+   The heading is **Clinician conflict review — synthetic demonstration**. The panel uses a fixed synthetic age pair: 45 years (`synthetic-conflict-note-0`) and 47 years (`synthetic-conflict-note-1`). It does not read the uploaded note or the selected vignette.
 
-   ![Typed intake form, including Age, Sex, City, and Save patient profile](images/provider-intake-form.png)
+   The warning says resolving a fact does not determine trial eligibility. **Record conflict review** stores a reviewer name and a reason for this session only. After that record, **Download last accepted synthetic review** saves a text copy of that session review, and **Reset last accepted synthetic review** forgets only that review. Neither action changes intake values, trial ranking, or trial selection. Speech cannot control the panel.
 
-3. Read the conflict-review panel. It sits in **Patient details**, above the typed form.
+   ![Conflict-review panel showing synthetic ages 45 and 47 and the review form](images/provider-conflict-review.png)
 
-   The heading is **Clinician conflict review — synthetic demonstration**. The panel uses a fixed synthetic age pair: 45 years (`synthetic-conflict-note-0`) and 47 years (`synthetic-conflict-note-1`). It does not read the uploaded note. Uploading a file, or leaving the uploader empty, does not change this pair.
+3. Read the intake area under **2. Patient intake**.
 
-   The warning on the panel says resolving a fact does not determine trial eligibility. **Record conflict review** can store a reviewer name and a reason for this session only. A recorded review is not an eligibility determination. It does not change intake values, trial ranking, or trial selection.
+   **Select a loaded vignette profile** lists the 15 authored synthetic profiles already on disk. Choosing one fills the form from that stored profile. It is not a reading of the note.
 
-   ![Conflict-review panel showing synthetic ages 45 and 47, the review form, and the start of the intake fields](images/provider-conflict-review.png)
+   An untouched form leaves age, sex, city, state, diagnosis, and the notes box empty. The search radius starts at 100 miles. That radius is a search setting, not a patient fact. **Auto-fill intake form from note** is a keyword reader. It can miss a stated fact, and it can still misread some phrases. A filled box is not proof that the note stated the fact.
 
-4. Stop there if you only needed to see the panel. Do not treat **Record conflict review** or **Save patient profile** as an eligibility result.
+   ![Intake area with the vignette selector and an empty patient form](images/provider-intake-form.png)
 
-Expected result: the dashboard shows the upload card, the typed intake form, and the fixed synthetic age pair. A recorded review is not an eligibility determination. The page does not mark a person or a trial eligible.
+4. Stop there if you only needed to see the page. Do not treat **Record conflict review**, **Save patient profile**, or **Find matching trials** as an eligibility result.
+
+Expected result: the dashboard shows the step order, the fixed synthetic age pair, the vignette selector, and an empty intake form. A recorded review is not an eligibility determination.
