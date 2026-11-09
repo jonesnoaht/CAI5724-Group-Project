@@ -32,6 +32,11 @@ from src.explanations import ExplanationGenerator
 from src.qa_agent import QAAgent
 from src import ui_components as sac_ui
 from src.conflict_review_panel import render_conflict_review_panel
+from src.loaded_profiles import (
+    form_values_from_profile,
+    list_gold_profile_choices,
+    profile_from_gold_file,
+)
 
 # ---------------------------------------------------------------------------
 # Optional document parsers
@@ -318,6 +323,8 @@ def _init_state():
     st.session_state.setdefault("followups_answered", {})
     st.session_state.setdefault("uploaded_notes_text", "")
     st.session_state.setdefault("form_values", {})
+    st.session_state.setdefault("applied_vignette_path", "")
+    st.session_state.setdefault("form_nonce", 0)
 
 
 _init_state()
@@ -422,6 +429,47 @@ def profile_from_form(form: dict) -> PatientProfile:
     )
 
 
+def _apply_loaded_vignette(path: Path) -> None:
+    """Point matching at an authored synthetic profile. Do not read the note."""
+    profile = profile_from_gold_file(path)
+    note_path = path.parent.parent / path.name
+    notes = ""
+    if note_path.is_file():
+        raw = json.loads(note_path.read_text(encoding="utf-8"))
+        notes = raw.get("patient_notes") or ""
+    st.session_state.profile = profile
+    st.session_state.form_values = form_values_from_profile(profile)
+    st.session_state.uploaded_notes_text = notes
+    st.session_state.applied_vignette_path = str(path)
+    st.session_state.form_nonce = st.session_state.get("form_nonce", 0) + 1
+    st.session_state.ranked = []
+    st.session_state.selected_trials = []
+    st.session_state.explanation = None
+    st.session_state.followups_answered = {}
+
+
+def _render_loaded_vignette_select() -> None:
+    choices = list_gold_profile_choices(Path(__file__).resolve().parent)
+    label_to_path = {label: path for label, path in choices}
+    placeholder = "—"
+    selected = st.selectbox(
+        "Select a loaded vignette profile",
+        options=[placeholder, *label_to_path],
+        key="loaded_vignette_choice",
+        help=(
+            "Authored synthetic profiles already on disk. "
+            "This is the stored profile, not a reading of the note, "
+            "and it is not an eligibility decision."
+        ),
+    )
+    if not selected or selected == placeholder:
+        return
+    path = label_to_path[selected]
+    if st.session_state.get("applied_vignette_path") != str(path):
+        _apply_loaded_vignette(path)
+        st.rerun()
+
+
 # ===========================================================================
 # PAGE — PROVIDER DASHBOARD
 # ===========================================================================
@@ -472,33 +520,42 @@ if st.session_state.page == "Provider Dashboard":
                     "prior_therapies": ", ".join(extracted.prior_therapies),
                     "comorbidities": ", ".join(extracted.comorbidities),
                 }
+                st.session_state.form_nonce = st.session_state.get("form_nonce", 0) + 1
                 st.success("Form auto-filled from note. Review and edit below.")
                 st.rerun()
+
+    # ---- Loaded vignette, above the intake form ---------------------------
+    _render_loaded_vignette_select()
 
     # ---- Intake form card -------------------------------------------------
     fv = st.session_state.form_values
 
     with st.container(border=True):
-        st.subheader("Patient details")
-        with st.form("intake_form"):
+        st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>Patient details</div>', unsafe_allow_html=True)
+        render_conflict_review_panel()
+        with st.form(f"intake_form_{st.session_state.form_nonce}"):
             c1, c2, c3 = st.columns(3)
             with c1:
+                age_raw = fv.get("age")
+                age_value = None if age_raw in (None, "") else int(age_raw)
                 age = st.number_input(
                     "Age",
                     min_value=0,
                     max_value=120,
-                    value=int(fv.get("age") or 62),
+                    value=age_value,
                     step=1,
                 )
+                sex_options = ["", "Female", "Male", "Other", "Prefer not to say"]
+                sex_value = fv.get("sex") or ""
+                if sex_value not in sex_options:
+                    sex_options = [sex_value, *sex_options]
                 sex = st.selectbox(
                     "Sex",
-                    ["Female", "Male", "Other", "Prefer not to say"],
-                    index=["Female", "Male", "Other", "Prefer not to say"].index(
-                        fv.get("sex") or "Female"
-                    ),
+                    sex_options,
+                    index=sex_options.index(sex_value),
                 )
-                city = st.text_input("City", value=fv.get("city") or "Gainesville")
-                state = st.text_input("State", value=fv.get("state") or "FL")
+                city = st.text_input("City", value=fv.get("city") or "")
+                state = st.text_input("State", value=fv.get("state") or "")
             with c2:
                 diagnosis = st.text_input(
                     "Diagnosis (free text)", value=fv.get("diagnosis") or ""
@@ -533,16 +590,14 @@ if st.session_state.page == "Provider Dashboard":
             )
             notes = st.text_area(
                 "Additional clinical notes (free text)",
-                value=st.session_state.uploaded_notes_text
-                or "62-year-old female with newly diagnosed stage IIIA non-small cell lung cancer, "
-                   "ECOG 1, EGFR mutation positive. Lives in Gainesville, FL. No prior systemic therapies.",
+                value=st.session_state.uploaded_notes_text or "",
                 height=120,
             )
             submitted = st.form_submit_button("Save patient profile", type="primary", use_container_width=True)
 
     if submitted:
         form = {
-            "age": int(age),
+            "age": None if age is None else int(age),
             "sex": sex,
             "city": city,
             "state": state,
@@ -640,7 +695,7 @@ if st.session_state.page == "Provider Dashboard":
             d = trial_distance_miles(
                 rt.trial, profile.location_city or "", profile.location_state or ""
             )
-            if d is not None and d > profile.search_radius_miles:
+            if d is not None and profile.search_radius_miles is not None and d > profile.search_radius_miles:
                 continue
             rt.distance_miles = d
             results.append(rt)
