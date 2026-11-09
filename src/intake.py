@@ -158,22 +158,30 @@ class IntakeExtractor:
         )
 
         age = re.search(
-            r"\b(\d{1,3})\s*(?:y/o|yo|year-old|years old|year old)\b",
+            r"\b(\d{1,3})(?:\s*-\s*|\s*)(?:y/o|yo|year-old|years old|year old)\b",
             text,
         )
+        if not age:
+            age = re.search(r"\bage:\s*(\d{1,3})\s+years?\b", text)
         if age:
             profile.age = int(age.group(1))
         sex = re.search(r"\by/o\s*([mf])\b", text)
         if sex:
             profile.sex = "Female" if sex.group(1) == "f" else "Male"
-        elif re.search(r"\bfemale\b", text):
-            profile.sex = "Female"
-        elif re.search(r"\bmale\b", text):
-            profile.sex = "Male"
+        else:
+            # A relative's sex, or the bare word, is not the patient's sex.
+            stated_sex = re.search(
+                r"(?:^|\n)\s*sex:\s*(male|female)\b"
+                r"|\b\d{1,3}(?:\s*-\s*|\s+)(?:year-old|years old|year old)\s+(male|female)\b",
+                text,
+            )
+            if stated_sex:
+                token = stated_sex.group(1) or stated_sex.group(2)
+                profile.sex = "Female" if token == "female" else "Male"
         place = re.search(r"\(([A-Za-z .]+),\s*([A-Z]{2})\)", notes)
         if not place:
             place = re.search(
-                r"\b(?:lives in|city:)\s*([A-Za-z .]+?)(?:,|\s+)([A-Z]{2})\b",
+                r"\b(?:lives in|city:)\s*([A-Za-z .]+?)(?:,\s*|\s+)([A-Z]{2})\b",
                 notes,
                 flags=re.IGNORECASE,
             )
@@ -186,16 +194,23 @@ class IntakeExtractor:
             profile.location_city = city_line.group(1).strip()
         if state_line:
             profile.location_state = state_line.group(1)
-        if "lung" in text or ("adenocarcinoma" in text and "breast" not in text):
+        # Stated diagnosis phrases only. A procedure, a lab name, an unknown
+        # primary, or an incidental organ word is not a cancer type.
+        lung = re.search(
+            r"\b(non-small cell lung cancer|small cell lung cancer|"
+            r"lung adenocarcinoma|lung cancer|nsclc)\b",
+            text,
+        )
+        if lung:
             profile.cancer_type = "lung"
-            profile.diagnosis = "non-small cell lung cancer"
-        if "breast" in text:
+            profile.diagnosis = lung.group(1)
+        if re.search(r"\b(?:breast cancer|breast carcinoma|breast biopsy)\b", text):
             profile.cancer_type = "breast"
             profile.diagnosis = "breast cancer"
-        if "colorectal" in text or "colon" in text:
+        if re.search(r"\b(?:colorectal(?:\s+cancer)?|colon cancer|rectal cancer)\b", text):
             profile.cancer_type = "colorectal"
             profile.diagnosis = "colorectal cancer"
-        if "prostate" in text:
+        if re.search(r"\bprostate(?:\s+cancer|\s+neoplasm|\s+adenocarcinoma)\b", text):
             profile.cancer_type = "prostate"
             profile.diagnosis = "prostate neoplasm"
         if "egfr" in text:

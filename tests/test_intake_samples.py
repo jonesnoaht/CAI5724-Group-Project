@@ -62,3 +62,43 @@ def test_empty_note_does_not_fill_required_fields():
         "location_city",
         "location_state",
     }
+
+
+def test_colonoscopy_does_not_set_colorectal_cancer():
+    profile = extract("Colonoscopy in 2019 was normal.")
+    assert profile.cancer_type is None
+    assert profile.diagnosis is None
+
+
+def test_psa_not_drawn_does_not_set_prostate_cancer():
+    profile = extract("prostate-specific antigen not drawn.")
+    assert profile.cancer_type is None
+    assert profile.diagnosis is None
+
+
+def test_unknown_primary_does_not_invent_lung_cancer():
+    profile = extract("Adenocarcinoma of unknown primary.")
+    assert profile.cancer_type is None
+    assert profile.diagnosis is None
+
+
+def test_incidental_lung_word_does_not_set_lung_cancer():
+    profile = extract("The word lung appears in this sentence. No malignancy.")
+    assert profile.cancer_type is None
+    assert profile.diagnosis is None
+
+
+def test_brother_is_male_does_not_set_patient_sex():
+    profile = extract("The patient's brother is male.")
+    assert profile.sex is None
+
+
+def test_hyphenated_year_old_and_age_years_fill_age():
+    assert extract("67-year-old patient seen today.").age == 67
+    assert extract("Age: 67 years.").age == 67
+
+
+def test_lives_in_city_comma_state_fills_place():
+    profile = extract("Lives in Glasgow, MT")
+    assert profile.location_city == "Glasgow"
+    assert profile.location_state == "MT"
