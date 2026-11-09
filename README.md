@@ -69,5 +69,15 @@ nix-shell -p 'python312.withPackages (ps: [ ps.mkdocs ps.mkdocs-material ])' --r
 
 Read the Docs builds that same config when this branch is connected to a project. Connecting the GitHub repository is a separate step on readthedocs.org. This checkout does not publish that site by itself.
 
+## UX flow review
+
+The visit review lives in `ux_review/`. It checks the keep gate, invented intake defaults, and contrast. It does not call a model.
+
+```bash
+./.venv/bin/python -m ux_review
+```
+
+Read `ux_review/README.md` before changing patient-facing screens. A blocking finding is a failed change even if the screen looks better.
+
 ## Important safety note
 This system is a **prescreening and comprehension aid, not an eligibility gatekeeper**. It must never present itself as determining final eligibility or enrollment. All results carry explicit uncertainty communication and direct users back to the care team.
