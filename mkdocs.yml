@@ -1,0 +1,22 @@
+site_name: Close to Home
+site_description: Synthetic prescreening aid for community oncology trial matching.
+docs_dir: docs
+theme:
+  name: material
+  palette:
+    primary: indigo
+    accent: teal
+  features:
+    - navigation.instant
+    - navigation.sections
+    - search.suggest
+    - content.code.copy
+nav:
+  - Overview: index.md
+  - Quickstart: quickstart.md
+  - Provider walkthrough: provider-walkthrough.md
+  - Test intake: intake.md
+  - Honesty rules: honesty.md
+  - Reference: reference.md
+  - Troubleshooting: troubleshooting.md
+strict: false

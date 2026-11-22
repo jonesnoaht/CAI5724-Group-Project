@@ -1,0 +1,120 @@
+{
+  "vignette_id": "CTH-15",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 59,
+    "sex": "Female",
+    "location_city": "Flagstaff",
+    "location_state": "AZ",
+    "search_radius_miles": 200,
+    "diagnosis": "Intrahepatic cholangiocarcinoma",
+    "icd_10_cm": "C22.1",
+    "cancer_type": "biliary",
+    "stage": "IV",
+    "disease_status": "metastatic, progressed on second line",
+    "biomarkers": [
+      "FGFR2: FGFR2-BICC1 fusion (FoundationOne CDx)",
+      "IDH1: wild-type",
+      "HER2: not amplified",
+      "MSI: stable"
+    ],
+    "performance_status": "2",
+    "prior_therapies": [
+      "gemcitabine + cisplatin + durvalumab",
+      "pemigatinib"
+    ],
+    "comorbidities": [
+      "central serous retinopathy on pemigatinib (resolved 2026-05)",
+      "hyperphosphatemia on pemigatinib (resolved)",
+      "biliary stent placed 2026-09"
+    ],
+    "key_labs": {
+      "ANC": "2.4",
+      "hemoglobin": "10.2",
+      "platelets": "140",
+      "bilirubin": "1.8",
+      "bilirubin_ULN": "1.2",
+      "AST": "61",
+      "ALT": "55",
+      "albumin": "2.9",
+      "CrCl": "70",
+      "phosphate": "4.4"
+    },
+    "missing_fields": [],
+    "source": "form"
+  },
+  "full_profile": {
+    "patient": {
+      "age": 59,
+      "sex": "female",
+      "zip": "86001",
+      "city": "Flagstaff",
+      "state": "AZ",
+      "search_radius_miles": 200,
+      "height_cm": 157,
+      "weight_kg": 55,
+      "travel_note": "Phoenix (145 mi) is easy; farther only with financial help"
+    },
+    "diagnosis": {
+      "cancer_type": "Intrahepatic cholangiocarcinoma",
+      "icd10": "C22.1",
+      "stage": "IV",
+      "diagnosis_date": "2025-03",
+      "metastatic_sites": [
+        "lung",
+        "peritoneum"
+      ]
+    },
+    "biomarkers": {
+      "FGFR2": "FGFR2-BICC1 fusion (FoundationOne CDx)",
+      "IDH1": "wild-type",
+      "HER2": "not amplified",
+      "MSI": "stable"
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "gemcitabine + cisplatin + durvalumab",
+        "start": "2025-04",
+        "end": "2025-11",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": 2,
+        "regimen": "pemigatinib",
+        "start": "2025-12",
+        "end": "2026-10-08",
+        "best_response": "PR",
+        "reason_stopped": "progression"
+      }
+    ],
+    "performance_status": {
+      "ecog": 2,
+      "note": "fatigue; resting ~40% of waking hours"
+    },
+    "labs": {
+      "date": "2026-10-14",
+      "ANC": 2.4,
+      "hemoglobin": 10.2,
+      "platelets": 140,
+      "bilirubin": 1.8,
+      "bilirubin_ULN": 1.2,
+      "AST": 61,
+      "ALT": 55,
+      "albumin": 2.9,
+      "CrCl": 70,
+      "phosphate": 4.4
+    },
+    "comorbidities": [
+      "central serous retinopathy on pemigatinib (resolved 2026-05)",
+      "hyperphosphatemia on pemigatinib (resolved)",
+      "biliary stent placed 2026-09"
+    ],
+    "medications": [
+      "ursodiol",
+      "ondansetron as needed"
+    ],
+    "measurable_disease": "left lower lobe nodule 2.4 cm; peritoneal implant 3.0 cm",
+    "cns_status": "no known CNS metastases"
+  }
+}

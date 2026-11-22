@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-11",
+  "input_format": "clinician_narrative",
+  "patient_notes": "Referral summary (outside records, faxed) - Fargo, ND - received 10/23/2026\n\n49M, R temporal GBM, IDH-wildtype (IHC + sequencing per path report). GTR 08/20/2025. Stupp: RT 60 Gy + TMZ completed 10/15/2025; adjuvant TMZ x 6 cycles completed 04/2026.\nMRI brain 10/02/2026: new enhancing nodule 1.8 x 1.5 cm adjacent to resection cavity, c/w recurrence per neuro-onc.\nMGMT: \"pending/not in outside records.\" EGFR: not reported. No bevacizumab, no lomustine, no other tx.\nNeurosurgery evaluating for re-resection.\nMeds: levetiracetam 1000 mg BID, dexamethasone 2 mg daily.\nHad a breakthrough seizure ~3 weeks ago (details not provided).\nFunctional: works part-time from home; wife drives him.\nCBC/CMP 09/2026 \"within normal limits\" per summary; values not attached.\nPt open to travel \"wherever needed,\" but family suggests a 1,000-mile limit.",
+  "structured_input": null,
+  "expected_match": [
+    "NCT04541082",
+    "NCT06934889"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-11.json",
+  "notes": "Synthetic, fictional patient (Daniel (synthetic)). First recurrence of IDH-wildtype glioblastoma; sparse outside records. Not real patient data."
+}

@@ -1,0 +1,178 @@
+{
+  "vignette_id": "CTH-03",
+  "pseudonym": "Dolores (synthetic)",
+  "tumor": "HR+/HER2- metastatic breast cancer, ESR1 Y537S, post AI + palbociclib",
+  "input_format": "patient_voice",
+  "search_radius_miles": 150,
+  "tests": [
+    "extraction from lay language",
+    "VTE clause with an exception (remote DVT on apixaban)",
+    "missing TP53 result",
+    "all trials outside a small travel radius"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT05696626",
+      "title": "Lasofoxifene + Abemaciclib vs Fulvestrant + Abemaciclib in ER+/HER2- Breast Cancer With an ESR1 Mutation",
+      "phase": "Phase 3",
+      "sponsor": "LeonaBio",
+      "url": "https://clinicaltrials.gov/study/NCT05696626",
+      "record_last_updated": "2026-06-22",
+      "us_sites_total": 36,
+      "us_sites_recruiting": 29,
+      "nearest_recruiting_site": "Emory University School of Medicine, Atlanta, GA",
+      "nearest_site_miles_straight_line": 334,
+      "within_search_radius": false,
+      "expected_overall": "likely_eligible_pending_labs",
+      "expected_rank": 1,
+      "rationale": "Requires progression on an AI plus palbociclib or ribociclib as first metastatic endocrine therapy and an ESR1 ligand-binding-domain mutation; both present. Nearest site Atlanta ~334 mi, outside her 150-mile limit.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Progression on AI + palbociclib or ribociclib as first hormonal therapy for metastatic disease",
+          "status": "met",
+          "evidence": "letrozole + palbociclib 2024-05 to 2026-08"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "No progression for at least 6 months on the AI/CDK4/6i combination",
+          "status": "met",
+          "evidence": "~27 months"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ESR1 ligand-binding-domain point mutation (ctDNA or tissue)",
+          "status": "met",
+          "evidence": "Y537S"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "At least 1 measurable lesion (RECIST 1.1)",
+          "status": "met",
+          "evidence": "liver lesion ~2.5 cm (patient-reported; confirm on imaging)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "No more than 1 prior chemotherapy regimen in metastatic setting",
+          "status": "met",
+          "evidence": "no chemotherapy"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "working part-time"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Adequate organ function",
+          "status": "uncertain",
+          "evidence": "no lab values"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior progression on abemaciclib, fulvestrant, or other SERD",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "History of PE/DVT unless > 6 months ago and on chronic anticoagulation such as apixaban",
+          "status": "met",
+          "evidence": "DVT 2023, on apixaban"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Fasting triglycerides > 300 mg/dL or cholesterol > 400 mg/dL",
+          "status": "uncertain",
+          "evidence": "not reported"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Visceral crisis needing chemotherapy",
+          "status": "met",
+          "evidence": "no indication"
+        }
+      ]
+    },
+    {
+      "nct": "NCT07222215",
+      "title": "Capecitabine + Elacestrant vs Capecitabine Alone in ER+ Breast Cancer (CAPELA)",
+      "phase": "Phase 2",
+      "sponsor": "Kristina A. Fanucci (Dana-Farber)",
+      "url": "https://clinicaltrials.gov/study/NCT07222215",
+      "record_last_updated": "2026-08-26",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "Dana-Farber Cancer Institute, Boston, MA",
+      "nearest_site_miles_straight_line": 1204,
+      "within_search_radius": false,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 2,
+      "rationale": "Clinical history fits, but the study requires documented TP53 status on ctDNA, which the patient cannot recall. Single site in Boston (~1,204 mi).",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "ER >= 10%, HER2-negative advanced breast cancer",
+          "status": "met",
+          "evidence": "ER ~90%, HER2 1+"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Standard-of-care ctDNA documenting ESR1 and TP53 mutation status",
+          "status": "uncertain",
+          "evidence": "ESR1 known; TP53 not reported"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Postmenopausal (age >= 60 qualifies)",
+          "status": "met",
+          "evidence": "age 63"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Progressed on >= 1 endocrine line in metastatic setting; prior CDK4/6 inhibitor required",
+          "status": "met",
+          "evidence": "letrozole + palbociclib"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "No prior chemotherapy or ADC in metastatic setting; no prior oral SERD",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "working part-time"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Adequate hematologic, liver, kidney function",
+          "status": "uncertain",
+          "evidence": "no lab values"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "History of DPD deficiency",
+          "status": "met",
+          "evidence": "none reported"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Uncontrolled diabetes",
+          "status": "met",
+          "evidence": "A1c 7.2"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Active brain metastases",
+          "status": "met",
+          "evidence": "none known"
+        }
+      ]
+    }
+  ]
+}

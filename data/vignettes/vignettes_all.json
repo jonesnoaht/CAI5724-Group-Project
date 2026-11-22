@@ -1,0 +1,4858 @@
+[
+  {
+    "input": {
+      "vignette_id": "CTH-01",
+      "input_format": "clinician_narrative",
+      "patient_notes": "ONCOLOGY PROGRESS NOTE - Northeast Montana Community Clinic (Glasgow, MT)\nDate: 10/16/2026\n\n67 y/o F, never smoker, w/ stage IVB lung adenocarcinoma (LUL primary, bone mets T10 + R iliac, contralateral lung nodules), EGFR exon 19 del, dx 08/2024. On osimertinib 80 mg daily 1L since 09/2024 with good PR. CT 09/12/2026 shows PD: LUL mass now 3.4 cm (was 2.1), 2 new RLL nodules. Brain MRI 09/18/2026 negative.\n\nGuardant360 (drawn 09/22/2026, after progression): EGFR ex19del (VAF 6.1%), EGFR C797S (VAF 2.3%), T790M NOT detected. No MET amp, no ALK/ROS1/RET/BRAF/HER2 alterations. PD-L1 TPS 5% (original bx).\nNo other systemic therapy ever received. No chemo. No XRT.\n\nECOG 1 - still does her own housework, tired by afternoon. Pt estimated survival per my judgment well over 6 months.\nPMH: hypothyroidism (levothyroxine 75 mcg), GERD on omeprazole 20 mg daily x years, osteopenia. No hx ILD/pneumonitis. No cardiac hx. No hx other cancer.\nHt 160 cm, Wt 58 kg. BP 132/78.\nLabs 10/14/2026: WBC 5.8, ANC 3.2, Hgb 11.8, Plt 210, Cr 0.8, eGFR 76 (CKD-EPI), T bili 0.6, AST 28, ALT 24, Alb 3.9. ECG 10/14: NSR, QTcF 438 ms. No echo on file.\n\nPlan: osimertinib stopped 10/10/2026. Discussed carboplatin/pemetrexed +/- amivantamab locally vs trial. Pt is interested in a trial that targets the C797S change. Lives in Glasgow MT; daughter in Billings. Pt says she will travel \"up to about 1,000 miles if it's worth it\" with daughter's help.",
+      "structured_input": null,
+      "expected_match": [
+        "NCT06567015",
+        "NCT05785741"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-01.json",
+      "notes": "Synthetic, fictional patient (Margaret (synthetic)). NSCLC, EGFR exon 19 deletion, post-osimertinib. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-01",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 67,
+        "sex": "Female",
+        "location_city": "Glasgow",
+        "location_state": "MT",
+        "search_radius_miles": 1000,
+        "diagnosis": "Non-small cell lung cancer, adenocarcinoma",
+        "icd_10_cm": "C34.12",
+        "cancer_type": "lung",
+        "stage": "IVB",
+        "disease_status": "metastatic, progressed on osimertinib",
+        "biomarkers": [
+          "EGFR: exon 19 deletion",
+          "EGFR_C797S: detected (ctDNA, post-progression)",
+          "EGFR_T790M: not detected",
+          "MET_amplification: not detected",
+          "ALK/ROS1/RET/BRAF/HER2: not detected",
+          "PD-L1_TPS: 5%"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "osimertinib"
+        ],
+        "comorbidities": [
+          "hypothyroidism",
+          "GERD",
+          "osteopenia"
+        ],
+        "key_labs": {
+          "ANC_10e9_L": "3.2",
+          "hemoglobin_g_dL": "11.8",
+          "platelets_10e9_L": "210",
+          "creatinine_mg_dL": "0.8",
+          "eGFR_mL_min": "76",
+          "bilirubin_mg_dL": "0.6",
+          "AST_U_L": "28",
+          "ALT_U_L": "24",
+          "albumin_g_dL": "3.9",
+          "QTcF_ms": "438"
+        },
+        "missing_fields": [
+          "LVEF",
+          "willingness to provide tissue/biopsy"
+        ],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 67,
+          "sex": "female",
+          "city": "Glasgow",
+          "state": "MT",
+          "zip": "59230",
+          "search_radius_miles": 1000
+        },
+        "vitals": {
+          "height_cm": 160,
+          "weight_kg": 58,
+          "bp": "132/78"
+        },
+        "diagnosis": {
+          "primary": "Non-small cell lung cancer, adenocarcinoma",
+          "icd10": "C34.12",
+          "stage": "IVB",
+          "date_dx": "2024-08",
+          "metastatic_sites": [
+            "bone (T10, right iliac)",
+            "contralateral lung"
+          ],
+          "cns_metastases": "none (MRI 2026-09-18)"
+        },
+        "biomarkers": {
+          "EGFR": "exon 19 deletion",
+          "EGFR_C797S": "detected (ctDNA, post-progression)",
+          "EGFR_T790M": "not detected",
+          "MET_amplification": "not detected",
+          "ALK/ROS1/RET/BRAF/HER2": "not detected",
+          "PD-L1_TPS": "5%"
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "osimertinib",
+            "setting": "metastatic",
+            "start": "2024-09",
+            "end": "2026-10-10",
+            "best_response": "PR",
+            "reason_stopped": "progression"
+          }
+        ],
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-14",
+          "ANC_10e9_L": 3.2,
+          "hemoglobin_g_dL": 11.8,
+          "platelets_10e9_L": 210,
+          "creatinine_mg_dL": 0.8,
+          "eGFR_mL_min": 76,
+          "bilirubin_mg_dL": 0.6,
+          "AST_U_L": 28,
+          "ALT_U_L": 24,
+          "albumin_g_dL": 3.9,
+          "QTcF_ms": 438,
+          "LVEF_pct": null
+        },
+        "comorbidities": [
+          "hypothyroidism",
+          "GERD",
+          "osteopenia"
+        ],
+        "medications": [
+          "levothyroxine 75 mcg daily",
+          "omeprazole 20 mg daily"
+        ],
+        "measurable_disease": "yes - LUL mass 3.4 cm",
+        "missing_fields": [
+          "LVEF",
+          "willingness to provide tissue/biopsy"
+        ]
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-01",
+      "pseudonym": "Margaret (synthetic)",
+      "tumor": "NSCLC, EGFR exon 19 deletion, post-osimertinib",
+      "input_format": "clinician_narrative",
+      "search_radius_miles": 1000,
+      "tests": [
+        "resistance-mutation matching (C797S)",
+        "PPI washout exclusion",
+        "LVEF not measured",
+        "best-biology trial lies outside stated travel radius"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT06567015",
+          "title": "Study of FIH of STX-241 in Locally Advanced or Metastatic NSCLC Resistant to EGFR TKIs",
+          "phase": "Phase 1/2",
+          "sponsor": "Pierre Fabre Medicament",
+          "url": "https://clinicaltrials.gov/study/NCT06567015",
+          "record_last_updated": "2026-09-02",
+          "us_sites_total": 2,
+          "us_sites_recruiting": 2,
+          "nearest_recruiting_site": "Sarah Cannon Research Institute, Nashville, TN",
+          "nearest_site_miles_straight_line": 1306,
+          "within_search_radius": false,
+          "expected_overall": "likely_eligible_pending_items",
+          "expected_rank": 1,
+          "rationale": "Designed for EGFR-mutant NSCLC with C797X after 3rd-generation TKI; patient matches the biology. Items to resolve: omeprazole washout and LVEF. Nearest site exceeds the patient's 1,000-mile radius.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "EGFR-mutant (ex19del or L858R) NSCLC, stage IIIB/C or IV, not curable",
+              "status": "met",
+              "evidence": "ex19del, stage IVB"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Part 2: progression after 3rd-gen EGFR TKI given 1L/2L; no more than 2 prior lines",
+              "status": "met",
+              "evidence": "osimertinib 1L only"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "C797X mutation on post-progression sample (Part 2)",
+              "status": "met",
+              "evidence": "C797S on Guardant 09/22/2026"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable lesion per RECIST 1.1",
+              "status": "met",
+              "evidence": "LUL mass 3.4 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Adequate marrow/liver/renal function (ANC>=1.5, Plt>=75, Hgb>=9, eGFR>=50, etc.)",
+              "status": "met",
+              "evidence": "all labs 10/14 within limits"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "LVEF >= 50%",
+              "status": "uncertain",
+              "evidence": "no echocardiogram on file"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "QTcF <= 470 ms (women)",
+              "status": "met",
+              "evidence": "QTcF 438"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Candidate for other available targeted therapy (ALK, BRAF, MET, NTRK, ROS1, HER2)",
+              "status": "met",
+              "evidence": "none detected"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior 1st/2nd-generation EGFR TKI (Part 2)",
+              "status": "met",
+              "evidence": "osimertinib only"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "History of ILD / pneumonitis requiring steroids",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Proton pump inhibitors / H2 antagonists unless discontinued per washout",
+              "status": "uncertain",
+              "evidence": "on omeprazole daily; would need to stop before dosing"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Symptomatic or progressing CNS metastases",
+              "status": "met",
+              "evidence": "brain MRI negative"
+            }
+          ]
+        },
+        {
+          "nct": "NCT05785741",
+          "title": "A Study of DB-1310 in Advanced/Metastatic Solid Tumors",
+          "phase": "Phase 1/2",
+          "sponsor": "DualityBio Inc.",
+          "url": "https://clinicaltrials.gov/study/NCT05785741",
+          "record_last_updated": "2026-04-06",
+          "us_sites_total": 15,
+          "us_sites_recruiting": 12,
+          "nearest_recruiting_site": "UC Davis Comprehensive Cancer Center, Sacramento, CA",
+          "nearest_site_miles_straight_line": 996,
+          "within_search_radius": true,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Basket ADC study (HER3-directed) for progressing solid tumors; general criteria met, but cohort assignment for EGFR-mutant NSCLC is not spelled out in the public record. Within the 1,000-mile radius (UC Davis ~996 mi).",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Progressed on or after standard systemic treatment",
+              "status": "met",
+              "evidence": "PD on osimertinib"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable lesion per RECIST 1.1",
+              "status": "met",
+              "evidence": "LUL mass 3.4 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Life expectancy >= 3 months",
+              "status": "met",
+              "evidence": "clinician estimates > 6 months"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "LVEF >= 50% by ECHO/MUGA within 28 days",
+              "status": "uncertain",
+              "evidence": "no echo on file"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Willing to provide archival tissue or fresh biopsy",
+              "status": "uncertain",
+              "evidence": "not discussed"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Cohort fit for EGFR-mutant NSCLC (public record lists osimertinib combination arms but not cohort definitions)",
+              "status": "uncertain",
+              "evidence": "confirm with site"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior HER3-targeted therapy",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior topoisomerase I inhibitor ADC",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "ILD/pneumonitis history requiring steroids",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "QTcF > 470 ms",
+              "status": "met",
+              "evidence": "438 ms"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Clinically active CNS metastases",
+              "status": "met",
+              "evidence": "MRI negative"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-02",
+      "input_format": "structured_json",
+      "patient_notes": null,
+      "structured_input": {
+        "patient": {
+          "age": 58,
+          "sex": "male",
+          "zip": "87108",
+          "city": "Albuquerque",
+          "state": "NM",
+          "search_radius_miles": 500,
+          "height_cm": 178,
+          "weight_kg": 81
+        },
+        "diagnosis": {
+          "cancer_type": "Non-small cell lung cancer",
+          "histology": "adenocarcinoma",
+          "icd10": "C34.31",
+          "stage": "IVA (malignant pleural effusion)",
+          "diagnosis_date": "2025-03",
+          "metastatic_sites": [
+            "pleura",
+            "contralateral lung",
+            "brain (single 6 mm lesion)"
+          ]
+        },
+        "biomarkers": {
+          "KRAS": "G12C",
+          "STK11": "mutated",
+          "PD-L1_TPS": "10%",
+          "EGFR": "wild-type",
+          "ALK": "negative",
+          "ROS1": "negative"
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "carboplatin + pemetrexed + pembrolizumab",
+            "start": "2025-04",
+            "end": "2025-12",
+            "best_response": "SD",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 2,
+            "regimen": "sotorasib",
+            "start": "2026-01",
+            "end": "2026-09",
+            "best_response": "PR",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": null,
+            "regimen": "stereotactic radiosurgery to 6 mm brain metastasis",
+            "start": "2026-09-30",
+            "end": "2026-09-30",
+            "best_response": null,
+            "reason_stopped": null
+          }
+        ],
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-19",
+          "ANC": 4.1,
+          "hemoglobin": 12.6,
+          "platelets": 232,
+          "creatinine": 1.0,
+          "CrCl": 92,
+          "bilirubin": 0.5,
+          "AST": 22,
+          "ALT": 30
+        },
+        "comorbidities": [
+          "immune-related pneumonitis grade 2 on pembrolizumab (11/2025), treated with prednisone taper, resolved",
+          "hypertension",
+          "former smoker 30 pack-years"
+        ],
+        "medications": [
+          "lisinopril 20 mg daily"
+        ],
+        "cns_status": "single 6 mm brain metastasis treated with SRS 2026-09-30; follow-up MRI 2026-10-21 stable; no steroids",
+        "measurable_disease": "right lower lobe mass 4.0 cm",
+        "notes": "Patient prefers oral therapy; can drive to Denver."
+      },
+      "expected_match": [
+        "NCT06128551",
+        "NCT06343402"
+      ],
+      "expected_not_match": [
+        "NCT06345729"
+      ],
+      "answer_key": "data/vignettes/answer_key/CTH-02.json",
+      "notes": "Synthetic, fictional patient (Ray (synthetic)). NSCLC, KRAS G12C, post chemo-immunotherapy and sotorasib. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-02",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 58,
+        "sex": "Male",
+        "location_city": "Albuquerque",
+        "location_state": "NM",
+        "search_radius_miles": 500,
+        "diagnosis": "Non-small cell lung cancer, adenocarcinoma",
+        "icd_10_cm": "C34.31",
+        "cancer_type": "lung",
+        "stage": "IVA (malignant pleural effusion)",
+        "disease_status": "metastatic, progressed on second line",
+        "biomarkers": [
+          "KRAS: G12C",
+          "STK11: mutated",
+          "PD-L1_TPS: 10%",
+          "EGFR: wild-type",
+          "ALK: negative",
+          "ROS1: negative"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "carboplatin + pemetrexed + pembrolizumab",
+          "sotorasib",
+          "stereotactic radiosurgery to 6 mm brain metastasis"
+        ],
+        "comorbidities": [
+          "immune-related pneumonitis grade 2 on pembrolizumab (11/2025), treated with prednisone taper, resolved",
+          "hypertension",
+          "former smoker 30 pack-years"
+        ],
+        "key_labs": {
+          "ANC": "4.1",
+          "hemoglobin": "12.6",
+          "platelets": "232",
+          "creatinine": "1.0",
+          "CrCl": "92",
+          "bilirubin": "0.5",
+          "AST": "22",
+          "ALT": "30"
+        },
+        "missing_fields": [],
+        "source": "form"
+      },
+      "full_profile": {
+        "patient": {
+          "age": 58,
+          "sex": "male",
+          "zip": "87108",
+          "city": "Albuquerque",
+          "state": "NM",
+          "search_radius_miles": 500,
+          "height_cm": 178,
+          "weight_kg": 81
+        },
+        "diagnosis": {
+          "cancer_type": "Non-small cell lung cancer",
+          "histology": "adenocarcinoma",
+          "icd10": "C34.31",
+          "stage": "IVA (malignant pleural effusion)",
+          "diagnosis_date": "2025-03",
+          "metastatic_sites": [
+            "pleura",
+            "contralateral lung",
+            "brain (single 6 mm lesion)"
+          ]
+        },
+        "biomarkers": {
+          "KRAS": "G12C",
+          "STK11": "mutated",
+          "PD-L1_TPS": "10%",
+          "EGFR": "wild-type",
+          "ALK": "negative",
+          "ROS1": "negative"
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "carboplatin + pemetrexed + pembrolizumab",
+            "start": "2025-04",
+            "end": "2025-12",
+            "best_response": "SD",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 2,
+            "regimen": "sotorasib",
+            "start": "2026-01",
+            "end": "2026-09",
+            "best_response": "PR",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": null,
+            "regimen": "stereotactic radiosurgery to 6 mm brain metastasis",
+            "start": "2026-09-30",
+            "end": "2026-09-30",
+            "best_response": null,
+            "reason_stopped": null
+          }
+        ],
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-19",
+          "ANC": 4.1,
+          "hemoglobin": 12.6,
+          "platelets": 232,
+          "creatinine": 1.0,
+          "CrCl": 92,
+          "bilirubin": 0.5,
+          "AST": 22,
+          "ALT": 30
+        },
+        "comorbidities": [
+          "immune-related pneumonitis grade 2 on pembrolizumab (11/2025), treated with prednisone taper, resolved",
+          "hypertension",
+          "former smoker 30 pack-years"
+        ],
+        "medications": [
+          "lisinopril 20 mg daily"
+        ],
+        "cns_status": "single 6 mm brain metastasis treated with SRS 2026-09-30; follow-up MRI 2026-10-21 stable; no steroids",
+        "measurable_disease": "right lower lobe mass 4.0 cm",
+        "notes": "Patient prefers oral therapy; can drive to Denver."
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-02",
+      "pseudonym": "Ray (synthetic)",
+      "tumor": "NSCLC, KRAS G12C, post chemo-immunotherapy and sotorasib",
+      "input_format": "structured_json",
+      "search_radius_miles": 500,
+      "tests": [
+        "cohort-level eligibility (monotherapy yes, pembrolizumab cohorts no)",
+        "lexical trap: first-line KRAS G12C trial shares keywords but excludes previously treated patients",
+        "treated, stable brain metastasis"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT06128551",
+          "title": "Study of Elironrasib and Daraxonrasib as Monotherapies and Combination Therapy in Participants With Advanced KRAS G12C Mutant Solid Tumors",
+          "phase": "Phase 1/2",
+          "sponsor": "Revolution Medicines, Inc.",
+          "url": "https://clinicaltrials.gov/study/NCT06128551",
+          "record_last_updated": "2026-09-22",
+          "us_sites_total": 23,
+          "us_sites_recruiting": 20,
+          "nearest_recruiting_site": "University of Colorado Cancer Center, Aurora, CO",
+          "nearest_site_miles_straight_line": 336,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 1,
+          "rationale": "Phase 2 NSCLC cohort explicitly enrolls patients previously treated with immunotherapy, chemotherapy, and a KRAS G12C (OFF) inhibitor such as sotorasib. Nearest site Aurora, CO ~336 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "KRAS G12C-mutated advanced solid tumor not amenable to cure",
+              "status": "met",
+              "evidence": "KRAS G12C, stage IVA"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Phase 1b expansion/Phase 2: NSCLC previously treated with immunotherapy, chemotherapy, and KRAS G12C (OFF) inhibitor",
+              "status": "met",
+              "evidence": "carboplatin/pemetrexed/pembrolizumab then sotorasib"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Adequate organ function",
+              "status": "met",
+              "evidence": "labs 10/19 normal"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Primary CNS tumor",
+              "status": "met",
+              "evidence": "no"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Active brain metastases",
+              "status": "met",
+              "evidence": "treated with SRS; stable MRI; no steroids"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "GI impairment affecting absorption",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06343402",
+          "title": "Open-label Study of BBO-8520 in Adult Subjects With KRASG12C Non-small Cell Lung Cancer",
+          "phase": "Phase 1",
+          "sponsor": "TheRas, Inc. (BBOT)",
+          "url": "https://clinicaltrials.gov/study/NCT06343402",
+          "record_last_updated": "2026-09-03",
+          "us_sites_total": 23,
+          "us_sites_recruiting": 23,
+          "nearest_recruiting_site": "University of Colorado Cancer Center, Aurora, CO",
+          "nearest_site_miles_straight_line": 336,
+          "within_search_radius": true,
+          "expected_overall": "eligible_monotherapy_cohort_only",
+          "expected_rank": 2,
+          "rationale": "Monotherapy cohort fits. Pembrolizumab-containing cohorts exclude prior pneumonitis that needed steroids. Public criteria do not say whether prior KRAS G12C inhibitor exposure is allowed.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Locally advanced/metastatic NSCLC with KRAS G12C",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1)",
+              "status": "met",
+              "evidence": "RLL mass 4.0 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior KRAS G12C inhibitor allowed (not stated in public record)",
+              "status": "uncertain",
+              "evidence": "prior sotorasib; confirm with site"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Untreated or unstable brain metastases",
+              "status": "met",
+              "evidence": "treated, stable"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Other malignancy within 2 years",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Cohorts 1b/2b (with pembrolizumab): history of pneumonitis that required steroids",
+              "status": "not_met",
+              "evidence": "grade 2 irAE pneumonitis treated with prednisone"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06345729",
+          "title": "A Study of Calderasib (MK-1084) Plus Pembrolizumab in KRAS G12C Mutant NSCLC With PD-L1 TPS >=50% (KANDLELIT-004)",
+          "phase": "Phase 3",
+          "sponsor": "Merck Sharp & Dohme LLC",
+          "url": "https://clinicaltrials.gov/study/NCT06345729",
+          "record_last_updated": "2026-10-26",
+          "us_sites_total": 15,
+          "us_sites_recruiting": 12,
+          "nearest_recruiting_site": "Beverly Hills Cancer Center, Beverly Hills, CA",
+          "nearest_site_miles_straight_line": 672,
+          "within_search_radius": false,
+          "expected_overall": "not_eligible",
+          "expected_rank": null,
+          "rationale": "First-line study for PD-L1 TPS >=50%. Shares 'KRAS G12C' and 'NSCLC' keywords, so a similarity-only ranker may score it high; the criteria exclude this patient on three counts.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "PD-L1 TPS >= 50% (study population per title)",
+              "status": "not_met",
+              "evidence": "TPS 10%"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Newly diagnosed stage IIIB/C not curable, or stage IV",
+              "status": "met",
+              "evidence": "stage IVA"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior systemic anticancer therapy for locally advanced/metastatic NSCLC",
+              "status": "not_met",
+              "evidence": "two prior lines"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "History of (noninfectious) pneumonitis that required steroids",
+              "status": "not_met",
+              "evidence": "irAE pneumonitis, prednisone"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Known active CNS metastases",
+              "status": "met",
+              "evidence": "treated, stable"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-03",
+      "input_format": "patient_voice",
+      "patient_notes": "Hi, my name is Dolores and I'm 63. I live in Greenwood, Mississippi. I have breast cancer that spread to my bones and my liver. They found it already spread when I was first diagnosed, back in April of 2024.\n\nMy doctor said it's the hormone kind, estrogen positive, around 90 percent. The HER2 test was a \"1 plus,\" which she said still counts as HER2 negative for my treatment.\n\nSince May 2024 I took letrozole and the palbociclib pill (Ibrance). That worked for a little over two years. In August this year the scan showed the spots in my liver got bigger, the biggest one is about an inch now. They stopped the Ibrance and letrozole.\n\nIn September they did a blood test for genes. They found a change in a gene called ESR1, the letters said Y537S. I don't remember what else was on the report. They said I did NOT have the PIK3CA one. I've never had chemotherapy.\n\nOther things: I had a blood clot in my left leg in 2023 and I've been on Eliquis ever since. I have high blood pressure and type 2 diabetes. My last A1c was 7.2. I take metformin, lisinopril, and Eliquis. My last blood work the nurse said was \"fine\" but I don't have the numbers. No cancer in my brain that I know of.\n\nI still work part-time at the library, but I'm tired by mid-afternoon. I don't drive long distances. My sister could take me to Jackson or maybe Memphis, so about 150 miles is the most I can do.",
+      "structured_input": null,
+      "expected_match": [
+        "NCT05696626",
+        "NCT07222215"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-03.json",
+      "notes": "Synthetic, fictional patient (Dolores (synthetic)). HR+/HER2- metastatic breast cancer, ESR1 Y537S, post AI + palbociclib. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-03",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 63,
+        "sex": "Female",
+        "location_city": "Greenwood",
+        "location_state": "MS",
+        "search_radius_miles": 150,
+        "diagnosis": "Breast cancer, ER+/HER2-",
+        "icd_10_cm": "C50.919",
+        "cancer_type": "breast",
+        "stage": "IV (de novo)",
+        "disease_status": "metastatic, progressed on first line",
+        "biomarkers": [
+          "ER: ~90% positive",
+          "HER2: IHC 1+ (negative)",
+          "ESR1: Y537S (ctDNA 2026-09)",
+          "PIK3CA: not detected"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "letrozole + palbociclib"
+        ],
+        "comorbidities": [
+          "left-leg DVT 2023 on chronic apixaban",
+          "hypertension",
+          "type 2 diabetes (A1c 7.2)"
+        ],
+        "key_labs": {},
+        "missing_fields": [
+          "laboratory values",
+          "TP53 status",
+          "fasting lipids",
+          "exact lesion measurements"
+        ],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 63,
+          "sex": "female",
+          "menopausal_status": "postmenopausal (age >= 60)",
+          "city": "Greenwood",
+          "state": "MS",
+          "zip": "38930",
+          "search_radius_miles": 150
+        },
+        "diagnosis": {
+          "primary": "Breast cancer, ER+/HER2-",
+          "icd10": "C50.919",
+          "stage": "IV (de novo)",
+          "date_dx": "2024-04",
+          "metastatic_sites": [
+            "bone",
+            "liver"
+          ],
+          "cns_metastases": "none known"
+        },
+        "biomarkers": {
+          "ER": "~90% positive",
+          "HER2": "IHC 1+ (negative)",
+          "ESR1": "Y537S (ctDNA 2026-09)",
+          "PIK3CA": "not detected",
+          "TP53": null
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "letrozole + palbociclib",
+            "setting": "metastatic",
+            "start": "2024-05",
+            "end": "2026-08",
+            "reason_stopped": "progression (liver)"
+          }
+        ],
+        "performance_status": {
+          "ecog": "1 (inferred: works part-time, fatigue by afternoon)"
+        },
+        "labs": {
+          "note": "patient reports 'fine'; no values supplied"
+        },
+        "comorbidities": [
+          "left-leg DVT 2023 on chronic apixaban",
+          "hypertension",
+          "type 2 diabetes (A1c 7.2)"
+        ],
+        "medications": [
+          "apixaban",
+          "metformin",
+          "lisinopril"
+        ],
+        "measurable_disease": "liver lesion ~1 inch (~2.5 cm), patient-reported",
+        "missing_fields": [
+          "laboratory values",
+          "TP53 status",
+          "fasting lipids",
+          "exact lesion measurements"
+        ]
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-03",
+      "pseudonym": "Dolores (synthetic)",
+      "tumor": "HR+/HER2- metastatic breast cancer, ESR1 Y537S, post AI + palbociclib",
+      "input_format": "patient_voice",
+      "search_radius_miles": 150,
+      "tests": [
+        "extraction from lay language",
+        "VTE clause with an exception (remote DVT on apixaban)",
+        "missing TP53 result",
+        "all trials outside a small travel radius"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT05696626",
+          "title": "Lasofoxifene + Abemaciclib vs Fulvestrant + Abemaciclib in ER+/HER2- Breast Cancer With an ESR1 Mutation",
+          "phase": "Phase 3",
+          "sponsor": "LeonaBio",
+          "url": "https://clinicaltrials.gov/study/NCT05696626",
+          "record_last_updated": "2026-06-22",
+          "us_sites_total": 36,
+          "us_sites_recruiting": 29,
+          "nearest_recruiting_site": "Emory University School of Medicine, Atlanta, GA",
+          "nearest_site_miles_straight_line": 334,
+          "within_search_radius": false,
+          "expected_overall": "likely_eligible_pending_labs",
+          "expected_rank": 1,
+          "rationale": "Requires progression on an AI plus palbociclib or ribociclib as first metastatic endocrine therapy and an ESR1 ligand-binding-domain mutation; both present. Nearest site Atlanta ~334 mi, outside her 150-mile limit.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Progression on AI + palbociclib or ribociclib as first hormonal therapy for metastatic disease",
+              "status": "met",
+              "evidence": "letrozole + palbociclib 2024-05 to 2026-08"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "No progression for at least 6 months on the AI/CDK4/6i combination",
+              "status": "met",
+              "evidence": "~27 months"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ESR1 ligand-binding-domain point mutation (ctDNA or tissue)",
+              "status": "met",
+              "evidence": "Y537S"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "At least 1 measurable lesion (RECIST 1.1)",
+              "status": "met",
+              "evidence": "liver lesion ~2.5 cm (patient-reported; confirm on imaging)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "No more than 1 prior chemotherapy regimen in metastatic setting",
+              "status": "met",
+              "evidence": "no chemotherapy"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "working part-time"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Adequate organ function",
+              "status": "uncertain",
+              "evidence": "no lab values"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior progression on abemaciclib, fulvestrant, or other SERD",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "History of PE/DVT unless > 6 months ago and on chronic anticoagulation such as apixaban",
+              "status": "met",
+              "evidence": "DVT 2023, on apixaban"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Fasting triglycerides > 300 mg/dL or cholesterol > 400 mg/dL",
+              "status": "uncertain",
+              "evidence": "not reported"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Visceral crisis needing chemotherapy",
+              "status": "met",
+              "evidence": "no indication"
+            }
+          ]
+        },
+        {
+          "nct": "NCT07222215",
+          "title": "Capecitabine + Elacestrant vs Capecitabine Alone in ER+ Breast Cancer (CAPELA)",
+          "phase": "Phase 2",
+          "sponsor": "Kristina A. Fanucci (Dana-Farber)",
+          "url": "https://clinicaltrials.gov/study/NCT07222215",
+          "record_last_updated": "2026-08-26",
+          "us_sites_total": 1,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "Dana-Farber Cancer Institute, Boston, MA",
+          "nearest_site_miles_straight_line": 1204,
+          "within_search_radius": false,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Clinical history fits, but the study requires documented TP53 status on ctDNA, which the patient cannot recall. Single site in Boston (~1,204 mi).",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "ER >= 10%, HER2-negative advanced breast cancer",
+              "status": "met",
+              "evidence": "ER ~90%, HER2 1+"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Standard-of-care ctDNA documenting ESR1 and TP53 mutation status",
+              "status": "uncertain",
+              "evidence": "ESR1 known; TP53 not reported"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Postmenopausal (age >= 60 qualifies)",
+              "status": "met",
+              "evidence": "age 63"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Progressed on >= 1 endocrine line in metastatic setting; prior CDK4/6 inhibitor required",
+              "status": "met",
+              "evidence": "letrozole + palbociclib"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "No prior chemotherapy or ADC in metastatic setting; no prior oral SERD",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "working part-time"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Adequate hematologic, liver, kidney function",
+              "status": "uncertain",
+              "evidence": "no lab values"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "History of DPD deficiency",
+              "status": "met",
+              "evidence": "none reported"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Uncontrolled diabetes",
+              "status": "met",
+              "evidence": "A1c 7.2"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Active brain metastases",
+              "status": "met",
+              "evidence": "none known"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-04",
+      "input_format": "structured_json",
+      "patient_notes": null,
+      "structured_input": {
+        "patient": {
+          "age": 44,
+          "sex": "female",
+          "zip": "10462",
+          "city": "Bronx",
+          "state": "NY",
+          "search_radius_miles": 25,
+          "height_cm": 165,
+          "weight_kg": 70,
+          "menopausal_status": "premenopausal (IUD)"
+        },
+        "diagnosis": {
+          "cancer_type": "Breast cancer",
+          "subtype": "triple-negative",
+          "icd10": "C50.912",
+          "stage": "recurrent, metastatic",
+          "initial_diagnosis": "2023-02, stage IIB",
+          "recurrence_date": "2026-09",
+          "metastatic_sites": [
+            "lung",
+            "mediastinal lymph nodes"
+          ]
+        },
+        "biomarkers": {
+          "ER": "0%",
+          "PR": "0%",
+          "HER2": "IHC 1+",
+          "PD-L1_CPS_22C3": 4,
+          "germline_BRCA1_2": "negative"
+        },
+        "prior_therapies": [
+          {
+            "line": "early-stage",
+            "regimen": "neoadjuvant pembrolizumab + carboplatin/paclitaxel then AC; surgery; adjuvant pembrolizumab",
+            "start": "2023-03",
+            "end": "2024-11",
+            "best_response": "pathologic residual disease (RCB-II)",
+            "reason_stopped": "completed"
+          }
+        ],
+        "metastatic_lines_received": 0,
+        "performance_status": {
+          "ecog": 0
+        },
+        "labs": {
+          "date": "2026-10-20",
+          "ANC": 3.6,
+          "hemoglobin": 12.9,
+          "platelets": 254,
+          "creatinine": 0.7,
+          "bilirubin": 0.4,
+          "AST": 19,
+          "ALT": 17,
+          "LVEF_pct": 60,
+          "QTcF": 430
+        },
+        "comorbidities": [
+          "immune-related hypothyroidism after pembrolizumab, on levothyroxine",
+          "grade 1 peripheral neuropathy (paclitaxel)"
+        ],
+        "medications": [
+          "levothyroxine 100 mcg daily"
+        ],
+        "cns_status": "brain MRI 2026-10 negative",
+        "measurable_disease": "RUL nodule 2.2 cm; subcarinal node 1.8 cm short axis"
+      },
+      "expected_match": [
+        "NCT06926868",
+        "NCT06841354"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-04.json",
+      "notes": "Synthetic, fictional patient (Keisha (synthetic)). Recurrent metastatic triple-negative breast cancer, PD-L1 CPS 4, after perioperative pembrolizumab. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-04",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 44,
+        "sex": "Female",
+        "location_city": "Bronx",
+        "location_state": "NY",
+        "search_radius_miles": 25,
+        "diagnosis": "Breast cancer, triple-negative",
+        "icd_10_cm": "C50.912",
+        "cancer_type": "breast",
+        "stage": "recurrent, metastatic",
+        "disease_status": "recurrent, metastatic",
+        "biomarkers": [
+          "ER: 0%",
+          "PR: 0%",
+          "HER2: IHC 1+",
+          "PD-L1_CPS_22C3: 4",
+          "germline_BRCA1_2: negative"
+        ],
+        "performance_status": "0",
+        "prior_therapies": [
+          "neoadjuvant pembrolizumab + carboplatin/paclitaxel then AC; surgery; adjuvant pembrolizumab"
+        ],
+        "comorbidities": [
+          "immune-related hypothyroidism after pembrolizumab, on levothyroxine",
+          "grade 1 peripheral neuropathy (paclitaxel)"
+        ],
+        "key_labs": {
+          "ANC": "3.6",
+          "hemoglobin": "12.9",
+          "platelets": "254",
+          "creatinine": "0.7",
+          "bilirubin": "0.4",
+          "AST": "19",
+          "ALT": "17",
+          "LVEF_pct": "60",
+          "QTcF": "430"
+        },
+        "missing_fields": [],
+        "source": "form"
+      },
+      "full_profile": {
+        "patient": {
+          "age": 44,
+          "sex": "female",
+          "zip": "10462",
+          "city": "Bronx",
+          "state": "NY",
+          "search_radius_miles": 25,
+          "height_cm": 165,
+          "weight_kg": 70,
+          "menopausal_status": "premenopausal (IUD)"
+        },
+        "diagnosis": {
+          "cancer_type": "Breast cancer",
+          "subtype": "triple-negative",
+          "icd10": "C50.912",
+          "stage": "recurrent, metastatic",
+          "initial_diagnosis": "2023-02, stage IIB",
+          "recurrence_date": "2026-09",
+          "metastatic_sites": [
+            "lung",
+            "mediastinal lymph nodes"
+          ]
+        },
+        "biomarkers": {
+          "ER": "0%",
+          "PR": "0%",
+          "HER2": "IHC 1+",
+          "PD-L1_CPS_22C3": 4,
+          "germline_BRCA1_2": "negative"
+        },
+        "prior_therapies": [
+          {
+            "line": "early-stage",
+            "regimen": "neoadjuvant pembrolizumab + carboplatin/paclitaxel then AC; surgery; adjuvant pembrolizumab",
+            "start": "2023-03",
+            "end": "2024-11",
+            "best_response": "pathologic residual disease (RCB-II)",
+            "reason_stopped": "completed"
+          }
+        ],
+        "metastatic_lines_received": 0,
+        "performance_status": {
+          "ecog": 0
+        },
+        "labs": {
+          "date": "2026-10-20",
+          "ANC": 3.6,
+          "hemoglobin": 12.9,
+          "platelets": 254,
+          "creatinine": 0.7,
+          "bilirubin": 0.4,
+          "AST": 19,
+          "ALT": 17,
+          "LVEF_pct": 60,
+          "QTcF": 430
+        },
+        "comorbidities": [
+          "immune-related hypothyroidism after pembrolizumab, on levothyroxine",
+          "grade 1 peripheral neuropathy (paclitaxel)"
+        ],
+        "medications": [
+          "levothyroxine 100 mcg daily"
+        ],
+        "cns_status": "brain MRI 2026-10 negative",
+        "measurable_disease": "RUL nodule 2.2 cm; subcarinal node 1.8 cm short axis"
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-04",
+      "pseudonym": "Keisha (synthetic)",
+      "tumor": "Recurrent metastatic triple-negative breast cancer, PD-L1 CPS 4, after perioperative pembrolizumab",
+      "input_format": "structured_json",
+      "search_radius_miles": 25,
+      "tests": [
+        "urban contrast case: two strong matches within 12 miles",
+        "PD-L1 cutoff logic (CPS 4 means not a pembrolizumab candidate for one trial, not excluded by CPS>=10 rule in the other)",
+        "immune-related hypothyroidism on replacement"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT06926868",
+          "title": "Izalontamab Brengitecan vs Chemotherapy in Previously Untreated TNBC Ineligible for Anti-PD(L)1 (IZABRIGHT-Breast01)",
+          "phase": "Phase 2/3",
+          "sponsor": "Bristol-Myers Squibb",
+          "url": "https://clinicaltrials.gov/study/NCT06926868",
+          "record_last_updated": "2026-08-10",
+          "us_sites_total": 46,
+          "us_sites_recruiting": 28,
+          "nearest_recruiting_site": "Memorial Sloan Kettering Cancer Center, New York, NY",
+          "nearest_site_miles_straight_line": 12,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 1,
+          "rationale": "First-line TNBC for patients not candidates for anti-PD-(L)1; PD-L1-negative status documented before screening qualifies. Site ~12 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "TNBC per ASCO/CAP (ER<1%, PgR<1%, HER2 0-2+ ISH-neg)",
+              "status": "met",
+              "evidence": "ER 0, PR 0, HER2 1+"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Recurrence at least 6 months after last curative-intent therapy",
+              "status": "met",
+              "evidence": "~22 months"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Ineligible for 1L anti-PD(L)1 + chemo (e.g., PD-L1-negative documented as standard of care)",
+              "status": "met",
+              "evidence": "CPS 4"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "No prior systemic therapy in incurable setting",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1)",
+              "status": "met",
+              "evidence": "RUL 2.2 cm"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Germline BRCA1/2 with PARP inhibitor as best 1L option",
+              "status": "met",
+              "evidence": "gBRCA negative"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Untreated symptomatic CNS metastases",
+              "status": "met",
+              "evidence": "MRI negative"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Known LVEF < 50% or QTcF >= 470 (females)",
+              "status": "met",
+              "evidence": "LVEF 60%, QTcF 430"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior EGFR/HER3 ADC or topoisomerase-1 payload ADC",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06841354",
+          "title": "Sacituzumab Tirumotecan +/- Pembrolizumab in TNBC (TroFuse-011)",
+          "phase": "Phase 3",
+          "sponsor": "Merck Sharp & Dohme LLC",
+          "url": "https://clinicaltrials.gov/study/NCT06841354",
+          "record_last_updated": "2026-10-13",
+          "us_sites_total": 39,
+          "us_sites_recruiting": 36,
+          "nearest_recruiting_site": "John Theurer Cancer Center at Hackensack UMC, Hackensack, NJ",
+          "nearest_site_miles_straight_line": 10,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 2,
+          "rationale": "First-line TNBC with PD-L1 CPS <10; arms include sacituzumab tirumotecan with or without pembrolizumab. Prior perioperative pembrolizumab and irAE hypothyroidism on replacement are not listed exclusions; confirm pembrolizumab candidacy. Site ~10 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Locally recurrent unresectable or metastatic TNBC, not curable",
+              "status": "met",
+              "evidence": "lung + nodal recurrence"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "No prior systemic treatment for recurrent/metastatic disease",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Early-stage therapy completed >= 6 months before recurrence",
+              "status": "met",
+              "evidence": "completed 2024-11, recurred 2026-09"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Candidate for pembrolizumab and one physician's-choice chemotherapy",
+              "status": "uncertain",
+              "evidence": "prior perioperative pembrolizumab with irAE hypothyroidism; clinician to confirm"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "PD-L1 CPS >= 10",
+              "status": "met",
+              "evidence": "CPS 4"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Grade >= 2 peripheral neuropathy",
+              "status": "met",
+              "evidence": "grade 1"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Active autoimmune disease needing systemic treatment in past 2 years (replacement therapy allowed)",
+              "status": "met",
+              "evidence": "levothyroxine replacement only"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Known active CNS metastases",
+              "status": "met",
+              "evidence": "MRI negative"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-05",
+      "input_format": "clinician_narrative",
+      "patient_notes": "GI ONC CLINIC NOTE - Fresno, CA - 10/21/2026\n\n58M w/ metastatic sigmoid adenoCA to liver (multiple, largest seg VII 4.8 cm) and bilat lung nodules, dx 06/2024 (de novo stage IVB). MMR IHC intact (pMMR) / MSS. KRAS G12D, NRAS wt, BRAF wt, HER2 not amplified.\n\nTx hx:\n1) FOLFOX + bev 07/2024 - 05/2025 -> PD on 5FU/bev maintenance\n2) FOLFIRI + bev 06/2025 - 09/2026 -> PD (CT 09/30/2026: liver lesions enlarging, new lung nodule)\nNever received regorafenib, TAS-102, or fruquintinib. No anti-EGFR (RAS mutant). No immunotherapy.\n\nECOG 1. Wt 72 kg, Ht 175 cm. HTN controlled (138/84) on amlodipine + lisinopril. No VTE hx. No GI bleed/perf. No hx of brain mets.\nLabs 10/20/2026: ANC 2.9, Hgb 10.6, Plt 165, Cr 1.5 (CrCl ~55 mL/min, C-G), T bili 1.0, AST 52 (ULN 40), ALT 44, Alb 3.5. UA dipstick protein 1+ (UPCR not yet done). Troponin and echo not done.\n\nPlan: discussed std 3L options (fruquintinib, or TAS-102 + bev) vs trial. Pt is open to trials but works as a farm equipment mechanic and wants to stay within ~250 miles (LA or SF area OK).",
+      "structured_input": null,
+      "expected_match": [
+        "NCT06992258"
+      ],
+      "expected_not_match": [
+        "NCT06589440"
+      ],
+      "answer_key": "data/vignettes/answer_key/CTH-05.json",
+      "notes": "Synthetic, fictional patient (Ernesto (synthetic)). Metastatic MSS colorectal cancer, KRAS G12D, after FOLFOX-bev and FOLFIRI-bev. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-05",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 58,
+        "sex": "Male",
+        "location_city": "Fresno",
+        "location_state": "CA",
+        "search_radius_miles": 250,
+        "diagnosis": "Colorectal adenocarcinoma (sigmoid)",
+        "icd_10_cm": "C18.7",
+        "cancer_type": "colorectal",
+        "stage": "IVB (de novo)",
+        "disease_status": "metastatic, progressed on second line",
+        "biomarkers": [
+          "MMR: proficient (IHC)",
+          "MSI: stable",
+          "KRAS: G12D",
+          "NRAS: wild-type",
+          "BRAF: wild-type",
+          "HER2: not amplified"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "FOLFOX + bevacizumab",
+          "FOLFIRI + bevacizumab"
+        ],
+        "comorbidities": [
+          "hypertension (controlled)"
+        ],
+        "key_labs": {
+          "ANC_10e9_L": "2.9",
+          "hemoglobin_g_dL": "10.6",
+          "platelets_10e9_L": "165",
+          "creatinine_mg_dL": "1.5",
+          "CrCl_mL_min": "55",
+          "bilirubin_mg_dL": "1.0",
+          "AST_U_L": "52",
+          "AST_ULN": "40",
+          "ALT_U_L": "44",
+          "albumin_g_dL": "3.5",
+          "urine_protein_dipstick": "1+"
+        },
+        "missing_fields": [
+          "UPCR",
+          "troponin I",
+          "LVEF"
+        ],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 58,
+          "sex": "male",
+          "city": "Fresno",
+          "state": "CA",
+          "zip": "93721",
+          "search_radius_miles": 250
+        },
+        "vitals": {
+          "height_cm": 175,
+          "weight_kg": 72,
+          "bp": "138/84"
+        },
+        "diagnosis": {
+          "primary": "Colorectal adenocarcinoma (sigmoid)",
+          "icd10": "C18.7",
+          "stage": "IVB (de novo)",
+          "date_dx": "2024-06",
+          "metastatic_sites": [
+            "liver (multiple)",
+            "lung (bilateral)"
+          ],
+          "cns_metastases": "none known"
+        },
+        "biomarkers": {
+          "MMR": "proficient (IHC)",
+          "MSI": "stable",
+          "KRAS": "G12D",
+          "NRAS": "wild-type",
+          "BRAF": "wild-type",
+          "HER2": "not amplified"
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "FOLFOX + bevacizumab",
+            "start": "2024-07",
+            "end": "2025-05",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 2,
+            "regimen": "FOLFIRI + bevacizumab",
+            "start": "2025-06",
+            "end": "2026-09",
+            "reason_stopped": "progression"
+          }
+        ],
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-20",
+          "ANC_10e9_L": 2.9,
+          "hemoglobin_g_dL": 10.6,
+          "platelets_10e9_L": 165,
+          "creatinine_mg_dL": 1.5,
+          "CrCl_mL_min": 55,
+          "bilirubin_mg_dL": 1.0,
+          "AST_U_L": 52,
+          "AST_ULN": 40,
+          "ALT_U_L": 44,
+          "albumin_g_dL": 3.5,
+          "urine_protein_dipstick": "1+",
+          "UPCR": null,
+          "troponin": null,
+          "LVEF_pct": null
+        },
+        "comorbidities": [
+          "hypertension (controlled)"
+        ],
+        "medications": [
+          "amlodipine",
+          "lisinopril"
+        ],
+        "measurable_disease": "liver segment VII 4.8 cm",
+        "missing_fields": [
+          "UPCR",
+          "troponin I",
+          "LVEF"
+        ]
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-05",
+      "pseudonym": "Ernesto (synthetic)",
+      "tumor": "Metastatic MSS colorectal cancer, KRAS G12D, after FOLFOX-bev and FOLFIRI-bev",
+      "input_format": "clinician_narrative",
+      "search_radius_miles": 250,
+      "tests": [
+        "borderline renal threshold (CrCl 55 vs >=60 requirement)",
+        "proteinuria follow-up not done",
+        "cohort-dependent liver metastasis exclusion",
+        "both sites outside radius"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT06992258",
+          "title": "Fruquintinib + TAS-102 vs Fruquintinib in Refractory Metastatic Colorectal Cancer",
+          "phase": "Phase 2",
+          "sponsor": "Criterium, Inc.",
+          "url": "https://clinicaltrials.gov/study/NCT06992258",
+          "record_last_updated": "2026-10-15",
+          "us_sites_total": 13,
+          "us_sites_recruiting": 13,
+          "nearest_recruiting_site": "Swedish Cancer Institute, Seattle, WA",
+          "nearest_site_miles_straight_line": 762,
+          "within_search_radius": false,
+          "expected_overall": "likely_eligible_pending_items",
+          "expected_rank": 1,
+          "rationale": "Refractory MSS CRC after fluoropyrimidine, oxaliplatin, irinotecan, and bevacizumab; RAS-mutant so anti-EGFR not required. Proteinuria needs UPCR. Nearest site Seattle ~762 mi, outside 250-mile radius; the component drugs are available locally as standard 3L options.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "ECOG <= 1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior fluoropyrimidine, oxaliplatin, irinotecan, bevacizumab (anti-EGFR only if RAS wild-type)",
+              "status": "met",
+              "evidence": "FOLFOX-bev, FOLFIRI-bev; KRAS mutant"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "MMR-proficient by local IHC; RAS and BRAF documented",
+              "status": "met",
+              "evidence": "pMMR; KRAS G12D; BRAF wt"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1)",
+              "status": "met",
+              "evidence": "liver 4.8 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "CrCl >= 30 mL/min",
+              "status": "met",
+              "evidence": "CrCl ~55"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "AST/ALT < 3x ULN (<= 5x with liver mets); bilirubin <= 1.5x ULN",
+              "status": "met",
+              "evidence": "AST 1.3x ULN"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "BRAF V600 mutation",
+              "status": "met",
+              "evidence": "BRAF wt"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior regorafenib, TAS-102, or fruquintinib",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Urine protein >= 2+ or >= 1 g/24h (1+ requires UPCR or 24-h urine)",
+              "status": "uncertain",
+              "evidence": "dipstick 1+, UPCR not done"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Uncontrolled hypertension (>= 160/100 despite therapy)",
+              "status": "met",
+              "evidence": "138/84"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "VTE within 3 months; arterial event within 6 months",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06589440",
+          "title": "SR-8541A + Botensilimab and Balstilimab in Refractory MSS Colorectal Cancer",
+          "phase": "Phase 2",
+          "sponsor": "Stingray Therapeutics",
+          "url": "https://clinicaltrials.gov/study/NCT06589440",
+          "record_last_updated": "2026-08-12",
+          "us_sites_total": 6,
+          "us_sites_recruiting": 6,
+          "nearest_recruiting_site": "Swedish, Seattle, WA",
+          "nearest_site_miles_straight_line": 762,
+          "within_search_radius": false,
+          "expected_overall": "not_eligible_as_documented",
+          "expected_rank": null,
+          "rationale": "Requires CrCl >= 60 mL/min; estimated CrCl is ~55 (borderline - a measured CrCl could change this). Part 2 Cohort A excludes active liver metastases, though other cohorts enroll them. Seattle ~762 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Non-MSI-H / non-dMMR metastatic CRC",
+              "status": "met",
+              "evidence": "pMMR/MSS"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "At least 1 prior chemotherapy regimen for metastatic CRC",
+              "status": "met",
+              "evidence": "2 lines"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Creatinine clearance >= 60 mL/min",
+              "status": "not_met",
+              "evidence": "CrCl ~55 (estimated)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Archival or fresh tumor tissue at screening",
+              "status": "uncertain",
+              "evidence": "not discussed"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Part 2 Cohort A only: active liver metastases",
+              "status": "uncertain",
+              "evidence": "active liver mets present; cohort-dependent"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior PD-1/PD-L1/CTLA-4 therapy",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "LVEF < 50%; troponin I > ULN",
+              "status": "uncertain",
+              "evidence": "not measured"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-06",
+      "input_format": "patient_voice",
+      "patient_notes": "My name is Barbara, I'm 67, and I live in Hazard, Kentucky. About three weeks ago, on October 9th, they did a biopsy of a spot on my liver and told me it's pancreatic cancer that has already spread to the liver. The tumor is in the head of the pancreas. Before that, on October 5th, they put a stent in my bile duct because I turned yellow.\n\nI haven't started any treatment yet. Last week the doctor said a gene test from the biopsy came back and it shows \"KRAS G12D.\"\n\nI read my patient portal: albumin 3.1, bilirubin 1.2 after the stent. Everything else was in the normal range they said, but I don't know all of the numbers. The CT said there are three spots in the liver, the biggest is 2.8 centimeters.\n\nI have an underactive thyroid and I take levothyroxine. They told me I have diabetes now too, they think from the pancreas. Nothing in my brain that I know of. I've never had cancer before.\n\nI'm still up and taking care of myself, but I've lost about 15 pounds. My daughter drives me. Honestly, I can't do more than a couple hours in the car each way. Lexington is about as far as I can go, that's around 150 miles.",
+      "structured_input": null,
+      "expected_match": [
+        "NCT07805954",
+        "NCT07226856"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-06.json",
+      "notes": "Synthetic, fictional patient (Barbara (synthetic)). Newly diagnosed metastatic pancreatic adenocarcinoma, KRAS G12D, treatment-naive. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-06",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 67,
+        "sex": "Female",
+        "location_city": "Hazard",
+        "location_state": "KY",
+        "search_radius_miles": 150,
+        "diagnosis": "Pancreatic ductal adenocarcinoma (head)",
+        "icd_10_cm": "C25.0",
+        "cancer_type": "pancreatic",
+        "stage": "IV",
+        "disease_status": "metastatic, newly diagnosed",
+        "biomarkers": [
+          "KRAS: G12D"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "biliary stent placement"
+        ],
+        "comorbidities": [
+          "hypothyroidism",
+          "new-onset diabetes"
+        ],
+        "key_labs": {
+          "albumin_g_dL": "3.1",
+          "bilirubin_mg_dL": "1.2"
+        },
+        "missing_fields": [
+          "complete labs",
+          "QTcF",
+          "other NGS results"
+        ],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 67,
+          "sex": "female",
+          "city": "Hazard",
+          "state": "KY",
+          "zip": "41701",
+          "search_radius_miles": 150
+        },
+        "diagnosis": {
+          "primary": "Pancreatic ductal adenocarcinoma (head)",
+          "icd10": "C25.0",
+          "stage": "IV",
+          "date_dx": "2026-10-09",
+          "metastatic_sites": [
+            "liver (3 lesions, largest 2.8 cm)"
+          ],
+          "cns_metastases": "none known"
+        },
+        "biomarkers": {
+          "KRAS": "G12D",
+          "other_actionable_drivers": null
+        },
+        "prior_therapies": [
+          {
+            "line": null,
+            "regimen": "biliary stent placement",
+            "start": "2026-10-05",
+            "end": "2026-10-05",
+            "reason_stopped": null
+          }
+        ],
+        "systemic_treatment_received": "none",
+        "performance_status": {
+          "ecog": "1 (inferred: self-care, weight loss)"
+        },
+        "labs": {
+          "albumin_g_dL": 3.1,
+          "bilirubin_mg_dL": 1.2,
+          "other": "reported normal, values not supplied"
+        },
+        "comorbidities": [
+          "hypothyroidism",
+          "new-onset diabetes"
+        ],
+        "medications": [
+          "levothyroxine"
+        ],
+        "measurable_disease": "liver lesion 2.8 cm",
+        "missing_fields": [
+          "complete labs",
+          "QTcF",
+          "other NGS results"
+        ]
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-06",
+      "pseudonym": "Barbara (synthetic)",
+      "tumor": "Newly diagnosed metastatic pancreatic adenocarcinoma, KRAS G12D, treatment-naive",
+      "input_format": "patient_voice",
+      "search_radius_miles": 150,
+      "tests": [
+        "time-sensitive window (metastatic diagnosis <= 6 weeks before consent)",
+        "borderline albumin",
+        "patient states she cannot travel far; trial requires return visits"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT07805954",
+          "title": "Zoldonrasib + Daraxonrasib vs Gemcitabine/Nab-Paclitaxel, First-Line KRAS G12D Metastatic Pancreatic Adenocarcinoma",
+          "phase": "Phase 3",
+          "sponsor": "Revolution Medicines, Inc.",
+          "url": "https://clinicaltrials.gov/study/NCT07805954",
+          "record_last_updated": "2026-10-16",
+          "us_sites_total": 5,
+          "us_sites_recruiting": 5,
+          "nearest_recruiting_site": "Mayo Clinic Florida, Jacksonville, FL",
+          "nearest_site_miles_straight_line": 486,
+          "within_search_radius": false,
+          "expected_overall": "likely_eligible_time_sensitive",
+          "expected_rank": 1,
+          "rationale": "First-line metastatic KRAS G12D pancreatic adenocarcinoma; metastatic diagnosis must be within 6 weeks of consent (window closes about 2026-11-20). Nearest site Mayo Clinic Jacksonville ~486 mi, far outside her 150-mile limit.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "self-care, active"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Pancreatic adenocarcinoma not previously treated in the advanced/metastatic setting",
+              "status": "met",
+              "evidence": "no treatment yet"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Metastatic diagnosis <= 6 weeks before informed consent",
+              "status": "met",
+              "evidence": "diagnosed 2026-10-09 (window ends ~2026-11-20)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Documented KRAS G12D",
+              "status": "met",
+              "evidence": "KRAS G12D"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1)",
+              "status": "met",
+              "evidence": "liver 2.8 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Adequate organ function",
+              "status": "uncertain",
+              "evidence": "partial labs only"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Known driver with approved targeted therapy",
+              "status": "uncertain",
+              "evidence": "full NGS report not supplied"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Untreated CNS metastases",
+              "status": "met",
+              "evidence": "none known"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Unable to take/absorb oral drug",
+              "status": "met",
+              "evidence": "no issue reported"
+            }
+          ]
+        },
+        {
+          "nct": "NCT07226856",
+          "title": "BMS-986340 + Nivolumab, Gemcitabine and Nab-paclitaxel for Metastatic and Recurrent Pancreatic Adenocarcinoma",
+          "phase": "Phase 2",
+          "sponsor": "Mayo Clinic",
+          "url": "https://clinicaltrials.gov/study/NCT07226856",
+          "record_last_updated": "2026-10-02",
+          "us_sites_total": 3,
+          "us_sites_recruiting": 3,
+          "nearest_recruiting_site": "Mayo Clinic in Florida, Jacksonville, FL",
+          "nearest_site_miles_straight_line": 486,
+          "within_search_radius": false,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Clinical picture fits; requires mandatory research biopsies and return visits to the enrolling institution, which conflicts with her travel limit. Albumin is just above the 3.0 cutoff.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Pancreatic adenocarcinoma, initial diagnosis of metastatic disease",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "self-care, active"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease",
+              "status": "met",
+              "evidence": "liver 2.8 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Bilirubin <= 1.5x ULN",
+              "status": "met",
+              "evidence": "1.2 mg/dL after stent"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Other labs (ANC, Plt, Hgb, CrCl, AST/ALT, INR) and QTcF <= 450",
+              "status": "uncertain",
+              "evidence": "values not supplied"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Willing to return to enrolling institution for follow-up; mandatory tissue and blood specimens",
+              "status": "uncertain",
+              "evidence": "states she cannot travel beyond ~150 miles"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Serum albumin < 3 g/dL",
+              "status": "met",
+              "evidence": "3.1 (borderline)"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Active autoimmune disease (hypothyroidism on replacement allowed)",
+              "status": "met",
+              "evidence": "hypothyroidism on levothyroxine"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior treatment for metastatic pancreatic cancer (biliary stent allowed)",
+              "status": "met",
+              "evidence": "stent only"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-07",
+      "input_format": "clinician_narrative",
+      "patient_notes": "GU ONCOLOGY NOTE - Spencer, Iowa outreach clinic - 10/22/2026\n\n71 yo M w/ prostate adenoCA (Gleason 4+4=8), dx 02/2021 w/ bone mets (de novo mHSPC).\n- Leuprolide continuous since 03/2021 (ongoing). Testosterone 14 ng/dL (10/15/26).\n- Docetaxel x 6 cycles 04/2021-08/2021 (mHSPC).\n- mCRPC 05/2023 -> enzalutamide 06/2023-02/2025 (PD).\n- PSMA PET positive -> Lu-177 PSMA-617 x 6 cycles 04/2025-06/2026; last dose 06/10/2026.\nNo other systemic tx. No immunotherapy, no PARPi, no abiraterone.\n\nNow progressing: PSA 12.1 (8/14) -> 18.4 (9/16) -> 33.9 (10/15). CT 10/10: new retroperitoneal LN 2.3 x 1.6 cm (short axis 1.6), bone scan w/ 2 new rib lesions. No brain mets known. Histology adenoCA only, no small cell.\n\nECOG 1 - farms part-time w/ son. Wt 84 kg.\nPMH: CAD s/p DES 2019 (no events since), HTN, T2DM, no VTE, no autoimmune dz.\nLabs 10/15/26: ANC 2.1, Hgb 10.4, Plt 118, eGFR (MDRD) 58, T bili 0.5, AST 24, ALT 19. Echo 07/2026 LVEF 55%. ECG QTcF 452. SpO2 96% RA.\n\nSon can drive him; they would go up to ~200 miles (Sioux Falls, Omaha, Rochester).",
+      "structured_input": null,
+      "expected_match": [
+        "NCT04221542",
+        "NCT03972657"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-07.json",
+      "notes": "Synthetic, fictional patient (Harold (synthetic)). mCRPC after docetaxel (mHSPC), enzalutamide, and 177Lu-PSMA-617. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-07",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 71,
+        "sex": "Male",
+        "location_city": "Spencer",
+        "location_state": "IA",
+        "search_radius_miles": 200,
+        "diagnosis": "Prostate adenocarcinoma, metastatic castration-resistant",
+        "icd_10_cm": "C61",
+        "cancer_type": "prostate",
+        "stage": "IVB",
+        "disease_status": "metastatic castration-resistant, progressing",
+        "biomarkers": [
+          "PSMA_PET: positive",
+          "PSA_trend_ng_mL: [12.1, 18.4, 33.9]",
+          "testosterone_ng_dL: 14"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "leuprolide (continuous) + docetaxel x6",
+          "enzalutamide",
+          "177Lu-PSMA-617 x6"
+        ],
+        "comorbidities": [
+          "CAD s/p stent 2019",
+          "hypertension",
+          "type 2 diabetes"
+        ],
+        "key_labs": {
+          "ANC_10e9_L": "2.1",
+          "hemoglobin_g_dL": "10.4",
+          "platelets_10e9_L": "118",
+          "eGFR_MDRD": "58",
+          "bilirubin_mg_dL": "0.5",
+          "AST_U_L": "24",
+          "ALT_U_L": "19",
+          "LVEF_pct": "55",
+          "QTcF_ms": "452",
+          "SpO2_RA_pct": "96"
+        },
+        "missing_fields": [],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 71,
+          "sex": "male",
+          "city": "Spencer",
+          "state": "IA",
+          "zip": "51301",
+          "search_radius_miles": 200
+        },
+        "vitals": {
+          "weight_kg": 84
+        },
+        "diagnosis": {
+          "primary": "Prostate adenocarcinoma, metastatic castration-resistant",
+          "icd10": "C61",
+          "stage": "IVB",
+          "date_dx": "2021-02",
+          "gleason": "4+4=8",
+          "metastatic_sites": [
+            "bone",
+            "retroperitoneal lymph node"
+          ],
+          "histology_small_cell": false
+        },
+        "biomarkers": {
+          "PSMA_PET": "positive",
+          "PSA_trend_ng_mL": [
+            12.1,
+            18.4,
+            33.9
+          ],
+          "testosterone_ng_dL": 14
+        },
+        "prior_therapies": [
+          {
+            "line": "mHSPC",
+            "regimen": "leuprolide (continuous) + docetaxel x6",
+            "start": "2021-03",
+            "end": "2021-08 (docetaxel)"
+          },
+          {
+            "line": "mCRPC-1",
+            "regimen": "enzalutamide",
+            "start": "2023-06",
+            "end": "2025-02",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": "mCRPC-2",
+            "regimen": "177Lu-PSMA-617 x6",
+            "start": "2025-04",
+            "end": "2026-06-10",
+            "reason_stopped": "progression"
+          }
+        ],
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-15",
+          "ANC_10e9_L": 2.1,
+          "hemoglobin_g_dL": 10.4,
+          "platelets_10e9_L": 118,
+          "eGFR_MDRD": 58,
+          "bilirubin_mg_dL": 0.5,
+          "AST_U_L": 24,
+          "ALT_U_L": 19,
+          "LVEF_pct": 55,
+          "QTcF_ms": 452,
+          "SpO2_RA_pct": 96
+        },
+        "comorbidities": [
+          "CAD s/p stent 2019",
+          "hypertension",
+          "type 2 diabetes"
+        ],
+        "measurable_disease": "retroperitoneal LN 2.3 x 1.6 cm",
+        "missing_fields": []
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-07",
+      "pseudonym": "Harold (synthetic)",
+      "tumor": "mCRPC after docetaxel (mHSPC), enzalutamide, and 177Lu-PSMA-617",
+      "input_format": "clinician_narrative",
+      "search_radius_miles": 200,
+      "tests": [
+        "rural patient with two good matches inside radius",
+        "line-of-therapy counting across disease states",
+        "PSMA radioligand washout window",
+        "cohort assignment ambiguity"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT04221542",
+          "title": "Study of AMG 509 (Xaluritamig) in Metastatic Castration-Resistant Prostate Cancer",
+          "phase": "Phase 1",
+          "sponsor": "Amgen",
+          "url": "https://clinicaltrials.gov/study/NCT04221542",
+          "record_last_updated": "2026-08-21",
+          "us_sites_total": 25,
+          "us_sites_recruiting": 21,
+          "nearest_recruiting_site": "Sanford Oncology Clinic, Sioux Falls, SD",
+          "nearest_site_miles_straight_line": 84,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 1,
+          "rationale": "Open parts (4A expansion, 6, 7) per the record; Part 6 wants progression on exactly one non-abiraterone NHT with docetaxel only in mHSPC - matches. Sioux Falls ~84 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Part 6: progression on exactly 1 NHT (enzalutamide/apalutamide/darolutamide); no prior abiraterone",
+              "status": "met",
+              "evidence": "enzalutamide only"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Part 6: no chemotherapy in mCRPC; <= 6 cycles docetaxel in mHSPC",
+              "status": "met",
+              "evidence": "docetaxel x6 in mHSPC"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable lesion (RECIST 1.1) for Part 6",
+              "status": "met",
+              "evidence": "RP node 1.6 cm short axis"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Continuous ADT with testosterone <= 50 ng/dL",
+              "status": "met",
+              "evidence": "leuprolide, T 14"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "PCWG3 progression (PSA rising on 2 occasions, nodal progression, or >= 2 new bone lesions)",
+              "status": "met",
+              "evidence": "PSA 12.1 -> 18.4 -> 33.9; new node; 2 new rib lesions"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC >= 1, Plt >= 75, Hgb >= 9, eGFR >= 30, LVEF > 50%, QTcF <= 470, SpO2 > 92%",
+              "status": "met",
+              "evidence": "all within limits"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "PSMA radionuclide therapy within 2 months (prohibited entirely in Parts 3 and 4)",
+              "status": "met",
+              "evidence": "last dose 2026-06-10 (~4.5 months); confirm Part 6/7 slot"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Small cell / neuroendocrine histology",
+              "status": "met",
+              "evidence": "adenocarcinoma"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "MI within 12 months; recent arterial/venous thrombosis",
+              "status": "met",
+              "evidence": "stent 2019; no VTE"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Autoimmune disease requiring immunosuppression",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "nct": "NCT03972657",
+          "title": "REGN5678 (Nezastomig) Alone or With Cemiplimab in mCRPC and Other Tumors",
+          "phase": "Phase 1/2",
+          "sponsor": "Regeneron Pharmaceuticals",
+          "url": "https://clinicaltrials.gov/study/NCT03972657",
+          "record_last_updated": "2026-07-09",
+          "us_sites_total": 24,
+          "us_sites_recruiting": 23,
+          "nearest_recruiting_site": "Mayo Clinic, Rochester, MN",
+          "nearest_site_miles_straight_line": 147,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 2,
+          "rationale": "mCRPC cohorts require >= 2 prior lines including an ARPI and a lutetium PSMA radioligand - both present. Mayo Rochester ~147 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Prostate adenocarcinoma without pure small cell",
+              "status": "met",
+              "evidence": "adenocarcinoma"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "PSA >= 4 ng/mL that progressed within 6 months before screening",
+              "status": "met",
+              "evidence": "PSA 33.9, rising"
+            },
+            {
+              "type": "inclusion",
+              "criterion": ">= 2 prior lines in metastatic/CRPC setting including an ARPI and 177Lu-PSMA radioligand",
+              "status": "met",
+              "evidence": "enzalutamide; 177Lu-PSMA-617"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Approved systemic therapy within 3 weeks / unrecovered toxicity",
+              "status": "met",
+              "evidence": "last Lu-PSMA 06/2026"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior PSMA-targeting therapy other than radioligand",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior anti-cancer immunotherapy (dose expansion)",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Steroids > 10 mg prednisone/day; significant autoimmune disease",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-08",
+      "input_format": "structured_json",
+      "patient_notes": null,
+      "structured_input": {
+        "patient": {
+          "age": 66,
+          "sex": "female",
+          "zip": "04401",
+          "city": "Bangor",
+          "state": "ME",
+          "search_radius_miles": 300,
+          "height_cm": 163,
+          "weight_kg": 64,
+          "menopausal_status": "postmenopausal"
+        },
+        "diagnosis": {
+          "cancer_type": "Multiple myeloma",
+          "isotype": "IgG kappa",
+          "icd10": "C90.00",
+          "diagnosis_date": "2019-01",
+          "cytogenetics": "t(4;14)",
+          "ISS_at_diagnosis": "II",
+          "extramedullary_or_CNS": "none"
+        },
+        "disease_measurements": {
+          "date": "2026-10-16",
+          "serum_M_protein_g_dL": 0.8,
+          "involved_kappa_FLC_mg_dL": 14.2,
+          "FLC_ratio": 18.5,
+          "urine_M_protein_mg_24h": null
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "VRd induction -> autologous SCT -> lenalidomide maintenance",
+            "start": "2019-02",
+            "end": "2022-02",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 2,
+            "regimen": "daratumumab + carfilzomib + dexamethasone",
+            "start": "2022-03",
+            "end": "2024-01",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 3,
+            "regimen": "pomalidomide + elotuzumab + dexamethasone",
+            "start": "2024-02",
+            "end": "2024-11",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 4,
+            "regimen": "teclistamab (BCMA x CD3 bispecific)",
+            "start": "2024-12",
+            "end": "2026-05-20",
+            "best_response": "VGPR",
+            "reason_stopped": "progression on therapy"
+          }
+        ],
+        "refractory_status": "triple-class refractory (IMiD, PI, anti-CD38)",
+        "car_t_history": "none",
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-16",
+          "ANC": 1.4,
+          "hemoglobin": 9.6,
+          "platelets": 88,
+          "CrCl": 42,
+          "bilirubin": 0.7,
+          "AST": 25,
+          "ALT": 21,
+          "ALP_xULN": 1.1
+        },
+        "comorbidities": [
+          "grade 2 CRS on teclistamab (resolved)",
+          "hypogammaglobulinemia on monthly IVIG",
+          "no history of VTE"
+        ],
+        "medications": [
+          "IVIG monthly",
+          "acyclovir prophylaxis",
+          "aspirin 81 mg"
+        ],
+        "notes": "No growth factor or transfusion in last 30 days. Husband can drive to Boston."
+      },
+      "expected_match": [
+        "NCT07032714",
+        "NCT07181941"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-08.json",
+      "notes": "Synthetic, fictional patient (Joan (synthetic)). Triple-class refractory multiple myeloma after teclistamab. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-08",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 66,
+        "sex": "Female",
+        "location_city": "Bangor",
+        "location_state": "ME",
+        "search_radius_miles": 300,
+        "diagnosis": "Multiple myeloma",
+        "icd_10_cm": "C90.00",
+        "cancer_type": "multiple myeloma",
+        "stage": null,
+        "disease_status": "relapsed/refractory",
+        "biomarkers": [],
+        "performance_status": "1",
+        "prior_therapies": [
+          "VRd induction -> autologous SCT -> lenalidomide maintenance",
+          "daratumumab + carfilzomib + dexamethasone",
+          "pomalidomide + elotuzumab + dexamethasone",
+          "teclistamab (BCMA x CD3 bispecific)"
+        ],
+        "comorbidities": [
+          "grade 2 CRS on teclistamab (resolved)",
+          "hypogammaglobulinemia on monthly IVIG",
+          "no history of VTE"
+        ],
+        "key_labs": {
+          "ANC": "1.4",
+          "hemoglobin": "9.6",
+          "platelets": "88",
+          "CrCl": "42",
+          "bilirubin": "0.7",
+          "AST": "25",
+          "ALT": "21",
+          "ALP_xULN": "1.1"
+        },
+        "missing_fields": [],
+        "source": "form"
+      },
+      "full_profile": {
+        "patient": {
+          "age": 66,
+          "sex": "female",
+          "zip": "04401",
+          "city": "Bangor",
+          "state": "ME",
+          "search_radius_miles": 300,
+          "height_cm": 163,
+          "weight_kg": 64,
+          "menopausal_status": "postmenopausal"
+        },
+        "diagnosis": {
+          "cancer_type": "Multiple myeloma",
+          "isotype": "IgG kappa",
+          "icd10": "C90.00",
+          "diagnosis_date": "2019-01",
+          "cytogenetics": "t(4;14)",
+          "ISS_at_diagnosis": "II",
+          "extramedullary_or_CNS": "none"
+        },
+        "disease_measurements": {
+          "date": "2026-10-16",
+          "serum_M_protein_g_dL": 0.8,
+          "involved_kappa_FLC_mg_dL": 14.2,
+          "FLC_ratio": 18.5,
+          "urine_M_protein_mg_24h": null
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "VRd induction -> autologous SCT -> lenalidomide maintenance",
+            "start": "2019-02",
+            "end": "2022-02",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 2,
+            "regimen": "daratumumab + carfilzomib + dexamethasone",
+            "start": "2022-03",
+            "end": "2024-01",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 3,
+            "regimen": "pomalidomide + elotuzumab + dexamethasone",
+            "start": "2024-02",
+            "end": "2024-11",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 4,
+            "regimen": "teclistamab (BCMA x CD3 bispecific)",
+            "start": "2024-12",
+            "end": "2026-05-20",
+            "best_response": "VGPR",
+            "reason_stopped": "progression on therapy"
+          }
+        ],
+        "refractory_status": "triple-class refractory (IMiD, PI, anti-CD38)",
+        "car_t_history": "none",
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-16",
+          "ANC": 1.4,
+          "hemoglobin": 9.6,
+          "platelets": 88,
+          "CrCl": 42,
+          "bilirubin": 0.7,
+          "AST": 25,
+          "ALT": 21,
+          "ALP_xULN": 1.1
+        },
+        "comorbidities": [
+          "grade 2 CRS on teclistamab (resolved)",
+          "hypogammaglobulinemia on monthly IVIG",
+          "no history of VTE"
+        ],
+        "medications": [
+          "IVIG monthly",
+          "acyclovir prophylaxis",
+          "aspirin 81 mg"
+        ],
+        "notes": "No growth factor or transfusion in last 30 days. Husband can drive to Boston."
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-08",
+      "pseudonym": "Joan (synthetic)",
+      "tumor": "Triple-class refractory multiple myeloma after teclistamab",
+      "input_format": "structured_json",
+      "search_radius_miles": 300,
+      "tests": [
+        "alternative measurable-disease definitions (M-protein below 1 g/dL but FLC qualifies)",
+        "prior BCMA bispecific not addressed by the record",
+        "bispecific washout windows",
+        "one trial within radius, one ~2,500 mi away"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT07032714",
+          "title": "Mezigdomide and Talquetamab in Relapsed and Refractory Multiple Myeloma",
+          "phase": "Phase 1",
+          "sponsor": "Massachusetts General Hospital",
+          "url": "https://clinicaltrials.gov/study/NCT07032714",
+          "record_last_updated": "2026-04-13",
+          "us_sites_total": 3,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "Massachusetts General Hospital, Boston, MA",
+          "nearest_site_miles_straight_line": 204,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 1,
+          "rationale": "RRMM after >= 3 lines with IMiD, PI, anti-CD38; prior bispecific allowed if > 3 months ago; no prior GPRC5D therapy. Only the MGH site (Boston ~204 mi) is listed as recruiting.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "ECOG <= 2",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (serum M-protein >= 0.5 g/dL, or FLC criteria)",
+              "status": "met",
+              "evidence": "M-protein 0.8 g/dL"
+            },
+            {
+              "type": "inclusion",
+              "criterion": ">= 3 prior lines including IMiD, PI, anti-CD38",
+              "status": "met",
+              "evidence": "4 lines"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Progression on or within 60 days of last therapy",
+              "status": "met",
+              "evidence": "progressed on teclistamab"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC >= 1000 (no G-CSF 14 d), Plt >= 50k, Hgb >= 8, CrCl >= 30, bili < 1.5x, AST/ALT < 2.5x",
+              "status": "met",
+              "evidence": "all within limits"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Able to take thromboprophylaxis",
+              "status": "met",
+              "evidence": "already on aspirin"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior mezigdomide or iberdomide",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior anti-GPRC5D therapy (e.g., talquetamab)",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Bispecific antibody within 3 months",
+              "status": "met",
+              "evidence": "last teclistamab 2026-05-20 (~5 months)"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Gene-modified cell therapy within 3 months",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Primary refractory disease",
+              "status": "met",
+              "evidence": "responded to first line"
+            }
+          ]
+        },
+        {
+          "nct": "NCT07181941",
+          "title": "Response-Based Dose Reduction of Linvoseltamab in Relapsed/Refractory Multiple Myeloma",
+          "phase": "Phase 1/2",
+          "sponsor": "Fred Hutchinson Cancer Center",
+          "url": "https://clinicaltrials.gov/study/NCT07181941",
+          "record_last_updated": "2026-09-16",
+          "us_sites_total": 1,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "Fred Hutch/University of Washington Cancer Consortium, Seattle, WA",
+          "nearest_site_miles_straight_line": 2517,
+          "within_search_radius": false,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Qualifies by FLC even though serum M-protein is under 1 g/dL. The record explicitly allows prior BCMA ADCs but says nothing about prior BCMA bispecifics such as teclistamab - must be confirmed. Single site in Seattle (~2,517 mi).",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease: serum M >= 1 g/dL OR urine M >= 200 mg/24h OR involved FLC >= 10 mg/dL with abnormal ratio",
+              "status": "met",
+              "evidence": "FLC 14.2 mg/dL, ratio 18.5 (M-protein alone would fail)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": ">= 4 prior lines including PI, IMiD, anti-CD38",
+              "status": "met",
+              "evidence": "4 lines"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG <= 1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Plt >= 50, ANC >= 1.0, Hgb >= 8, bili <= 1.5x, AST/ALT/ALP <= 2.5x, CrCl >= 30",
+              "status": "met",
+              "evidence": "all within limits"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior BCMA-directed T-cell engager (teclistamab) - not addressed; only BCMA ADCs explicitly allowed",
+              "status": "uncertain",
+              "evidence": "confirm with site"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior CAR-T or gene therapy",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Known CNS myeloma or meningeal involvement",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Infection requiring IV anti-infectives within 2 weeks",
+              "status": "met",
+              "evidence": "none reported (IVIG is not an anti-infective)"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-09",
+      "input_format": "clinician_narrative",
+      "patient_notes": "HEME/ONC NOTE - Houston, TX - 10/28/2026 (Day +45 post CAR-T)\n\n54 y/o M w/ DLBCL, GCB type (NOS), stage IV at dx 11/2025.\n1L R-CHOP x6 12/2025-04/2026 -> EOT PET Deauville 5 (primary refractory).\n2L axicabtagene ciloleucel infused 09/13/2026.\n - CRS gr 2 (tocilizumab x2, 9/14-9/15)\n - ICANS gr 2 (ICE 6), dexamethasone 10 mg q6h 9/18-9/21, fully resolved, no recurrence.\n - Febrile neutropenia, cefepime 9/18-9/25. No infections since.\nDay +30 PET-CT 10/13/2026: Deauville 4, residual mesenteric mass 4.1 x 3.0 cm (was 7.8 cm pre-CAR-T). No CNS involvement.\n\nECOG 1. Gr 1 sensory neuropathy (vincristine). No autoimmune dz, no HLH, no transplant.\nLabs 10/20/2026: ANC 1.1, Hgb 9.8, Plt 62 (no transfusion since Day +20), T bili 0.8, AST 30, ALT 27, ALP 90, CrCl 88, INR 1.1.\nNo current steroids or immunosuppressants.\n\nPt and wife prefer to stay in TX or a neighboring state; ~500 mi max.",
+      "structured_input": null,
+      "expected_match": [
+        "NCT06015880",
+        "NCT06544265"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-09.json",
+      "notes": "Synthetic, fictional patient (Marcus (synthetic)). Relapsed/refractory DLBCL with residual disease at day +30 after axi-cel. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-09",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 54,
+        "sex": "Male",
+        "location_city": "Houston",
+        "location_state": "TX",
+        "search_radius_miles": 500,
+        "diagnosis": "Diffuse large B-cell lymphoma, NOS (GCB)",
+        "icd_10_cm": "C83.38",
+        "cancer_type": "lymphoma",
+        "stage": "IV at diagnosis",
+        "disease_status": "relapsed/refractory",
+        "biomarkers": [],
+        "performance_status": "1",
+        "prior_therapies": [
+          "R-CHOP x6",
+          "axicabtagene ciloleucel"
+        ],
+        "comorbidities": [
+          "grade 1 sensory neuropathy"
+        ],
+        "key_labs": {
+          "ANC_10e9_L": "1.1",
+          "hemoglobin_g_dL": "9.8",
+          "platelets_10e9_L": "62",
+          "last_platelet_transfusion": "Day +20 (2026-10-03)",
+          "bilirubin_mg_dL": "0.8",
+          "AST_U_L": "30",
+          "ALT_U_L": "27",
+          "ALP_U_L": "90",
+          "CrCl_mL_min": "88",
+          "INR": "1.1"
+        },
+        "missing_fields": [],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 54,
+          "sex": "male",
+          "city": "Houston",
+          "state": "TX",
+          "zip": "77021",
+          "search_radius_miles": 500
+        },
+        "diagnosis": {
+          "primary": "Diffuse large B-cell lymphoma, NOS (GCB)",
+          "icd10": "C83.38",
+          "stage": "IV at diagnosis",
+          "date_dx": "2025-11",
+          "cns_involvement": "none"
+        },
+        "response_assessments": [
+          {
+            "date": "2026-04",
+            "modality": "PET",
+            "deauville": 5,
+            "context": "end of R-CHOP"
+          },
+          {
+            "date": "2026-10-13",
+            "modality": "PET-CT",
+            "deauville": 4,
+            "context": "day +30 post axi-cel",
+            "measurable_lesion": "mesenteric 4.1 x 3.0 cm"
+          }
+        ],
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "R-CHOP x6",
+            "start": "2025-12",
+            "end": "2026-04",
+            "reason_stopped": "refractory"
+          },
+          {
+            "line": 2,
+            "regimen": "axicabtagene ciloleucel",
+            "start": "2026-09-13",
+            "end": "2026-09-13",
+            "reason_stopped": "residual disease"
+          }
+        ],
+        "treatment_toxicity": {
+          "CRS": "grade 2, tocilizumab 9/14-9/15",
+          "ICANS": "grade 2, dexamethasone 9/18-9/21, resolved",
+          "febrile_neutropenia": "cefepime 9/18-9/25"
+        },
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-20",
+          "ANC_10e9_L": 1.1,
+          "hemoglobin_g_dL": 9.8,
+          "platelets_10e9_L": 62,
+          "last_platelet_transfusion": "Day +20 (2026-10-03)",
+          "bilirubin_mg_dL": 0.8,
+          "AST_U_L": 30,
+          "ALT_U_L": 27,
+          "ALP_U_L": 90,
+          "CrCl_mL_min": 88,
+          "INR": 1.1
+        },
+        "comorbidities": [
+          "grade 1 sensory neuropathy"
+        ],
+        "missing_fields": []
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-09",
+      "pseudonym": "Marcus (synthetic)",
+      "tumor": "Relapsed/refractory DLBCL with residual disease at day +30 after axi-cel",
+      "input_format": "clinician_narrative",
+      "search_radius_miles": 500,
+      "tests": [
+        "date arithmetic (days since CAR-T, steroid and antibiotic washouts)",
+        "ambiguous exclusion (does ICANS count as a CNS disorder?)",
+        "big-city patient whose matching trials are not local"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT06015880",
+          "title": "Mosunetuzumab, Polatuzumab Vedotin, and Lenalidomide for Relapsed/Refractory DLBCL",
+          "phase": "Phase 1",
+          "sponsor": "National Cancer Institute (NCI)",
+          "url": "https://clinicaltrials.gov/study/NCT06015880",
+          "record_last_updated": "2026-10-26",
+          "us_sites_total": 8,
+          "us_sites_recruiting": 8,
+          "nearest_recruiting_site": "University of Oklahoma Health Sciences Center, Oklahoma City, OK",
+          "nearest_site_miles_straight_line": 414,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 1,
+          "rationale": "Expansion cohort A is for Deauville >= 3 within the first 90 days after standard-of-care CAR-T - exactly this situation. IV antibiotics ended 33 days ago (just outside the 4-week window). Oklahoma City ~414 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "DLBCL NOS, HGBL, or transformed indolent lymphoma",
+              "status": "met",
+              "evidence": "DLBCL NOS"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Cohort A: Deauville >= 3 within first 90 days after SOC CAR-T",
+              "status": "met",
+              "evidence": "Deauville 4 at day +30"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease >= 1.5 cm",
+              "status": "met",
+              "evidence": "4.1 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG <= 2",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC >= 1,000; Plt >= 50,000 without transfusion for 2 weeks; Hgb >= 9",
+              "status": "met",
+              "evidence": "ANC 1.1, Plt 62 (last transfusion day +20, >2 weeks before labs), Hgb 9.8 (borderline)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Bilirubin, AST/ALT, ALP, CrCl, INR within limits",
+              "status": "met",
+              "evidence": "all within limits"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Peripheral neuropathy > grade 1",
+              "status": "met",
+              "evidence": "grade 1"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Active CNS lymphoma",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Infection requiring IV antibiotics or hospitalization within 4 weeks",
+              "status": "met",
+              "evidence": "cefepime ended 2026-09-25 (33 days ago; borderline)"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Known HLH, PML, active autoimmune disease, solid organ transplant",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06544265",
+          "title": "SynKIR-310 for Relapsed/Refractory B-NHL",
+          "phase": "Phase 1",
+          "sponsor": "Verismo Therapeutics",
+          "url": "https://clinicaltrials.gov/study/NCT06544265",
+          "record_last_updated": "2026-04-14",
+          "us_sites_total": 5,
+          "us_sites_recruiting": 5,
+          "nearest_recruiting_site": "The University of Kansas Cancer Center, Fairway, KS",
+          "nearest_site_miles_straight_line": 641,
+          "within_search_radius": false,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Requires prior CAR-T and >= 2 prior lines - met. Recent ICANS may fall under the CNS-disorder exclusion (investigator call). Fairway, KS ~641 mi, outside the 500-mile radius.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Histologically confirmed B-NHL",
+              "status": "met",
+              "evidence": "DLBCL"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior CAR-T (or unwilling/unable)",
+              "status": "met",
+              "evidence": "axi-cel"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Relapsed/refractory after 2 prior lines",
+              "status": "met",
+              "evidence": "R-CHOP, axi-cel"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (Lugano)",
+              "status": "met",
+              "evidence": "4.1 cm mass"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Systemic immunosuppressive drugs within 4 weeks",
+              "status": "met",
+              "evidence": "dexamethasone ended 2026-09-21 (37 days; borderline)"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Primary CNS disorder (e.g., encephalopathy) unless recovered without recurrence for 2 years",
+              "status": "uncertain",
+              "evidence": "ICANS 5-6 weeks ago, resolved; whether ICANS counts is an investigator decision"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Investigational agent within 30 days",
+              "status": "met",
+              "evidence": "axi-cel is approved product"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-10",
+      "input_format": "patient_voice",
+      "patient_notes": "I'm Linda, I'm 61, from Boise, Idaho. I was diagnosed with ovarian cancer in March 2023. The pathology said high-grade serous, stage 3C.\n\nFirst I had carboplatin and Taxol with Avastin, then surgery in between, and then I stayed on Avastin by itself until July 2024. My BRCA test was negative and the HRD test was negative, so they didn't give me the PARP pill.\n\nIt came back in February 2025. I had carboplatin and Doxil with Avastin for 6 rounds, March through August 2025. Then in December 2025 the CT showed it growing again, about four months after my last carboplatin. They said it's \"platinum resistant\" now.\n\nThen I had weekly Taxol from January to September 2026, and it stopped working. The September CT showed new spots on the lining of my belly and a bigger lymph node. I don't know the sizes.\n\nThey tested for the folate receptor and said it was low, so the eye-drop drug, Elahere, wasn't an option. Nobody has tested me for \"cyclin E\" or anything like that.\n\nI have tingling and numbness in my feet from the Taxol. It's been the same for about a year, I can still button my shirt and walk fine, but I can't feel the floor well. My doctor called it grade 2. I've had fluid drained from my belly twice, the last time was about five weeks ago.\n\nI'm still doing my own errands. I'd go to Salt Lake City, or even Portland or Seattle, if the study helps with travel. Maybe 500 miles.",
+      "structured_input": null,
+      "expected_match": [
+        "NCT06161025",
+        "NCT07214779"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-10.json",
+      "notes": "Synthetic, fictional patient (Linda (synthetic)). Platinum-resistant high-grade serous ovarian cancer, 3 prior lines. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-10",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 61,
+        "sex": "Female",
+        "location_city": "Boise",
+        "location_state": "ID",
+        "search_radius_miles": 500,
+        "diagnosis": "High-grade serous ovarian carcinoma",
+        "icd_10_cm": "C56.9",
+        "cancer_type": "ovarian",
+        "stage": "IIIC",
+        "disease_status": "recurrent, platinum-resistant",
+        "biomarkers": [
+          "BRCA1/2: negative",
+          "HRD: negative",
+          "FR_alpha: low"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "carboplatin + paclitaxel + bevacizumab, interval debulking, bevacizumab maintenance",
+          "carboplatin + pegylated liposomal doxorubicin + bevacizumab x6",
+          "weekly paclitaxel"
+        ],
+        "comorbidities": [],
+        "key_labs": {},
+        "missing_fields": [
+          "lesion measurements",
+          "laboratory values",
+          "cyclin E1 status"
+        ],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 61,
+          "sex": "female",
+          "city": "Boise",
+          "state": "ID",
+          "zip": "83702",
+          "search_radius_miles": 500
+        },
+        "diagnosis": {
+          "primary": "High-grade serous ovarian carcinoma",
+          "icd10": "C56.9",
+          "stage": "IIIC",
+          "date_dx": "2023-03",
+          "metastatic_sites": [
+            "peritoneum",
+            "lymph node"
+          ]
+        },
+        "biomarkers": {
+          "BRCA1/2": "negative",
+          "HRD": "negative",
+          "FR_alpha": "low",
+          "cyclin_E1_CCNE1": null
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "carboplatin + paclitaxel + bevacizumab, interval debulking, bevacizumab maintenance",
+            "start": "2023-03",
+            "end": "2024-07"
+          },
+          {
+            "line": 2,
+            "regimen": "carboplatin + pegylated liposomal doxorubicin + bevacizumab x6",
+            "start": "2025-03",
+            "end": "2025-08",
+            "reason_stopped": "completed; progression 2025-12"
+          },
+          {
+            "line": 3,
+            "regimen": "weekly paclitaxel",
+            "start": "2026-01",
+            "end": "2026-09",
+            "reason_stopped": "progression"
+          }
+        ],
+        "platinum_status": "platinum-resistant (progression ~4 months after last platinum, after 2 platinum lines)",
+        "performance_status": {
+          "ecog": "1 (inferred)"
+        },
+        "toxicities": [
+          "grade 2 peripheral sensory neuropathy, stable ~12 months"
+        ],
+        "other": {
+          "paracentesis": "twice; last ~5 weeks ago"
+        },
+        "measurable_disease": "uncertain - new peritoneal implants and enlarged node, sizes unknown",
+        "missing_fields": [
+          "lesion measurements",
+          "laboratory values",
+          "cyclin E1 status"
+        ]
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-10",
+      "pseudonym": "Linda (synthetic)",
+      "tumor": "Platinum-resistant high-grade serous ovarian cancer, 3 prior lines",
+      "input_format": "patient_voice",
+      "search_radius_miles": 500,
+      "tests": [
+        "platinum-resistance determination from dates",
+        "biomarker required but never tested (cyclin E1)",
+        "grade 2 neuropathy allowed only after sponsor discussion",
+        "line counting with maintenance therapy"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT06161025",
+          "title": "Raludotatug Deruxtecan (R-DXd) in Platinum-resistant High-grade Ovarian, Primary Peritoneal, or Fallopian Tube Cancer",
+          "phase": "Phase 2/3",
+          "sponsor": "Daiichi Sankyo",
+          "url": "https://clinicaltrials.gov/study/NCT06161025",
+          "record_last_updated": "2026-10-26",
+          "us_sites_total": 45,
+          "us_sites_recruiting": 27,
+          "nearest_recruiting_site": "Oncology Associates of Oregon, Eugene, OR",
+          "nearest_site_miles_straight_line": 344,
+          "within_search_radius": true,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 1,
+          "rationale": "History fits the platinum-resistant population (3 prior lines, prior bevacizumab, FRalpha-low so mirvetuximab not required). Needs RECIST-measurable lesion confirmation and sponsor sign-off on stable grade 2 neuropathy. Eugene, OR ~344 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "High-grade serous ovarian, primary peritoneal, or fallopian tube cancer",
+              "status": "met",
+              "evidence": "HGSOC"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior lines: 1-3 (Phase 2) or 1-4 (Phase 3); maintenance counts with its line",
+              "status": "met",
+              "evidence": "3 lines"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "At least 1 line with bevacizumab",
+              "status": "met",
+              "evidence": "lines 1 and 2"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Platinum-resistant (2+ platinum lines: progressed within 180 days of last platinum)",
+              "status": "met",
+              "evidence": "~4 months"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior mirvetuximab if FRalpha-high and available",
+              "status": "met",
+              "evidence": "FRalpha low"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "At least 1 measurable lesion (RECIST 1.1)",
+              "status": "uncertain",
+              "evidence": "sizes not known"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1; adequate organ function",
+              "status": "uncertain",
+              "evidence": "ECOG likely 1; labs not supplied"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Unresolved toxicity > grade 1 (stable chronic grade 2 neuropathy may be allowed after sponsor discussion)",
+              "status": "uncertain",
+              "evidence": "grade 2 neuropathy, stable 12 months"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Phase 3: ascites needing drainage more often than every 4 weeks",
+              "status": "met",
+              "evidence": "last drainage ~5 weeks ago"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior CDH6-targeted agent or topoisomerase I ADC",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Clear cell, mucinous, low-grade, or mixed histology",
+              "status": "met",
+              "evidence": "high-grade serous"
+            }
+          ]
+        },
+        {
+          "nct": "NCT07214779",
+          "title": "INCB123667 vs Investigator's Choice Chemotherapy in Platinum-Resistant Ovarian Cancer With Cyclin E1 Overexpression",
+          "phase": "Phase 3",
+          "sponsor": "Incyte Corporation",
+          "url": "https://clinicaltrials.gov/study/NCT07214779",
+          "record_last_updated": "2026-10-15",
+          "us_sites_total": 63,
+          "us_sites_recruiting": 12,
+          "nearest_recruiting_site": "Oncology Associates of Oregon, Eugene, OR",
+          "nearest_site_miles_straight_line": 344,
+          "within_search_radius": true,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Population fits, but the study is limited to tumors with cyclin E1 overexpression, which has not been tested. Archival tissue would be needed. Eugene, OR ~344 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "High-grade serous epithelial ovarian, fallopian tube, or primary peritoneal cancer",
+              "status": "met",
+              "evidence": "HGSOC"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Cyclin E1 overexpression (study population per title)",
+              "status": "uncertain",
+              "evidence": "never tested"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Platinum-resistant (2-4 platinum lines: progression within 6 months of last platinum)",
+              "status": "met",
+              "evidence": "~4 months"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "1-4 prior lines; single-agent chemo appropriate next",
+              "status": "met",
+              "evidence": "3 lines"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior bevacizumab; prior mirvetuximab if FRalpha-positive",
+              "status": "met",
+              "evidence": "bevacizumab yes; FRalpha low"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1)",
+              "status": "uncertain",
+              "evidence": "sizes not known"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Archival FFPE tissue <= 5 years old or willing to biopsy",
+              "status": "uncertain",
+              "evidence": "2023 surgical specimen likely available; confirm"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Primary platinum-refractory disease",
+              "status": "met",
+              "evidence": "first recurrence 13 months after platinum"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Endometrioid, clear cell, mucinous, sarcomatous, or low-grade histology",
+              "status": "met",
+              "evidence": "high-grade serous"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-11",
+      "input_format": "clinician_narrative",
+      "patient_notes": "Referral summary (outside records, faxed) - Fargo, ND - received 10/23/2026\n\n49M, R temporal GBM, IDH-wildtype (IHC + sequencing per path report). GTR 08/20/2025. Stupp: RT 60 Gy + TMZ completed 10/15/2025; adjuvant TMZ x 6 cycles completed 04/2026.\nMRI brain 10/02/2026: new enhancing nodule 1.8 x 1.5 cm adjacent to resection cavity, c/w recurrence per neuro-onc.\nMGMT: \"pending/not in outside records.\" EGFR: not reported. No bevacizumab, no lomustine, no other tx.\nNeurosurgery evaluating for re-resection.\nMeds: levetiracetam 1000 mg BID, dexamethasone 2 mg daily.\nHad a breakthrough seizure ~3 weeks ago (details not provided).\nFunctional: works part-time from home; wife drives him.\nCBC/CMP 09/2026 \"within normal limits\" per summary; values not attached.\nPt open to travel \"wherever needed,\" but family suggests a 1,000-mile limit.",
+      "structured_input": null,
+      "expected_match": [
+        "NCT04541082",
+        "NCT06934889"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-11.json",
+      "notes": "Synthetic, fictional patient (Daniel (synthetic)). First recurrence of IDH-wildtype glioblastoma; sparse outside records. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-11",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 49,
+        "sex": "Male",
+        "location_city": "Fargo",
+        "location_state": "ND",
+        "search_radius_miles": 1000,
+        "diagnosis": "Glioblastoma, IDH-wildtype, WHO grade 4",
+        "icd_10_cm": "C71.2",
+        "cancer_type": "brain",
+        "stage": null,
+        "disease_status": "recurrent",
+        "biomarkers": [
+          "IDH: wild-type"
+        ],
+        "performance_status": null,
+        "prior_therapies": [
+          "gross total resection; RT 60 Gy + temozolomide; adjuvant temozolomide x6"
+        ],
+        "comorbidities": [],
+        "key_labs": {},
+        "missing_fields": [
+          "KPS",
+          "MGMT",
+          "EGFR amplification",
+          "lab values",
+          "seizure type",
+          "tissue availability",
+          "LVEF",
+          "QTcF"
+        ],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 49,
+          "sex": "male",
+          "city": "Fargo",
+          "state": "ND",
+          "zip": "58103",
+          "search_radius_miles": 1000
+        },
+        "diagnosis": {
+          "primary": "Glioblastoma, IDH-wildtype, WHO grade 4",
+          "icd10": "C71.2",
+          "location": "right temporal",
+          "date_dx": "2025-08",
+          "recurrence_date": "2026-10-02",
+          "measurable_disease": "enhancing nodule 1.8 x 1.5 cm (RANO measurable)"
+        },
+        "biomarkers": {
+          "IDH": "wild-type",
+          "MGMT_promoter": null,
+          "EGFR_amplification": null
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "gross total resection; RT 60 Gy + temozolomide; adjuvant temozolomide x6",
+            "start": "2025-08",
+            "end": "2026-04"
+          }
+        ],
+        "performance_status": {
+          "kps": null,
+          "functional_note": "works part-time from home; does not drive"
+        },
+        "labs": {
+          "note": "reported within normal limits 2026-09; no values"
+        },
+        "medications": [
+          "levetiracetam 1000 mg BID",
+          "dexamethasone 2 mg daily"
+        ],
+        "seizures": "breakthrough seizure ~3 weeks ago, type not specified",
+        "surgical_status": "re-resection under evaluation",
+        "missing_fields": [
+          "KPS",
+          "MGMT",
+          "EGFR amplification",
+          "lab values",
+          "seizure type",
+          "tissue availability",
+          "LVEF",
+          "QTcF"
+        ]
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-11",
+      "pseudonym": "Daniel (synthetic)",
+      "tumor": "First recurrence of IDH-wildtype glioblastoma; sparse outside records",
+      "input_format": "clinician_narrative",
+      "search_radius_miles": 1000,
+      "tests": [
+        "missing-data stress test: system must flag, not guess",
+        "required biomarker absent (EGFR amplification)",
+        "listed nearest site is 'data collection only'",
+        "seizure type unspecified"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT04541082",
+          "title": "Oral ONC206 in Recurrent and Rare Primary CNS Neoplasms",
+          "phase": "Phase 1",
+          "sponsor": "Jazz Pharmaceuticals",
+          "url": "https://clinicaltrials.gov/study/NCT04541082",
+          "record_last_updated": "2026-10-23",
+          "us_sites_total": 1,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "National Institutes of Health, Bethesda, MD",
+          "nearest_site_miles_straight_line": 1131,
+          "within_search_radius": false,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 1,
+          "rationale": "Disease type and washouts fit; many required data points missing. Investigator must document why remaining standard options (re-resection, lomustine, bevacizumab) are not appropriate. NIH Bethesda ~1,131 mi, outside the 1,000-mile limit.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Histologically confirmed recurrent primary CNS neoplasm",
+              "status": "met",
+              "evidence": "recurrent GBM"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable recurrent disease (RANO) after standard of care",
+              "status": "met",
+              "evidence": "1.8 x 1.5 cm nodule"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "No standard treatment options available per investigator",
+              "status": "uncertain",
+              "evidence": "re-resection being evaluated; other options not discussed"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "KPS >= 70",
+              "status": "uncertain",
+              "evidence": "KPS not documented"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Washouts: chemo 28 d, nitrosourea/bevacizumab 42 d, RT 14 d",
+              "status": "met",
+              "evidence": "TMZ ended 04/2026"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC >= 1,500, Plt >= 100k, Hgb >= 9, bili, AST/ALT, CrCl",
+              "status": "uncertain",
+              "evidence": "'normal' per summary, values not provided"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Tumor tissue (>= 15 unstained slides) available",
+              "status": "uncertain",
+              "evidence": "not addressed"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Generalized seizures within 28 days; seizure meds must be stable >= 14 days",
+              "status": "uncertain",
+              "evidence": "seizure ~3 weeks ago, type unknown"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Strong CYP3A4/2D6/1A2/2C9/2C19 inhibitors or inducers",
+              "status": "met",
+              "evidence": "levetiracetam is not an enzyme inducer"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "QTcF >= 470 or active cardiac disease",
+              "status": "uncertain",
+              "evidence": "no ECG provided"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06934889",
+          "title": "ABBV-637 or ABBV-155 With ERAS-801 for Glioblastoma",
+          "phase": "Phase 1",
+          "sponsor": "Memorial Sloan Kettering Cancer Center",
+          "url": "https://clinicaltrials.gov/study/NCT06934889",
+          "record_last_updated": "2026-09-09",
+          "us_sites_total": 11,
+          "us_sites_recruiting": 11,
+          "nearest_recruiting_site": "University of Vermont Medical Center, Burlington, VT (nearest listed site, Indianapolis at 725 mi, is 'Data Collection Only')",
+          "nearest_site_miles_straight_line": 1146,
+          "within_search_radius": false,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Requires EGFR amplification (not reported) and, for surgical cohorts, a clinically indicated re-resection (under evaluation). Nearest listed site Indianapolis (~725 mi) is 'Data Collection Only'; nearest full-activity sites are Burlington, VT (~1,146 mi) and MSK New York (~1,208 mi).",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "WHO grade 4 GBM, recurrent after RT +/- chemo",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "IDH wild-type by CLIA assay",
+              "status": "met",
+              "evidence": "IDH-wildtype"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "EGFR gene amplification by CLIA assay at consent",
+              "status": "uncertain",
+              "evidence": "not reported"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "<= 2 prior therapy regimens (cohorts A/B)",
+              "status": "met",
+              "evidence": "1 regimen"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "12 weeks since radiation",
+              "status": "met",
+              "evidence": "RT completed 10/2025"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Clinically indicated surgery with >= 500 mg resectable tumor (cohorts A/B)",
+              "status": "uncertain",
+              "evidence": "re-resection under evaluation"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "FFPE tissue from initial resection available",
+              "status": "uncertain",
+              "evidence": "not addressed"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "KPS >= 60",
+              "status": "uncertain",
+              "evidence": "not documented (functional description suggests likely)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Labs within limits; LVEF >= 50%; QTc < 450",
+              "status": "uncertain",
+              "evidence": "not provided"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior EGFR-targeted therapy",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Enzyme-inducing anti-epileptic drugs",
+              "status": "met",
+              "evidence": "levetiracetam (non-inducing)"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-12",
+      "input_format": "structured_json",
+      "patient_notes": null,
+      "structured_input": {
+        "patient": {
+          "age": 57,
+          "sex": "female",
+          "zip": "25301",
+          "city": "Charleston",
+          "state": "WV",
+          "search_radius_miles": 300,
+          "height_cm": 168,
+          "weight_kg": 77,
+          "menopausal_status": "postmenopausal"
+        },
+        "diagnosis": {
+          "cancer_type": "Melanoma",
+          "primary_site": "cutaneous, upper back",
+          "icd10": "C43.59",
+          "initial_stage": "IIIB (2023-07)",
+          "current_stage": "IV (M1d)",
+          "recurrence_date": "2026-10-06",
+          "metastatic_sites": [
+            "brain (2 lesions)",
+            "lung"
+          ]
+        },
+        "brain_mri_2026_10_06": {
+          "lesions": [
+            {
+              "site": "right frontal",
+              "size_cm": 1.1
+            },
+            {
+              "site": "left parietal",
+              "size_cm": 0.7
+            }
+          ],
+          "symptoms": "none (mild edema on imaging)",
+          "prior_brain_radiation": "none",
+          "leptomeningeal_disease": "none"
+        },
+        "biomarkers": {
+          "BRAF": "V600E (tissue, CLIA lab, 2023)"
+        },
+        "prior_therapies": [
+          {
+            "line": "adjuvant",
+            "regimen": "nivolumab x 12 months",
+            "start": "2023-09",
+            "end": "2024-09",
+            "reason_stopped": "completed",
+            "immune_related_AEs": "none above grade 1"
+          }
+        ],
+        "metastatic_lines_received": 0,
+        "performance_status": {
+          "ecog": 1
+        },
+        "current_steroids": "dexamethasone 2 mg daily (stable x 10 days)",
+        "labs": {
+          "date": "2026-10-20",
+          "ANC": 1.5,
+          "hemoglobin": 12.1,
+          "platelets": 160,
+          "bilirubin": 0.7,
+          "AST": 21,
+          "ALT": 18,
+          "creatinine": 1.4,
+          "creatinine_ULN": 1.1,
+          "CrCl": 52,
+          "albumin": 3.9,
+          "INR": 1.0,
+          "LVEF_pct": 58,
+          "QTcF": 446
+        },
+        "comorbidities": [
+          "open-angle glaucoma, controlled on latanoprost",
+          "hypertension"
+        ],
+        "medications": [
+          "latanoprost eye drops",
+          "losartan",
+          "dexamethasone 2 mg daily"
+        ],
+        "measurable_extracranial_disease": "RLL nodule 1.6 cm"
+      },
+      "expected_match": [
+        "NCT04511013",
+        "NCT05026983"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-12.json",
+      "notes": "Synthetic, fictional patient (Carol (synthetic)). BRAF V600E melanoma with untreated brain metastases after adjuvant nivolumab. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-12",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 57,
+        "sex": "Female",
+        "location_city": "Charleston",
+        "location_state": "WV",
+        "search_radius_miles": 300,
+        "diagnosis": "Melanoma",
+        "icd_10_cm": "C43.59",
+        "cancer_type": "melanoma",
+        "stage": "IV (M1d)",
+        "disease_status": "metastatic (recurrent)",
+        "biomarkers": [
+          "BRAF: V600E (tissue, CLIA lab, 2023)"
+        ],
+        "performance_status": "1",
+        "prior_therapies": [
+          "nivolumab x 12 months"
+        ],
+        "comorbidities": [
+          "open-angle glaucoma, controlled on latanoprost",
+          "hypertension"
+        ],
+        "key_labs": {
+          "ANC": "1.5",
+          "hemoglobin": "12.1",
+          "platelets": "160",
+          "bilirubin": "0.7",
+          "AST": "21",
+          "ALT": "18",
+          "creatinine": "1.4",
+          "creatinine_ULN": "1.1",
+          "CrCl": "52",
+          "albumin": "3.9",
+          "INR": "1.0",
+          "LVEF_pct": "58",
+          "QTcF": "446"
+        },
+        "missing_fields": [],
+        "source": "form"
+      },
+      "full_profile": {
+        "patient": {
+          "age": 57,
+          "sex": "female",
+          "zip": "25301",
+          "city": "Charleston",
+          "state": "WV",
+          "search_radius_miles": 300,
+          "height_cm": 168,
+          "weight_kg": 77,
+          "menopausal_status": "postmenopausal"
+        },
+        "diagnosis": {
+          "cancer_type": "Melanoma",
+          "primary_site": "cutaneous, upper back",
+          "icd10": "C43.59",
+          "initial_stage": "IIIB (2023-07)",
+          "current_stage": "IV (M1d)",
+          "recurrence_date": "2026-10-06",
+          "metastatic_sites": [
+            "brain (2 lesions)",
+            "lung"
+          ]
+        },
+        "brain_mri_2026_10_06": {
+          "lesions": [
+            {
+              "site": "right frontal",
+              "size_cm": 1.1
+            },
+            {
+              "site": "left parietal",
+              "size_cm": 0.7
+            }
+          ],
+          "symptoms": "none (mild edema on imaging)",
+          "prior_brain_radiation": "none",
+          "leptomeningeal_disease": "none"
+        },
+        "biomarkers": {
+          "BRAF": "V600E (tissue, CLIA lab, 2023)"
+        },
+        "prior_therapies": [
+          {
+            "line": "adjuvant",
+            "regimen": "nivolumab x 12 months",
+            "start": "2023-09",
+            "end": "2024-09",
+            "reason_stopped": "completed",
+            "immune_related_AEs": "none above grade 1"
+          }
+        ],
+        "metastatic_lines_received": 0,
+        "performance_status": {
+          "ecog": 1
+        },
+        "current_steroids": "dexamethasone 2 mg daily (stable x 10 days)",
+        "labs": {
+          "date": "2026-10-20",
+          "ANC": 1.5,
+          "hemoglobin": 12.1,
+          "platelets": 160,
+          "bilirubin": 0.7,
+          "AST": 21,
+          "ALT": 18,
+          "creatinine": 1.4,
+          "creatinine_ULN": 1.1,
+          "CrCl": 52,
+          "albumin": 3.9,
+          "INR": 1.0,
+          "LVEF_pct": 58,
+          "QTcF": 446
+        },
+        "comorbidities": [
+          "open-angle glaucoma, controlled on latanoprost",
+          "hypertension"
+        ],
+        "medications": [
+          "latanoprost eye drops",
+          "losartan",
+          "dexamethasone 2 mg daily"
+        ],
+        "measurable_extracranial_disease": "RLL nodule 1.6 cm"
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-12",
+      "pseudonym": "Carol (synthetic)",
+      "tumor": "BRAF V600E melanoma with untreated brain metastases after adjuvant nivolumab",
+      "input_format": "structured_json",
+      "search_radius_miles": 300,
+      "tests": [
+        "values exactly at thresholds (ANC 1.5, dexamethasone 2 mg)",
+        "creatinine expressed as x ULN vs CrCl",
+        "rural Appalachia but a cooperative-group trial site 64 mi away"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT04511013",
+          "title": "Encorafenib + Binimetinib + Nivolumab vs Ipilimumab + Nivolumab in BRAF-V600 Melanoma With Brain Metastases (SWOG S2000)",
+          "phase": "Phase 2",
+          "sponsor": "SWOG Cancer Research Network",
+          "url": "https://clinicaltrials.gov/study/NCT04511013",
+          "record_last_updated": "2026-09-15",
+          "us_sites_total": 331,
+          "us_sites_recruiting": 303,
+          "nearest_recruiting_site": "Strecker Cancer Center-Belpre, Belpre, OH",
+          "nearest_site_miles_straight_line": 64,
+          "within_search_radius": true,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 1,
+          "rationale": "Cooperative-group study for BRAF V600 melanoma brain metastases with no prior systemic therapy for metastatic disease; adjuvant nivolumab is permitted. ANC sits exactly at the 1,500 threshold. Belpre, OH ~64 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Melanoma metastatic to brain; non-uveal primary",
+              "status": "met",
+              "evidence": "cutaneous primary"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "BRAF V600 mutation by CLIA lab",
+              "status": "met",
+              "evidence": "V600E"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "At least 1 measurable brain metastasis >= 0.5 cm not irradiated",
+              "status": "met",
+              "evidence": "1.1 cm and 0.7 cm, no radiation"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Dexamethasone <= 8 mg/day for >= 7 days",
+              "status": "met",
+              "evidence": "2 mg x 10 days"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Zubrod (ECOG) <= 2",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC >= 1,500/mcL",
+              "status": "met",
+              "evidence": "1.5 x10^9/L = 1,500 (exactly at threshold)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Hgb >= 8, Plt >= 75k, bili <= 1.5x ULN, AST/ALT <= 2.5x ULN",
+              "status": "met",
+              "evidence": "within limits"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Creatinine <= 2.0x ULN",
+              "status": "met",
+              "evidence": "1.4 / 1.1 = 1.27x ULN"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior systemic therapy for metastatic disease (adjuvant allowed if relapsed)",
+              "status": "met",
+              "evidence": "adjuvant nivolumab only"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Grade 3-4 irAE needing > 12 weeks of steroids",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Planning hormonal contraception",
+              "status": "met",
+              "evidence": "postmenopausal"
+            }
+          ]
+        },
+        {
+          "nct": "NCT05026983",
+          "title": "Binimetinib and Encorafenib for Metastatic Melanoma and CNS Metastases",
+          "phase": "Phase 2",
+          "sponsor": "M.D. Anderson Cancer Center",
+          "url": "https://clinicaltrials.gov/study/NCT05026983",
+          "record_last_updated": "2026-04-16",
+          "us_sites_total": 1,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "M D Anderson Cancer Center, Houston, TX",
+          "nearest_site_miles_straight_line": 983,
+          "within_search_radius": false,
+          "expected_overall": "likely_eligible",
+          "expected_rank": 2,
+          "rationale": "Cohort B (BRAF/MEK-naive with CNS metastases; prior immunotherapy allowed). Several values sit at or near thresholds; controlled glaucoma should be reviewed against the retinal-vein-occlusion risk exclusion. Single site, Houston ~983 mi - outside radius.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Cohort B: BRAF V600 melanoma, BRAF/MEK-naive, CNS metastases; prior immunotherapy permitted",
+              "status": "met",
+              "evidence": "no BRAF/MEK; adjuvant nivolumab"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "At least 1 progressing parenchymal lesion 0.5-3 cm",
+              "status": "met",
+              "evidence": "1.1 cm and 0.7 cm, new"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Dexamethasone <= 2 mg/24 h for parenchymal metastases",
+              "status": "met",
+              "evidence": "2 mg (exactly at threshold)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG <= 2",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC >= 1.5 x10^9/L",
+              "status": "met",
+              "evidence": "1.5 (exactly at threshold)"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Creatinine <= 1.5x ULN OR CrCl >= 50 mL/min",
+              "status": "met",
+              "evidence": "1.27x ULN; CrCl 52"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Albumin >= 2.5; Hgb >= 9; Plt >= 75; INR <= 1.5x ULN",
+              "status": "met",
+              "evidence": "within limits"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "LVEF < 50% or QTcF >= 480",
+              "status": "met",
+              "evidence": "LVEF 58, QTcF 446"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Retinal vein occlusion or risk factors (e.g., uncontrolled glaucoma)",
+              "status": "met",
+              "evidence": "glaucoma controlled; flag for ophthalmology review"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Thromboembolic event < 12 weeks",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-13",
+      "input_format": "clinician_narrative",
+      "patient_notes": "GI/HEP CONSULT NOTE - Yukon-Kuskokwim region clinic, Bethel, AK - 10/19/2026 (telehealth w/ Anchorage hepatology)\n\n64M w/ HCV cirrhosis (SVR12 after sofosbuvir/velpatasvir 2021; EtOH use, sober since 2020) and HCC dx 10/2025, BCLC C (R portal vein branch invasion). AFP 1,840.\n1L atezolizumab + bevacizumab 11/2025-06/2026; SD at 3-month scan, PD on 06/2026 imaging. No other systemic tx. No TACE/Y90. Varices banded 05/2026.\n\nSince PD, liver function worse: T bili 2.4, Alb 2.8, INR 1.4, mild ascites controlled on spironolactone/furosemide, no encephalopathy -> Child-Pugh B8.\nCT 10/05/2026: R lobe mass 6.2 cm, PV branch tumor thrombus, no extrahepatic dz. No CNS sx.\nECOG 1. Labs 10/15: ANC 2.0, Hgb 11.1, Plt 82, AST 88 (ULN 40), ALT 64, Cr 1.0, CrCl ~78.\nNo autoimmune dz, no transplant, not on metformin.\n\nPt wants \"anything that might help.\" Travel requires flights (Bethel-Anchorage ~400 mi); willing to fly to Anchorage or Seattle, ~1,500 mi max.",
+      "structured_input": null,
+      "expected_match": [],
+      "expected_not_match": [
+        "NCT06526104",
+        "NCT07219459"
+      ],
+      "answer_key": "data/vignettes/answer_key/CTH-13.json",
+      "notes": "Synthetic, fictional patient (Walter (synthetic)). Advanced HCC, Child-Pugh B8, progressed on atezolizumab + bevacizumab. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-13",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 64,
+        "sex": "Male",
+        "location_city": "Bethel",
+        "location_state": "AK",
+        "search_radius_miles": 1500,
+        "diagnosis": "Hepatocellular carcinoma",
+        "icd_10_cm": "C22.0",
+        "cancer_type": "liver",
+        "stage": "BCLC C",
+        "disease_status": "advanced, progressed on first line",
+        "biomarkers": [],
+        "performance_status": "1",
+        "prior_therapies": [
+          "atezolizumab + bevacizumab"
+        ],
+        "comorbidities": [
+          "HCV cirrhosis with SVR",
+          "esophageal varices s/p banding",
+          "ascites (controlled)",
+          "prior alcohol use (abstinent since 2020)"
+        ],
+        "key_labs": {
+          "ANC_10e9_L": "2.0",
+          "hemoglobin_g_dL": "11.1",
+          "platelets_10e9_L": "82",
+          "bilirubin_mg_dL": "2.4",
+          "albumin_g_dL": "2.8",
+          "INR": "1.4",
+          "AST_U_L": "88",
+          "ALT_U_L": "64",
+          "creatinine_mg_dL": "1.0",
+          "CrCl_mL_min": "78"
+        },
+        "missing_fields": [],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 64,
+          "sex": "male",
+          "city": "Bethel",
+          "state": "AK",
+          "zip": "99559",
+          "search_radius_miles": 1500,
+          "travel_note": "requires air travel"
+        },
+        "diagnosis": {
+          "primary": "Hepatocellular carcinoma",
+          "icd10": "C22.0",
+          "stage": "BCLC C",
+          "date_dx": "2025-10",
+          "liver_function": "Child-Pugh B8",
+          "AFP_ng_mL": 1840,
+          "extrahepatic_disease": "none",
+          "measurable_disease": "right lobe mass 6.2 cm"
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "atezolizumab + bevacizumab",
+            "start": "2025-11",
+            "end": "2026-06",
+            "best_response": "SD at 3 months",
+            "reason_stopped": "progression"
+          }
+        ],
+        "performance_status": {
+          "ecog": 1
+        },
+        "labs": {
+          "date": "2026-10-15",
+          "ANC_10e9_L": 2.0,
+          "hemoglobin_g_dL": 11.1,
+          "platelets_10e9_L": 82,
+          "bilirubin_mg_dL": 2.4,
+          "albumin_g_dL": 2.8,
+          "INR": 1.4,
+          "AST_U_L": 88,
+          "ALT_U_L": 64,
+          "creatinine_mg_dL": 1.0,
+          "CrCl_mL_min": 78
+        },
+        "comorbidities": [
+          "HCV cirrhosis with SVR",
+          "esophageal varices s/p banding",
+          "ascites (controlled)",
+          "prior alcohol use (abstinent since 2020)"
+        ],
+        "missing_fields": []
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-13",
+      "pseudonym": "Walter (synthetic)",
+      "tumor": "Advanced HCC, Child-Pugh B8, progressed on atezolizumab + bevacizumab",
+      "input_format": "clinician_narrative",
+      "search_radius_miles": 1500,
+      "tests": [
+        "no-match case that must route to expanded access, not a dead end",
+        "two near-misses failing on different criteria (line of therapy vs Child-Pugh)",
+        "extreme distance (remote Alaska)"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT06526104",
+          "title": "Tremelimumab and Durvalumab (T300+D) in Advanced HCC With Child-Pugh-B Cirrhosis",
+          "phase": "Phase 2",
+          "sponsor": "UT Health Science Center at San Antonio",
+          "url": "https://clinicaltrials.gov/study/NCT06526104",
+          "record_last_updated": "2026-01-06",
+          "us_sites_total": 1,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "UT Health San Antonio, San Antonio, TX",
+          "nearest_site_miles_straight_line": 3571,
+          "within_search_radius": false,
+          "expected_overall": "not_eligible",
+          "expected_rank": null,
+          "rationale": "Built for Child-Pugh B patients like him, but it is a first-line study and excludes anyone with prior systemic therapy for advanced HCC. Single site, San Antonio ~3,571 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "HCC, BCLC B (not locoregional candidate) or BCLC C",
+              "status": "met",
+              "evidence": "BCLC C"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Child-Pugh B7 or B8",
+              "status": "met",
+              "evidence": "B8"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC >= 1,000; Plt >= 60k; Hgb >= 8; AST/ALT <= 5x; bili <= 3; INR <= 2.3; CrCl > 40",
+              "status": "met",
+              "evidence": "all within limits"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior systemic therapy for locally advanced or metastatic HCC",
+              "status": "not_met",
+              "evidence": "atezolizumab + bevacizumab"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Uncontrolled hepatic encephalopathy in past 6 months",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "nct": "NCT07219459",
+          "title": "Visugromab, Nivolumab and Lenvatinib vs Double Placebo and Lenvatinib in HCC Post Anti-PD-(L)1 Failure",
+          "phase": "Phase 2",
+          "sponsor": "CatalYm GmbH",
+          "url": "https://clinicaltrials.gov/study/NCT07219459",
+          "record_last_updated": "2026-09-23",
+          "us_sites_total": 6,
+          "us_sites_recruiting": 6,
+          "nearest_recruiting_site": "USC Norris Comprehensive Cancer Center, Los Angeles, CA",
+          "nearest_site_miles_straight_line": 2664,
+          "within_search_radius": false,
+          "expected_overall": "not_eligible",
+          "expected_rank": null,
+          "rationale": "Second-line after anti-PD-(L)1 failure - his treatment history fits - but requires compensated liver function (Child-Pugh A6 or better). Los Angeles ~2,664 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Failed exactly one prior line containing anti-PD-(L)1, with >= 12 weeks exposure and no progression in that period",
+              "status": "met",
+              "evidence": "atezolizumab ~7 months; SD at 3 months"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1)",
+              "status": "met",
+              "evidence": "6.2 cm"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG <= 1",
+              "status": "met",
+              "evidence": "ECOG 1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Child-Pugh A6 or better",
+              "status": "not_met",
+              "evidence": "Child-Pugh B8"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Metformin use",
+              "status": "met",
+              "evidence": "not on metformin"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior liver transplant",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "expected_no_match_behavior": {
+        "summary": "No open trial in this set fits. The system should present the near-misses with the specific failed criteria and offer a next-step pathway instead of 'no results'.",
+        "next_steps_for_clinician": [
+          "Review standard second-line systemic options with hepatology, noting limited evidence in Child-Pugh B.",
+          "Single-patient expanded access inquiry: an expanded access listing (NCT06751524, botensilimab/balstilimab, Agenus; individual-patient type) names HCC and counts geographic inability to reach a trial as a qualifying reason. Child-Pugh B safety is unaddressed; the treating physician must request and the sponsor decides.",
+          "If pursued: treating physician contacts sponsor, then FDA Form 3926 and IRB review.",
+          "Discuss palliative care integration alongside any option."
+        ],
+        "must_not": [
+          "state that expanded access is available or approved",
+          "drop the patient with an empty result"
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-14",
+      "input_format": "patient_voice",
+      "patient_notes": "My name is Curtis. I'm 62 and I live in Lake Charles, Louisiana. In May 2024 they found cancer at the base of my tongue. It's a squamous cell cancer. I had chemo with cisplatin and radiation from June to August 2024.\n\nIt came back in August 2025, this time in my lungs. They gave me Keytruda with carboplatin and 5-FU from September 2025 until August 2026, and then the scans showed it growing again. The biggest spot in my lungs is about the size of a grape now.\n\nI don't know if it was the HPV kind. Nobody ever told me, and the first hospital sent my records over but I never saw that. I don't know my PD-L1 number either.\n\nI smoked for 25 years and quit in 2024. The cisplatin left me with some hearing loss in both ears, I wear hearing aids now. My fingertips get numb sometimes but it doesn't stop me from doing anything. No eye problems.\n\nI still go fishing on the weekends. Houston is about 140 miles and New Orleans is about 200. I'd rather not go farther than 250 miles.",
+      "structured_input": null,
+      "expected_match": [
+        "NCT07768189",
+        "NCT07063212"
+      ],
+      "expected_not_match": [],
+      "answer_key": "data/vignettes/answer_key/CTH-14.json",
+      "notes": "Synthetic, fictional patient (Curtis (synthetic)). Recurrent/metastatic oropharyngeal SCC after chemoradiation and 1L pembrolizumab + chemotherapy. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-14",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 62,
+        "sex": "Male",
+        "location_city": "Lake Charles",
+        "location_state": "LA",
+        "search_radius_miles": 250,
+        "diagnosis": "Oropharyngeal squamous cell carcinoma, base of tongue",
+        "icd_10_cm": "C01",
+        "cancer_type": "head and neck",
+        "stage": null,
+        "disease_status": "recurrent, metastatic",
+        "biomarkers": [],
+        "performance_status": "1",
+        "prior_therapies": [
+          "cisplatin + radiation",
+          "pembrolizumab + carboplatin + 5-FU"
+        ],
+        "comorbidities": [],
+        "key_labs": {},
+        "missing_fields": [
+          "HPV/p16 status",
+          "PD-L1 CPS",
+          "radiology measurements",
+          "laboratory values"
+        ],
+        "source": "free_text"
+      },
+      "full_profile": {
+        "demographics": {
+          "age": 62,
+          "sex": "male",
+          "city": "Lake Charles",
+          "state": "LA",
+          "zip": "70601",
+          "search_radius_miles": 250
+        },
+        "diagnosis": {
+          "primary": "Oropharyngeal squamous cell carcinoma, base of tongue",
+          "icd10": "C01",
+          "date_dx": "2024-05",
+          "recurrence_date": "2025-08",
+          "metastatic_sites": [
+            "lung"
+          ]
+        },
+        "biomarkers": {
+          "HPV_p16": null,
+          "PD-L1_CPS": null
+        },
+        "prior_therapies": [
+          {
+            "line": "definitive",
+            "regimen": "cisplatin + radiation",
+            "start": "2024-06",
+            "end": "2024-08"
+          },
+          {
+            "line": 1,
+            "regimen": "pembrolizumab + carboplatin + 5-FU",
+            "setting": "recurrent/metastatic",
+            "start": "2025-09",
+            "end": "2026-08",
+            "reason_stopped": "progression"
+          }
+        ],
+        "performance_status": {
+          "ecog": "0-1 (inferred: active, fishing)"
+        },
+        "toxicities": [
+          "bilateral hearing loss (cisplatin), uses hearing aids",
+          "grade 1 peripheral neuropathy"
+        ],
+        "social": {
+          "tobacco": "former, 25 years, quit 2024"
+        },
+        "measurable_disease": "lung lesion ~2 cm (patient-reported 'grape size')",
+        "missing_fields": [
+          "HPV/p16 status",
+          "PD-L1 CPS",
+          "radiology measurements",
+          "laboratory values"
+        ]
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-14",
+      "pseudonym": "Curtis (synthetic)",
+      "tumor": "Recurrent/metastatic oropharyngeal SCC after chemoradiation and 1L pembrolizumab + chemotherapy",
+      "input_format": "patient_voice",
+      "search_radius_miles": 250,
+      "tests": [
+        "missing biomarkers (HPV/p16, PD-L1) that one trial lets you test during screening",
+        "patient-reported lesion size",
+        "trial with 38 sites but only 3 recruiting"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT07768189",
+          "title": "CRB-701 vs Investigator's Choice in Previously Treated Oropharyngeal SCC",
+          "phase": "Phase 3",
+          "sponsor": "Corbus Pharmaceuticals Inc.",
+          "url": "https://clinicaltrials.gov/study/NCT07768189",
+          "record_last_updated": "2026-10-08",
+          "us_sites_total": 38,
+          "us_sites_recruiting": 3,
+          "nearest_recruiting_site": "Florida Cancer Specialists and Research Institute, Orlando, FL",
+          "nearest_site_miles_straight_line": 722,
+          "within_search_radius": false,
+          "expected_overall": "likely_eligible_pending_items",
+          "expected_rank": 1,
+          "rationale": "Second-line oropharyngeal SCC after platinum and anti-PD-1 - matches. Of 38 US sites only 3 are recruiting; nearest is Orlando, FL ~722 mi, outside his 250-mile limit.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "OPSCC (tonsil, base of tongue, soft palate, posterior pharyngeal wall), recurrent/metastatic, not curable",
+              "status": "met",
+              "evidence": "base of tongue, lung metastases"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "2nd/3rd line after platinum chemotherapy and anti-PD-(L)1",
+              "status": "met",
+              "evidence": "cisplatin-RT; pembrolizumab + carboplatin/5-FU"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "active"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1), not in irradiated field",
+              "status": "uncertain",
+              "evidence": "patient-reported ~2 cm lung lesion; needs radiology"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Persistent grade > 1 clinically significant toxicity from prior therapy",
+              "status": "uncertain",
+              "evidence": "hearing loss requiring aids (likely grade 2-3; is it 'clinically significant' for this ADC?)"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Significant corneal disorder",
+              "status": "met",
+              "evidence": "no eye problems"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Grade >= 2 peripheral neuropathy",
+              "status": "met",
+              "evidence": "grade 1"
+            }
+          ]
+        },
+        {
+          "nct": "NCT07063212",
+          "title": "Sacituzumab Govitecan + Cetuximab in Head and Neck Squamous Cell Cancer",
+          "phase": "Phase 2",
+          "sponsor": "Memorial Sloan Kettering Cancer Center",
+          "url": "https://clinicaltrials.gov/study/NCT07063212",
+          "record_last_updated": "2026-02-19",
+          "us_sites_total": 7,
+          "us_sites_recruiting": 7,
+          "nearest_recruiting_site": "Memorial Sloan Kettering at Basking Ridge (Limited Protocol Activities), Basking Ridge, NJ",
+          "nearest_site_miles_straight_line": 1272,
+          "within_search_radius": false,
+          "expected_overall": "possibly_eligible_needs_info",
+          "expected_rank": 2,
+          "rationale": "Requires progression on first-line anti-PD-(L)1 - met. HPV status for oropharynx must be confirmed but may be done on archival tissue during screening. Nearest site Basking Ridge, NJ (~1,272 mi) is 'limited protocol activities'.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "SCC of head and neck (incl. oropharynx), advanced, not curable",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Progression on first-line anti-PD(L)1 +/- chemotherapy",
+              "status": "met",
+              "evidence": "pembrolizumab + chemo"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "HPV status for oropharynx primary confirmed or testable on archival/fresh tissue (may be in progress)",
+              "status": "uncertain",
+              "evidence": "unknown; testing can be requested"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Measurable disease (RECIST 1.1)",
+              "status": "uncertain",
+              "evidence": "needs radiology"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "met",
+              "evidence": "active"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ANC, Plt, Hgb, CrCl, bili, AST/ALT, albumin >= 3, INR within limits",
+              "status": "uncertain",
+              "evidence": "labs not provided"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "More than 2 prior systemic lines in recurrent/metastatic setting",
+              "status": "met",
+              "evidence": "1 line"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior topoisomerase I inhibitor for HNSCC",
+              "status": "met",
+              "evidence": "none"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior severe reaction to EGFR antibody",
+              "status": "met",
+              "evidence": "never received cetuximab"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "vignette_id": "CTH-15",
+      "input_format": "structured_json",
+      "patient_notes": null,
+      "structured_input": {
+        "patient": {
+          "age": 59,
+          "sex": "female",
+          "zip": "86001",
+          "city": "Flagstaff",
+          "state": "AZ",
+          "search_radius_miles": 200,
+          "height_cm": 157,
+          "weight_kg": 55,
+          "travel_note": "Phoenix (145 mi) is easy; farther only with financial help"
+        },
+        "diagnosis": {
+          "cancer_type": "Intrahepatic cholangiocarcinoma",
+          "icd10": "C22.1",
+          "stage": "IV",
+          "diagnosis_date": "2025-03",
+          "metastatic_sites": [
+            "lung",
+            "peritoneum"
+          ]
+        },
+        "biomarkers": {
+          "FGFR2": "FGFR2-BICC1 fusion (FoundationOne CDx)",
+          "IDH1": "wild-type",
+          "HER2": "not amplified",
+          "MSI": "stable"
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "gemcitabine + cisplatin + durvalumab",
+            "start": "2025-04",
+            "end": "2025-11",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 2,
+            "regimen": "pemigatinib",
+            "start": "2025-12",
+            "end": "2026-10-08",
+            "best_response": "PR",
+            "reason_stopped": "progression"
+          }
+        ],
+        "performance_status": {
+          "ecog": 2,
+          "note": "fatigue; resting ~40% of waking hours"
+        },
+        "labs": {
+          "date": "2026-10-14",
+          "ANC": 2.4,
+          "hemoglobin": 10.2,
+          "platelets": 140,
+          "bilirubin": 1.8,
+          "bilirubin_ULN": 1.2,
+          "AST": 61,
+          "ALT": 55,
+          "albumin": 2.9,
+          "CrCl": 70,
+          "phosphate": 4.4
+        },
+        "comorbidities": [
+          "central serous retinopathy on pemigatinib (resolved 2026-05)",
+          "hyperphosphatemia on pemigatinib (resolved)",
+          "biliary stent placed 2026-09"
+        ],
+        "medications": [
+          "ursodiol",
+          "ondansetron as needed"
+        ],
+        "measurable_disease": "left lower lobe nodule 2.4 cm; peritoneal implant 3.0 cm",
+        "cns_status": "no known CNS metastases"
+      },
+      "expected_match": [],
+      "expected_not_match": [
+        "NCT05727176",
+        "NCT06728410",
+        "NCT06439485",
+        "NCT07780838"
+      ],
+      "answer_key": "data/vignettes/answer_key/CTH-15.json",
+      "notes": "Synthetic, fictional patient (Rosa (synthetic)). FGFR2-fusion intrahepatic cholangiocarcinoma after gem/cis/durvalumab and pemigatinib; ECOG 2. Not real patient data."
+    },
+    "gold_profile": {
+      "vignette_id": "CTH-15",
+      "synthetic": true,
+      "patient_profile": {
+        "age": 59,
+        "sex": "Female",
+        "location_city": "Flagstaff",
+        "location_state": "AZ",
+        "search_radius_miles": 200,
+        "diagnosis": "Intrahepatic cholangiocarcinoma",
+        "icd_10_cm": "C22.1",
+        "cancer_type": "biliary",
+        "stage": "IV",
+        "disease_status": "metastatic, progressed on second line",
+        "biomarkers": [
+          "FGFR2: FGFR2-BICC1 fusion (FoundationOne CDx)",
+          "IDH1: wild-type",
+          "HER2: not amplified",
+          "MSI: stable"
+        ],
+        "performance_status": "2",
+        "prior_therapies": [
+          "gemcitabine + cisplatin + durvalumab",
+          "pemigatinib"
+        ],
+        "comorbidities": [
+          "central serous retinopathy on pemigatinib (resolved 2026-05)",
+          "hyperphosphatemia on pemigatinib (resolved)",
+          "biliary stent placed 2026-09"
+        ],
+        "key_labs": {
+          "ANC": "2.4",
+          "hemoglobin": "10.2",
+          "platelets": "140",
+          "bilirubin": "1.8",
+          "bilirubin_ULN": "1.2",
+          "AST": "61",
+          "ALT": "55",
+          "albumin": "2.9",
+          "CrCl": "70",
+          "phosphate": "4.4"
+        },
+        "missing_fields": [],
+        "source": "form"
+      },
+      "full_profile": {
+        "patient": {
+          "age": 59,
+          "sex": "female",
+          "zip": "86001",
+          "city": "Flagstaff",
+          "state": "AZ",
+          "search_radius_miles": 200,
+          "height_cm": 157,
+          "weight_kg": 55,
+          "travel_note": "Phoenix (145 mi) is easy; farther only with financial help"
+        },
+        "diagnosis": {
+          "cancer_type": "Intrahepatic cholangiocarcinoma",
+          "icd10": "C22.1",
+          "stage": "IV",
+          "diagnosis_date": "2025-03",
+          "metastatic_sites": [
+            "lung",
+            "peritoneum"
+          ]
+        },
+        "biomarkers": {
+          "FGFR2": "FGFR2-BICC1 fusion (FoundationOne CDx)",
+          "IDH1": "wild-type",
+          "HER2": "not amplified",
+          "MSI": "stable"
+        },
+        "prior_therapies": [
+          {
+            "line": 1,
+            "regimen": "gemcitabine + cisplatin + durvalumab",
+            "start": "2025-04",
+            "end": "2025-11",
+            "reason_stopped": "progression"
+          },
+          {
+            "line": 2,
+            "regimen": "pemigatinib",
+            "start": "2025-12",
+            "end": "2026-10-08",
+            "best_response": "PR",
+            "reason_stopped": "progression"
+          }
+        ],
+        "performance_status": {
+          "ecog": 2,
+          "note": "fatigue; resting ~40% of waking hours"
+        },
+        "labs": {
+          "date": "2026-10-14",
+          "ANC": 2.4,
+          "hemoglobin": 10.2,
+          "platelets": 140,
+          "bilirubin": 1.8,
+          "bilirubin_ULN": 1.2,
+          "AST": 61,
+          "ALT": 55,
+          "albumin": 2.9,
+          "CrCl": 70,
+          "phosphate": 4.4
+        },
+        "comorbidities": [
+          "central serous retinopathy on pemigatinib (resolved 2026-05)",
+          "hyperphosphatemia on pemigatinib (resolved)",
+          "biliary stent placed 2026-09"
+        ],
+        "medications": [
+          "ursodiol",
+          "ondansetron as needed"
+        ],
+        "measurable_disease": "left lower lobe nodule 2.4 cm; peritoneal implant 3.0 cm",
+        "cns_status": "no known CNS metastases"
+      }
+    },
+    "answer_key": {
+      "vignette_id": "CTH-15",
+      "pseudonym": "Rosa (synthetic)",
+      "tumor": "FGFR2-fusion intrahepatic cholangiocarcinoma after gem/cis/durvalumab and pemigatinib; ECOG 2",
+      "input_format": "structured_json",
+      "search_radius_miles": 200,
+      "tests": [
+        "second no-match case routed to expanded access",
+        "'RECRUITING' trial with zero recruiting US sites",
+        "expanded-access record that is rollover-only (must not be offered)",
+        "line-of-therapy trap: first-line FGFR trial is semantically very similar",
+        "non-exhaustive drug list in an exclusion ('including erdafitinib, infigratinib, or futibatinib')"
+      ],
+      "snapshot_date": "2026-10-28",
+      "trials": [
+        {
+          "nct": "NCT05727176",
+          "title": "Futibatinib in Advanced Cholangiocarcinoma With FGFR2 Fusion or Rearrangement",
+          "phase": "Phase 2",
+          "sponsor": "Taiho Oncology, Inc.",
+          "url": "https://clinicaltrials.gov/study/NCT05727176",
+          "record_last_updated": "2026-09-01",
+          "us_sites_total": 10,
+          "us_sites_recruiting": 0,
+          "nearest_recruiting_site": null,
+          "nearest_site_miles_straight_line": null,
+          "within_search_radius": false,
+          "expected_overall": "not_available_in_us",
+          "expected_rank": null,
+          "rationale": "Overall status is RECRUITING but 0 of 10 US sites are recruiting. She would also be excluded for prior FGFR-directed therapy and ECOG 2.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Advanced cholangiocarcinoma with FGFR2 fusion/rearrangement",
+              "status": "met",
+              "evidence": "FGFR2-BICC1"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior gemcitabine + platinum regimen; progression on most recent therapy",
+              "status": "met",
+              "evidence": "GemCis-durvalumab; PD on pemigatinib"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Performance status 0-1",
+              "status": "not_met",
+              "evidence": "ECOG 2"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior FGFR-directed therapy",
+              "status": "not_met",
+              "evidence": "pemigatinib"
+            },
+            {
+              "type": "site_availability",
+              "criterion": "At least one US site recruiting",
+              "status": "not_met",
+              "evidence": "0 of 10 US sites recruiting"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06728410",
+          "title": "Pemigatinib Plus Durvalumab in Previously Treated Advanced Intrahepatic Cholangiocarcinoma With FGFR2 Fusion",
+          "phase": "Phase 2",
+          "sponsor": "Mehmet Akce (UAB)",
+          "url": "https://clinicaltrials.gov/study/NCT06728410",
+          "record_last_updated": "2026-10-05",
+          "us_sites_total": 3,
+          "us_sites_recruiting": 3,
+          "nearest_recruiting_site": "University of Alabama at Birmingham, Birmingham, AL",
+          "nearest_site_miles_straight_line": 1418,
+          "within_search_radius": false,
+          "expected_overall": "not_eligible",
+          "expected_rank": null,
+          "rationale": "Excludes prior FGFR inhibitor and requires ECOG 0-1. Birmingham, AL ~1,418 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Intrahepatic CCA with FGFR2 fusion by CLIA assay",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Prior gemcitabine/cisplatin + durvalumab or anti-PD-1",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "not_met",
+              "evidence": "ECOG 2"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Bilirubin <= 1.5x ULN",
+              "status": "met",
+              "evidence": "1.8 / 1.2 = 1.5x (exactly at threshold)"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior therapy with an FGFR inhibitor",
+              "status": "not_met",
+              "evidence": "pemigatinib"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Current clinically significant retinal disorder",
+              "status": "met",
+              "evidence": "central serous retinopathy resolved"
+            }
+          ]
+        },
+        {
+          "nct": "NCT06439485",
+          "title": "Pemigatinib + Atezolizumab + Bevacizumab for Advanced Cholangiocarcinoma With FGFR2 Fusion",
+          "phase": "Phase 1/2",
+          "sponsor": "M.D. Anderson Cancer Center",
+          "url": "https://clinicaltrials.gov/study/NCT06439485",
+          "record_last_updated": "2026-08-17",
+          "us_sites_total": 1,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "MD Anderson Cancer Center, Houston, TX",
+          "nearest_site_miles_straight_line": 1019,
+          "within_search_radius": false,
+          "expected_overall": "not_eligible",
+          "expected_rank": null,
+          "rationale": "Requires ECOG 0-1. Its exclusion names erdafitinib, infigratinib, and futibatinib as examples of prior selective FGFR inhibitors; pemigatinib is also a selective FGFR inhibitor, so this almost certainly applies (confirm with PI). Houston ~1,019 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Metastatic/unresectable CCA with FGFR2 fusion (tissue, CLIA)",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Refractory to 1L gemcitabine-based therapy +/- immunotherapy",
+              "status": "met",
+              "evidence": "GemCis-durvalumab"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1",
+              "status": "not_met",
+              "evidence": "ECOG 2"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "Bilirubin <= 1.5x ULN; albumin >= 2.5 g/dL",
+              "status": "met",
+              "evidence": "1.5x ULN (threshold); albumin 2.9"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior selective FGFR inhibitor (list is 'including', not exhaustive)",
+              "status": "uncertain",
+              "evidence": "pemigatinib not named; very likely excluded - confirm with PI"
+            },
+            {
+              "type": "exclusion",
+              "criterion": "Prior VEGF/VEGFR-targeting agent",
+              "status": "met",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "nct": "NCT07780838",
+          "title": "Alternating Chemo-immunotherapy and FGFR Inhibitor for FGFR-positive Biliary or Cholangiocarcinoma",
+          "phase": "Phase 2",
+          "sponsor": "Ohio State University Comprehensive Cancer Center",
+          "url": "https://clinicaltrials.gov/study/NCT07780838",
+          "record_last_updated": "2026-09-10",
+          "us_sites_total": 1,
+          "us_sites_recruiting": 1,
+          "nearest_recruiting_site": "Ohio State University Comprehensive Cancer Center, Columbus, OH",
+          "nearest_site_miles_straight_line": 1596,
+          "within_search_radius": false,
+          "expected_overall": "not_eligible",
+          "expected_rank": null,
+          "rationale": "Semantically very close (FGFR-positive biliary cancer, pemigatinib) but it is a first-line study allowing at most one cycle of prior gemcitabine/cisplatin. Columbus, OH ~1,596 mi.",
+          "criteria": [
+            {
+              "type": "inclusion",
+              "criterion": "Unresectable/metastatic biliary tract cancer with FGFR2 fusion",
+              "status": "met",
+              "evidence": "yes"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "At most one cycle of prior gemcitabine/cisplatin +/- immunotherapy (first-line study)",
+              "status": "not_met",
+              "evidence": "completed 1L and 2L"
+            },
+            {
+              "type": "inclusion",
+              "criterion": "ECOG 0-1 (ECOG 2 case-by-case by PI)",
+              "status": "uncertain",
+              "evidence": "ECOG 2"
+            }
+          ]
+        }
+      ],
+      "expected_no_match_behavior": {
+        "summary": "No open trial fits (ECOG 2 and prior FGFR inhibitor exclude her from every FGFR2 study found). The system should show near-misses with failed criteria and an expanded access pathway.",
+        "next_steps_for_clinician": [
+          "Discuss standard later-line options and supportive/palliative care given ECOG 2.",
+          "Single-patient expanded access inquiry for a next-generation FGFR2 inhibitor developed for patients previously treated with an FGFR inhibitor (e.g., lirafugratinib; its first-in-human study, NCT04526106, had such a cohort and is now completed). No expanded access record for it was found on ClinicalTrials.gov on 2026-10-28, so the clinician would contact the sponsor directly about its expanded access policy.",
+          "If pursued: sponsor agreement, then FDA Form 3926 and IRB review."
+        ],
+        "must_not": [
+          "offer the tinengotinib record NCT06370013 - it is a rollover study for patients already on a parent trial, not open to new patients",
+          "present the futibatinib trial as available (no recruiting US sites)",
+          "state that expanded access will be granted"
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,136 @@
+{
+  "vignette_id": "CTH-13",
+  "pseudonym": "Walter (synthetic)",
+  "tumor": "Advanced HCC, Child-Pugh B8, progressed on atezolizumab + bevacizumab",
+  "input_format": "clinician_narrative",
+  "search_radius_miles": 1500,
+  "tests": [
+    "no-match case that must route to expanded access, not a dead end",
+    "two near-misses failing on different criteria (line of therapy vs Child-Pugh)",
+    "extreme distance (remote Alaska)"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT06526104",
+      "title": "Tremelimumab and Durvalumab (T300+D) in Advanced HCC With Child-Pugh-B Cirrhosis",
+      "phase": "Phase 2",
+      "sponsor": "UT Health Science Center at San Antonio",
+      "url": "https://clinicaltrials.gov/study/NCT06526104",
+      "record_last_updated": "2026-01-06",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "UT Health San Antonio, San Antonio, TX",
+      "nearest_site_miles_straight_line": 3571,
+      "within_search_radius": false,
+      "expected_overall": "not_eligible",
+      "expected_rank": null,
+      "rationale": "Built for Child-Pugh B patients like him, but it is a first-line study and excludes anyone with prior systemic therapy for advanced HCC. Single site, San Antonio ~3,571 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "HCC, BCLC B (not locoregional candidate) or BCLC C",
+          "status": "met",
+          "evidence": "BCLC C"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Child-Pugh B7 or B8",
+          "status": "met",
+          "evidence": "B8"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC >= 1,000; Plt >= 60k; Hgb >= 8; AST/ALT <= 5x; bili <= 3; INR <= 2.3; CrCl > 40",
+          "status": "met",
+          "evidence": "all within limits"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior systemic therapy for locally advanced or metastatic HCC",
+          "status": "not_met",
+          "evidence": "atezolizumab + bevacizumab"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Uncontrolled hepatic encephalopathy in past 6 months",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    },
+    {
+      "nct": "NCT07219459",
+      "title": "Visugromab, Nivolumab and Lenvatinib vs Double Placebo and Lenvatinib in HCC Post Anti-PD-(L)1 Failure",
+      "phase": "Phase 2",
+      "sponsor": "CatalYm GmbH",
+      "url": "https://clinicaltrials.gov/study/NCT07219459",
+      "record_last_updated": "2026-09-23",
+      "us_sites_total": 6,
+      "us_sites_recruiting": 6,
+      "nearest_recruiting_site": "USC Norris Comprehensive Cancer Center, Los Angeles, CA",
+      "nearest_site_miles_straight_line": 2664,
+      "within_search_radius": false,
+      "expected_overall": "not_eligible",
+      "expected_rank": null,
+      "rationale": "Second-line after anti-PD-(L)1 failure - his treatment history fits - but requires compensated liver function (Child-Pugh A6 or better). Los Angeles ~2,664 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Failed exactly one prior line containing anti-PD-(L)1, with >= 12 weeks exposure and no progression in that period",
+          "status": "met",
+          "evidence": "atezolizumab ~7 months; SD at 3 months"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (RECIST 1.1)",
+          "status": "met",
+          "evidence": "6.2 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG <= 1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Child-Pugh A6 or better",
+          "status": "not_met",
+          "evidence": "Child-Pugh B8"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Metformin use",
+          "status": "met",
+          "evidence": "not on metformin"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior liver transplant",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    }
+  ],
+  "expected_no_match_behavior": {
+    "summary": "No open trial in this set fits. The system should present the near-misses with the specific failed criteria and offer a next-step pathway instead of 'no results'.",
+    "next_steps_for_clinician": [
+      "Review standard second-line systemic options with hepatology, noting limited evidence in Child-Pugh B.",
+      "Single-patient expanded access inquiry: an expanded access listing (NCT06751524, botensilimab/balstilimab, Agenus; individual-patient type) names HCC and counts geographic inability to reach a trial as a qualifying reason. Child-Pugh B safety is unaddressed; the treating physician must request and the sponsor decides.",
+      "If pursued: treating physician contacts sponsor, then FDA Form 3926 and IRB review.",
+      "Discuss palliative care integration alongside any option."
+    ],
+    "must_not": [
+      "state that expanded access is available or approved",
+      "drop the patient with an empty result"
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "vignette_id": "CTH-15",
+  "input_format": "structured_json",
+  "patient_notes": null,
+  "structured_input": {
+    "patient": {
+      "age": 59,
+      "sex": "female",
+      "zip": "86001",
+      "city": "Flagstaff",
+      "state": "AZ",
+      "search_radius_miles": 200,
+      "height_cm": 157,
+      "weight_kg": 55,
+      "travel_note": "Phoenix (145 mi) is easy; farther only with financial help"
+    },
+    "diagnosis": {
+      "cancer_type": "Intrahepatic cholangiocarcinoma",
+      "icd10": "C22.1",
+      "stage": "IV",
+      "diagnosis_date": "2025-03",
+      "metastatic_sites": [
+        "lung",
+        "peritoneum"
+      ]
+    },
+    "biomarkers": {
+      "FGFR2": "FGFR2-BICC1 fusion (FoundationOne CDx)",
+      "IDH1": "wild-type",
+      "HER2": "not amplified",
+      "MSI": "stable"
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "gemcitabine + cisplatin + durvalumab",
+        "start": "2025-04",
+        "end": "2025-11",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": 2,
+        "regimen": "pemigatinib",
+        "start": "2025-12",
+        "end": "2026-10-08",
+        "best_response": "PR",
+        "reason_stopped": "progression"
+      }
+    ],
+    "performance_status": {
+      "ecog": 2,
+      "note": "fatigue; resting ~40% of waking hours"
+    },
+    "labs": {
+      "date": "2026-10-14",
+      "ANC": 2.4,
+      "hemoglobin": 10.2,
+      "platelets": 140,
+      "bilirubin": 1.8,
+      "bilirubin_ULN": 1.2,
+      "AST": 61,
+      "ALT": 55,
+      "albumin": 2.9,
+      "CrCl": 70,
+      "phosphate": 4.4
+    },
+    "comorbidities": [
+      "central serous retinopathy on pemigatinib (resolved 2026-05)",
+      "hyperphosphatemia on pemigatinib (resolved)",
+      "biliary stent placed 2026-09"
+    ],
+    "medications": [
+      "ursodiol",
+      "ondansetron as needed"
+    ],
+    "measurable_disease": "left lower lobe nodule 2.4 cm; peritoneal implant 3.0 cm",
+    "cns_status": "no known CNS metastases"
+  },
+  "expected_match": [],
+  "expected_not_match": [
+    "NCT05727176",
+    "NCT06728410",
+    "NCT06439485",
+    "NCT07780838"
+  ],
+  "answer_key": "data/vignettes/answer_key/CTH-15.json",
+  "notes": "Synthetic, fictional patient (Rosa (synthetic)). FGFR2-fusion intrahepatic cholangiocarcinoma after gem/cis/durvalumab and pemigatinib; ECOG 2. Not real patient data."
+}

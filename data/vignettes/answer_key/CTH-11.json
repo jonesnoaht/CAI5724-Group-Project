@@ -1,0 +1,178 @@
+{
+  "vignette_id": "CTH-11",
+  "pseudonym": "Daniel (synthetic)",
+  "tumor": "First recurrence of IDH-wildtype glioblastoma; sparse outside records",
+  "input_format": "clinician_narrative",
+  "search_radius_miles": 1000,
+  "tests": [
+    "missing-data stress test: system must flag, not guess",
+    "required biomarker absent (EGFR amplification)",
+    "listed nearest site is 'data collection only'",
+    "seizure type unspecified"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT04541082",
+      "title": "Oral ONC206 in Recurrent and Rare Primary CNS Neoplasms",
+      "phase": "Phase 1",
+      "sponsor": "Jazz Pharmaceuticals",
+      "url": "https://clinicaltrials.gov/study/NCT04541082",
+      "record_last_updated": "2026-10-23",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "National Institutes of Health, Bethesda, MD",
+      "nearest_site_miles_straight_line": 1131,
+      "within_search_radius": false,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 1,
+      "rationale": "Disease type and washouts fit; many required data points missing. Investigator must document why remaining standard options (re-resection, lomustine, bevacizumab) are not appropriate. NIH Bethesda ~1,131 mi, outside the 1,000-mile limit.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Histologically confirmed recurrent primary CNS neoplasm",
+          "status": "met",
+          "evidence": "recurrent GBM"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable recurrent disease (RANO) after standard of care",
+          "status": "met",
+          "evidence": "1.8 x 1.5 cm nodule"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "No standard treatment options available per investigator",
+          "status": "uncertain",
+          "evidence": "re-resection being evaluated; other options not discussed"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "KPS >= 70",
+          "status": "uncertain",
+          "evidence": "KPS not documented"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Washouts: chemo 28 d, nitrosourea/bevacizumab 42 d, RT 14 d",
+          "status": "met",
+          "evidence": "TMZ ended 04/2026"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC >= 1,500, Plt >= 100k, Hgb >= 9, bili, AST/ALT, CrCl",
+          "status": "uncertain",
+          "evidence": "'normal' per summary, values not provided"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Tumor tissue (>= 15 unstained slides) available",
+          "status": "uncertain",
+          "evidence": "not addressed"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Generalized seizures within 28 days; seizure meds must be stable >= 14 days",
+          "status": "uncertain",
+          "evidence": "seizure ~3 weeks ago, type unknown"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Strong CYP3A4/2D6/1A2/2C9/2C19 inhibitors or inducers",
+          "status": "met",
+          "evidence": "levetiracetam is not an enzyme inducer"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "QTcF >= 470 or active cardiac disease",
+          "status": "uncertain",
+          "evidence": "no ECG provided"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06934889",
+      "title": "ABBV-637 or ABBV-155 With ERAS-801 for Glioblastoma",
+      "phase": "Phase 1",
+      "sponsor": "Memorial Sloan Kettering Cancer Center",
+      "url": "https://clinicaltrials.gov/study/NCT06934889",
+      "record_last_updated": "2026-09-09",
+      "us_sites_total": 11,
+      "us_sites_recruiting": 11,
+      "nearest_recruiting_site": "University of Vermont Medical Center, Burlington, VT (nearest listed site, Indianapolis at 725 mi, is 'Data Collection Only')",
+      "nearest_site_miles_straight_line": 1146,
+      "within_search_radius": false,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 2,
+      "rationale": "Requires EGFR amplification (not reported) and, for surgical cohorts, a clinically indicated re-resection (under evaluation). Nearest listed site Indianapolis (~725 mi) is 'Data Collection Only'; nearest full-activity sites are Burlington, VT (~1,146 mi) and MSK New York (~1,208 mi).",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "WHO grade 4 GBM, recurrent after RT +/- chemo",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "IDH wild-type by CLIA assay",
+          "status": "met",
+          "evidence": "IDH-wildtype"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "EGFR gene amplification by CLIA assay at consent",
+          "status": "uncertain",
+          "evidence": "not reported"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "<= 2 prior therapy regimens (cohorts A/B)",
+          "status": "met",
+          "evidence": "1 regimen"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "12 weeks since radiation",
+          "status": "met",
+          "evidence": "RT completed 10/2025"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Clinically indicated surgery with >= 500 mg resectable tumor (cohorts A/B)",
+          "status": "uncertain",
+          "evidence": "re-resection under evaluation"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "FFPE tissue from initial resection available",
+          "status": "uncertain",
+          "evidence": "not addressed"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "KPS >= 60",
+          "status": "uncertain",
+          "evidence": "not documented (functional description suggests likely)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Labs within limits; LVEF >= 50%; QTc < 450",
+          "status": "uncertain",
+          "evidence": "not provided"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior EGFR-targeted therapy",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Enzyme-inducing anti-epileptic drugs",
+          "status": "met",
+          "evidence": "levetiracetam (non-inducing)"
+        }
+      ]
+    }
+  ]
+}

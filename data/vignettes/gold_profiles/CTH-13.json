@@ -1,0 +1,95 @@
+{
+  "vignette_id": "CTH-13",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 64,
+    "sex": "Male",
+    "location_city": "Bethel",
+    "location_state": "AK",
+    "search_radius_miles": 1500,
+    "diagnosis": "Hepatocellular carcinoma",
+    "icd_10_cm": "C22.0",
+    "cancer_type": "liver",
+    "stage": "BCLC C",
+    "disease_status": "advanced, progressed on first line",
+    "biomarkers": [],
+    "performance_status": "1",
+    "prior_therapies": [
+      "atezolizumab + bevacizumab"
+    ],
+    "comorbidities": [
+      "HCV cirrhosis with SVR",
+      "esophageal varices s/p banding",
+      "ascites (controlled)",
+      "prior alcohol use (abstinent since 2020)"
+    ],
+    "key_labs": {
+      "ANC_10e9_L": "2.0",
+      "hemoglobin_g_dL": "11.1",
+      "platelets_10e9_L": "82",
+      "bilirubin_mg_dL": "2.4",
+      "albumin_g_dL": "2.8",
+      "INR": "1.4",
+      "AST_U_L": "88",
+      "ALT_U_L": "64",
+      "creatinine_mg_dL": "1.0",
+      "CrCl_mL_min": "78"
+    },
+    "missing_fields": [],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 64,
+      "sex": "male",
+      "city": "Bethel",
+      "state": "AK",
+      "zip": "99559",
+      "search_radius_miles": 1500,
+      "travel_note": "requires air travel"
+    },
+    "diagnosis": {
+      "primary": "Hepatocellular carcinoma",
+      "icd10": "C22.0",
+      "stage": "BCLC C",
+      "date_dx": "2025-10",
+      "liver_function": "Child-Pugh B8",
+      "AFP_ng_mL": 1840,
+      "extrahepatic_disease": "none",
+      "measurable_disease": "right lobe mass 6.2 cm"
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "atezolizumab + bevacizumab",
+        "start": "2025-11",
+        "end": "2026-06",
+        "best_response": "SD at 3 months",
+        "reason_stopped": "progression"
+      }
+    ],
+    "performance_status": {
+      "ecog": 1
+    },
+    "labs": {
+      "date": "2026-10-15",
+      "ANC_10e9_L": 2.0,
+      "hemoglobin_g_dL": 11.1,
+      "platelets_10e9_L": 82,
+      "bilirubin_mg_dL": 2.4,
+      "albumin_g_dL": 2.8,
+      "INR": 1.4,
+      "AST_U_L": 88,
+      "ALT_U_L": 64,
+      "creatinine_mg_dL": 1.0,
+      "CrCl_mL_min": 78
+    },
+    "comorbidities": [
+      "HCV cirrhosis with SVR",
+      "esophageal varices s/p banding",
+      "ascites (controlled)",
+      "prior alcohol use (abstinent since 2020)"
+    ],
+    "missing_fields": []
+  }
+}

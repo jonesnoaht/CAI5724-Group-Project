@@ -1,0 +1,257 @@
+"""Client for the ClinicalTrials.gov API (v2).
+
+Fetchs recruiting U.S. oncology trials and saves a dated snapshot so the
+demo never depends on a live API call during the presentation.
+
+All functions work in "mock" mode when no network is available, returning a
+small synthetic trial list so the rest of the pipeline can be developed
+locally.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+import requests
+
+DEFAULT_API_BASE = "https://clinicaltrials.gov/api/v2/studies"
+VIGNETTE_TRIALS_FILE = Path(__file__).resolve().parents[1] / "data" / "vignettes" / "vignette_trials.json"
+
+# Default query: recruiting U.S. oncology trials
+DEFAULT_PARAMS = {
+    "query.term": "cancer",
+    "filter.overallStatus": "RECRUITING",
+    "filter.locationCountry": "US",
+    "pageSize": 100,
+    "format": "json",
+}
+
+
+@dataclass
+class TrialRecord:
+    """A single parsed trial record."""
+    nct_id: str
+    title: str
+    condition: str
+    brief_summary: str
+    eligibility_criteria: str  # raw inclusion + exclusion text
+    phase: Optional[str] = None
+    sponsor: Optional[str] = None
+    locations: list = None  # list of {facility, city, state, country, status, lat, lon}
+    contacts: list = None   # list of {name, phone, email}
+    distance_miles: Optional[float] = None
+    url: Optional[str] = None
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        return d
+
+
+class ClinicalTrialsClient:
+    """Thin wrapper around ClinicalTrials.gov API v2."""
+
+    def __init__(
+        self,
+        api_base: str = DEFAULT_API_BASE,
+        snapshot_dir: str = ".trial_snapshot",
+        mock: bool = False,
+    ):
+        self.api_base = api_base
+        self.snapshot_dir = Path(snapshot_dir)
+        self.mock = mock
+        self.snapshot_dir.mkdir(parents=True, exist_ok=True)
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+    def fetch_recruiting_oncology_trials(
+        self,
+        condition: str = "cancer",
+        page_size: int = 100,
+        save_snapshot: bool = True,
+    ) -> list[TrialRecord]:
+        """Fetch recruiting oncology trials. Returns a list of TrialRecord."""
+        if self.mock:
+            return self._mock_trials()
+
+        params = {
+            "query.term": condition,
+            "filter.overallStatus": "RECRUITING",
+            "filter.locationCountry": "US",
+            "pageSize": page_size,
+            "format": "json",
+        }
+
+        try:
+            resp = requests.get(self.api_base, params=params, timeout=30)
+            resp.raise_for_status()
+            data = resp.json()
+        except Exception as exc:  # network or parse failure → fall back to mock
+            print(f"[WARNING] Live API failed ({exc}); using mock trials.")
+            return self._mock_trials()
+
+        studies = data.get("studies", [])
+        records = [self._parse_study(s) for s in studies]
+        records = [r for r in records if r is not None]
+
+        if save_snapshot:
+            self._save_snapshot(records)
+
+        return records
+
+    def load_snapshot(self, filename: Optional[str] = None) -> list[TrialRecord]:
+        """Load the most recent dated snapshot from disk."""
+        self.snapshot_dir.mkdir(parents=True, exist_ok=True)
+        # Dated snapshots only (snapshot_YYYYMMDD_HHMMSS.json); skips snapshot_metadata.json
+        files = sorted(self.snapshot_dir.glob("snapshot_[0-9]*.json"))
+        if not files:
+            return []
+        target = self.snapshot_dir / filename if filename else files[-1]
+        with open(target, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+        return [TrialRecord(**r) for r in raw]
+
+    @staticmethod
+    def load_vignette_trials(path: Optional[str] = None) -> list[TrialRecord]:
+        """Load the answer-key trials for the synthetic vignettes, with every site's
+        coordinates, from data/vignettes/vignette_trials.json (kept in the repo, so it
+        works without an API call or a local snapshot)."""
+        target = Path(path) if path else VIGNETTE_TRIALS_FILE
+        if not target.exists():
+            raise FileNotFoundError(
+                f"{target} is missing. Build it with: python data/vignettes/scripts/build_vignette_trials.py"
+            )
+        with open(target, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+        return [TrialRecord(**r) for r in raw["trials"]]
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _parse_study(study: dict) -> Optional[TrialRecord]:
+        proto = study.get("protocolSection", {})
+        id_mod = proto.get("identificationModule", {})
+        status_mod = proto.get("statusModule", {})
+        desc_mod = proto.get("descriptionModule", {})
+        elig_mod = proto.get("eligibilityModule", {})
+        sponsor_mod = proto.get("sponsorCollaboratorsModule", {})
+        conditions_mod = proto.get("conditionsModule", {})
+        design_mod = proto.get("designModule", {})
+        # API v2 keeps both sites and contacts in contactsLocationsModule
+        contacts_mod = proto.get("contactsLocationsModule", {})
+
+        nct_id = id_mod.get("nctId")
+        if not nct_id:
+            return None
+
+        # Locations, with the site's geoPoint so distances can be computed
+        locations = []
+        for loc in contacts_mod.get("locations", []):
+            geo = loc.get("geoPoint") or {}
+            locations.append({
+                "facility": loc.get("facility"),
+                "city": loc.get("city"),
+                "state": loc.get("state"),
+                "country": loc.get("country"),
+                "status": loc.get("status"),
+                "lat": geo.get("lat"),
+                "lon": geo.get("lon"),
+            })
+
+        # Central (study-level) contacts
+        contacts = []
+        for c in contacts_mod.get("centralContacts", []):
+            contacts.append({
+                "name": c.get("name"),
+                "phone": c.get("phone"),
+                "email": c.get("email"),
+            })
+
+        return TrialRecord(
+            nct_id=nct_id,
+            title=id_mod.get("briefTitle", ""),
+            condition="; ".join(conditions_mod.get("conditions", [])),
+            brief_summary=desc_mod.get("briefSummary", ""),
+            eligibility_criteria=elig_mod.get("eligibilityCriteria", ""),
+            phase=", ".join(design_mod.get("phases", [])) or None,
+            sponsor=sponsor_mod.get("leadSponsor", {}).get("name"),
+            locations=locations,
+            contacts=contacts,
+            url=f"https://clinicaltrials.gov/study/{nct_id}",
+        )
+
+    def _save_snapshot(self, records: list[TrialRecord]) -> None:
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        path = self.snapshot_dir / f"snapshot_{timestamp}.json"
+        payload = [r.to_dict() for r in records]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2)
+        print(f"[INFO] Saved trial snapshot to {path} ({len(records)} trials)")
+
+    def _mock_trials(self) -> list[TrialRecord]:
+        """Small synthetic trial list for offline development."""
+        return [
+            TrialRecord(
+                nct_id="NCT00000001",
+                title="Phase II Study of Drug A in Non-Small Cell Lung Cancer",
+                condition="Non-Small Cell Lung Cancer",
+                brief_summary="A study of investigational Drug A in patients with advanced NSCLC.",
+                eligibility_criteria="Inclusion: Age >= 18. Histologically confirmed NSCLC. ECOG 0-1. "
+                                   "Exclusion: Prior exposure to Drug A. Active brain metastases.",
+                phase="Phase 2",
+                sponsor="Example Sponsor",
+                locations=[{"city": "Gainesville", "state": "FL", "country": "US"}],
+                contacts=[{"name": "Study Coordinator", "phone": "352-555-0100", "email": "coord@example.com"}],
+                url="https://clinicaltrials.gov/study/NCT00000001",
+            ),
+            TrialRecord(
+                nct_id="NCT00000002",
+                title="Immunotherapy Combo in Metastatic Colorectal Cancer",
+                condition="Metastatic Colorectal Cancer",
+                brief_summary="Combination immunotherapy for patients with metastatic colorectal cancer.",
+                eligibility_criteria="Inclusion: Age 18-75. Confirmed colorectal adenocarcinoma. "
+                                   "MSI-H or dMMR. ECOG 0-2. Exclusion: Autoimmune disease requiring steroids.",
+                phase="Phase 3",
+                sponsor="Example Sponsor",
+                locations=[{"city": "Jacksonville", "state": "FL", "country": "US"}],
+                contacts=[{"name": "Study Coordinator", "phone": "904-555-0100", "email": "coord@example.com"}],
+                url="https://clinicaltrials.gov/study/NCT00000002",
+            ),
+            TrialRecord(
+                nct_id="NCT00000003",
+                title="Targeted Therapy for EGFR-Positive Lung Cancer",
+                condition="Non-Small Cell Lung Cancer",
+                brief_summary="EGFR inhibitor in patients with EGFR-mutated NSCLC.",
+                eligibility_criteria="Inclusion: Age >= 18. EGFR mutation positive. ECOG 0-1. "
+                                   "Exclusion: Prior EGFR inhibitor therapy.",
+                phase="Phase 2",
+                sponsor="Example Sponsor",
+                locations=[{"city": "Orlando", "state": "FL", "country": "US"}],
+                contacts=[{"name": "Study Coordinator", "phone": "407-555-0100", "email": "coord@example.com"}],
+                url="https://clinicaltrials.gov/study/NCT00000003",
+            ),
+        ]
+
+
+# ------------------------------------------------------------------
+# Convenience function for quick CLI testing
+# ------------------------------------------------------------------
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Fetch oncology trials from ClinicalTrials.gov")
+    parser.add_argument("--fetch-sample", action="store_true", help="Fetch a sample (mock) snapshot")
+    parser.add_argument("--mock", action="store_true", help="Force mock mode")
+    args = parser.parse_args()
+
+    client = ClinicalTrialsClient(mock=args.mock)
+    trials = client.fetch_recruiting_oncology_trials(save_snapshot=True)
+    print(f"\nRetrieved {len(trials)} trials:")
+    for t in trials[:5]:
+        print(f"  {t.nct_id} | {t.title[:60]} | {t.locations[0]['city'] if t.locations else '?'}")

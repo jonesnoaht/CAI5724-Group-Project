@@ -1,0 +1,101 @@
+{
+  "vignette_id": "CTH-03",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 63,
+    "sex": "Female",
+    "location_city": "Greenwood",
+    "location_state": "MS",
+    "search_radius_miles": 150,
+    "diagnosis": "Breast cancer, ER+/HER2-",
+    "icd_10_cm": "C50.919",
+    "cancer_type": "breast",
+    "stage": "IV (de novo)",
+    "disease_status": "metastatic, progressed on first line",
+    "biomarkers": [
+      "ER: ~90% positive",
+      "HER2: IHC 1+ (negative)",
+      "ESR1: Y537S (ctDNA 2026-09)",
+      "PIK3CA: not detected"
+    ],
+    "performance_status": "1",
+    "prior_therapies": [
+      "letrozole + palbociclib"
+    ],
+    "comorbidities": [
+      "left-leg DVT 2023 on chronic apixaban",
+      "hypertension",
+      "type 2 diabetes (A1c 7.2)"
+    ],
+    "key_labs": {},
+    "missing_fields": [
+      "laboratory values",
+      "TP53 status",
+      "fasting lipids",
+      "exact lesion measurements"
+    ],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 63,
+      "sex": "female",
+      "menopausal_status": "postmenopausal (age >= 60)",
+      "city": "Greenwood",
+      "state": "MS",
+      "zip": "38930",
+      "search_radius_miles": 150
+    },
+    "diagnosis": {
+      "primary": "Breast cancer, ER+/HER2-",
+      "icd10": "C50.919",
+      "stage": "IV (de novo)",
+      "date_dx": "2024-04",
+      "metastatic_sites": [
+        "bone",
+        "liver"
+      ],
+      "cns_metastases": "none known"
+    },
+    "biomarkers": {
+      "ER": "~90% positive",
+      "HER2": "IHC 1+ (negative)",
+      "ESR1": "Y537S (ctDNA 2026-09)",
+      "PIK3CA": "not detected",
+      "TP53": null
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "letrozole + palbociclib",
+        "setting": "metastatic",
+        "start": "2024-05",
+        "end": "2026-08",
+        "reason_stopped": "progression (liver)"
+      }
+    ],
+    "performance_status": {
+      "ecog": "1 (inferred: works part-time, fatigue by afternoon)"
+    },
+    "labs": {
+      "note": "patient reports 'fine'; no values supplied"
+    },
+    "comorbidities": [
+      "left-leg DVT 2023 on chronic apixaban",
+      "hypertension",
+      "type 2 diabetes (A1c 7.2)"
+    ],
+    "medications": [
+      "apixaban",
+      "metformin",
+      "lisinopril"
+    ],
+    "measurable_disease": "liver lesion ~1 inch (~2.5 cm), patient-reported",
+    "missing_fields": [
+      "laboratory values",
+      "TP53 status",
+      "fasting lipids",
+      "exact lesion measurements"
+    ]
+  }
+}

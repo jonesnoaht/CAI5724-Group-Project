@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-13",
+  "input_format": "clinician_narrative",
+  "patient_notes": "GI/HEP CONSULT NOTE - Yukon-Kuskokwim region clinic, Bethel, AK - 10/19/2026 (telehealth w/ Anchorage hepatology)\n\n64M w/ HCV cirrhosis (SVR12 after sofosbuvir/velpatasvir 2021; EtOH use, sober since 2020) and HCC dx 10/2025, BCLC C (R portal vein branch invasion). AFP 1,840.\n1L atezolizumab + bevacizumab 11/2025-06/2026; SD at 3-month scan, PD on 06/2026 imaging. No other systemic tx. No TACE/Y90. Varices banded 05/2026.\n\nSince PD, liver function worse: T bili 2.4, Alb 2.8, INR 1.4, mild ascites controlled on spironolactone/furosemide, no encephalopathy -> Child-Pugh B8.\nCT 10/05/2026: R lobe mass 6.2 cm, PV branch tumor thrombus, no extrahepatic dz. No CNS sx.\nECOG 1. Labs 10/15: ANC 2.0, Hgb 11.1, Plt 82, AST 88 (ULN 40), ALT 64, Cr 1.0, CrCl ~78.\nNo autoimmune dz, no transplant, not on metformin.\n\nPt wants \"anything that might help.\" Travel requires flights (Bethel-Anchorage ~400 mi); willing to fly to Anchorage or Seattle, ~1,500 mi max.",
+  "structured_input": null,
+  "expected_match": [],
+  "expected_not_match": [
+    "NCT06526104",
+    "NCT07219459"
+  ],
+  "answer_key": "data/vignettes/answer_key/CTH-13.json",
+  "notes": "Synthetic, fictional patient (Walter (synthetic)). Advanced HCC, Child-Pugh B8, progressed on atezolizumab + bevacizumab. Not real patient data."
+}

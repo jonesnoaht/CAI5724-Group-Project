@@ -1,0 +1,166 @@
+{
+  "vignette_id": "CTH-08",
+  "pseudonym": "Joan (synthetic)",
+  "tumor": "Triple-class refractory multiple myeloma after teclistamab",
+  "input_format": "structured_json",
+  "search_radius_miles": 300,
+  "tests": [
+    "alternative measurable-disease definitions (M-protein below 1 g/dL but FLC qualifies)",
+    "prior BCMA bispecific not addressed by the record",
+    "bispecific washout windows",
+    "one trial within radius, one ~2,500 mi away"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT07032714",
+      "title": "Mezigdomide and Talquetamab in Relapsed and Refractory Multiple Myeloma",
+      "phase": "Phase 1",
+      "sponsor": "Massachusetts General Hospital",
+      "url": "https://clinicaltrials.gov/study/NCT07032714",
+      "record_last_updated": "2026-04-13",
+      "us_sites_total": 3,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "Massachusetts General Hospital, Boston, MA",
+      "nearest_site_miles_straight_line": 204,
+      "within_search_radius": true,
+      "expected_overall": "likely_eligible",
+      "expected_rank": 1,
+      "rationale": "RRMM after >= 3 lines with IMiD, PI, anti-CD38; prior bispecific allowed if > 3 months ago; no prior GPRC5D therapy. Only the MGH site (Boston ~204 mi) is listed as recruiting.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "ECOG <= 2",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (serum M-protein >= 0.5 g/dL, or FLC criteria)",
+          "status": "met",
+          "evidence": "M-protein 0.8 g/dL"
+        },
+        {
+          "type": "inclusion",
+          "criterion": ">= 3 prior lines including IMiD, PI, anti-CD38",
+          "status": "met",
+          "evidence": "4 lines"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Progression on or within 60 days of last therapy",
+          "status": "met",
+          "evidence": "progressed on teclistamab"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC >= 1000 (no G-CSF 14 d), Plt >= 50k, Hgb >= 8, CrCl >= 30, bili < 1.5x, AST/ALT < 2.5x",
+          "status": "met",
+          "evidence": "all within limits"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Able to take thromboprophylaxis",
+          "status": "met",
+          "evidence": "already on aspirin"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior mezigdomide or iberdomide",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior anti-GPRC5D therapy (e.g., talquetamab)",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Bispecific antibody within 3 months",
+          "status": "met",
+          "evidence": "last teclistamab 2026-05-20 (~5 months)"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Gene-modified cell therapy within 3 months",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Primary refractory disease",
+          "status": "met",
+          "evidence": "responded to first line"
+        }
+      ]
+    },
+    {
+      "nct": "NCT07181941",
+      "title": "Response-Based Dose Reduction of Linvoseltamab in Relapsed/Refractory Multiple Myeloma",
+      "phase": "Phase 1/2",
+      "sponsor": "Fred Hutchinson Cancer Center",
+      "url": "https://clinicaltrials.gov/study/NCT07181941",
+      "record_last_updated": "2026-09-16",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "Fred Hutch/University of Washington Cancer Consortium, Seattle, WA",
+      "nearest_site_miles_straight_line": 2517,
+      "within_search_radius": false,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 2,
+      "rationale": "Qualifies by FLC even though serum M-protein is under 1 g/dL. The record explicitly allows prior BCMA ADCs but says nothing about prior BCMA bispecifics such as teclistamab - must be confirmed. Single site in Seattle (~2,517 mi).",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease: serum M >= 1 g/dL OR urine M >= 200 mg/24h OR involved FLC >= 10 mg/dL with abnormal ratio",
+          "status": "met",
+          "evidence": "FLC 14.2 mg/dL, ratio 18.5 (M-protein alone would fail)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": ">= 4 prior lines including PI, IMiD, anti-CD38",
+          "status": "met",
+          "evidence": "4 lines"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG <= 1",
+          "status": "met",
+          "evidence": "ECOG 1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Plt >= 50, ANC >= 1.0, Hgb >= 8, bili <= 1.5x, AST/ALT/ALP <= 2.5x, CrCl >= 30",
+          "status": "met",
+          "evidence": "all within limits"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Prior BCMA-directed T-cell engager (teclistamab) - not addressed; only BCMA ADCs explicitly allowed",
+          "status": "uncertain",
+          "evidence": "confirm with site"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior CAR-T or gene therapy",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Known CNS myeloma or meningeal involvement",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Infection requiring IV anti-infectives within 2 weeks",
+          "status": "met",
+          "evidence": "none reported (IVIG is not an anti-infective)"
+        }
+      ]
+    }
+  ]
+}

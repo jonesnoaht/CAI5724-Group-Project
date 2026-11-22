@@ -1,4 +1,70 @@
-.venv/
+# Python
 __pycache__/
 *.py[cod]
-.pytest_cache/
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+lib/
+lib64/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (large trial snapshots, patient data — do not commit to GitHub)
+data/*.json
+data/*.csv
+data/vignettes/*_patient*.json
+.trial_snapshot/
+
+# Secrets
+.env
+.env.local
+*.pem
+.streamlit/
+
+# Local-only working files
+live_runs/
+.backup-before-fixes-*/
+
+# Course documents copied to the repo root (the team copies live in docs/ on main)
+/*.docx
+/*.pdf
+
+# Jupyter
+.ipynb_checkpoints
+
+# macOS
+__MACOSX
+# MkDocs build output
+site/

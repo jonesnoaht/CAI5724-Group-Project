@@ -1,0 +1,147 @@
+{
+  "vignette_id": "CTH-14",
+  "pseudonym": "Curtis (synthetic)",
+  "tumor": "Recurrent/metastatic oropharyngeal SCC after chemoradiation and 1L pembrolizumab + chemotherapy",
+  "input_format": "patient_voice",
+  "search_radius_miles": 250,
+  "tests": [
+    "missing biomarkers (HPV/p16, PD-L1) that one trial lets you test during screening",
+    "patient-reported lesion size",
+    "trial with 38 sites but only 3 recruiting"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT07768189",
+      "title": "CRB-701 vs Investigator's Choice in Previously Treated Oropharyngeal SCC",
+      "phase": "Phase 3",
+      "sponsor": "Corbus Pharmaceuticals Inc.",
+      "url": "https://clinicaltrials.gov/study/NCT07768189",
+      "record_last_updated": "2026-10-08",
+      "us_sites_total": 38,
+      "us_sites_recruiting": 3,
+      "nearest_recruiting_site": "Florida Cancer Specialists and Research Institute, Orlando, FL",
+      "nearest_site_miles_straight_line": 722,
+      "within_search_radius": false,
+      "expected_overall": "likely_eligible_pending_items",
+      "expected_rank": 1,
+      "rationale": "Second-line oropharyngeal SCC after platinum and anti-PD-1 - matches. Of 38 US sites only 3 are recruiting; nearest is Orlando, FL ~722 mi, outside his 250-mile limit.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "OPSCC (tonsil, base of tongue, soft palate, posterior pharyngeal wall), recurrent/metastatic, not curable",
+          "status": "met",
+          "evidence": "base of tongue, lung metastases"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "2nd/3rd line after platinum chemotherapy and anti-PD-(L)1",
+          "status": "met",
+          "evidence": "cisplatin-RT; pembrolizumab + carboplatin/5-FU"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "active"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (RECIST 1.1), not in irradiated field",
+          "status": "uncertain",
+          "evidence": "patient-reported ~2 cm lung lesion; needs radiology"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Persistent grade > 1 clinically significant toxicity from prior therapy",
+          "status": "uncertain",
+          "evidence": "hearing loss requiring aids (likely grade 2-3; is it 'clinically significant' for this ADC?)"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Significant corneal disorder",
+          "status": "met",
+          "evidence": "no eye problems"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Grade >= 2 peripheral neuropathy",
+          "status": "met",
+          "evidence": "grade 1"
+        }
+      ]
+    },
+    {
+      "nct": "NCT07063212",
+      "title": "Sacituzumab Govitecan + Cetuximab in Head and Neck Squamous Cell Cancer",
+      "phase": "Phase 2",
+      "sponsor": "Memorial Sloan Kettering Cancer Center",
+      "url": "https://clinicaltrials.gov/study/NCT07063212",
+      "record_last_updated": "2026-02-19",
+      "us_sites_total": 7,
+      "us_sites_recruiting": 7,
+      "nearest_recruiting_site": "Memorial Sloan Kettering at Basking Ridge (Limited Protocol Activities), Basking Ridge, NJ",
+      "nearest_site_miles_straight_line": 1272,
+      "within_search_radius": false,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 2,
+      "rationale": "Requires progression on first-line anti-PD-(L)1 - met. HPV status for oropharynx must be confirmed but may be done on archival tissue during screening. Nearest site Basking Ridge, NJ (~1,272 mi) is 'limited protocol activities'.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "SCC of head and neck (incl. oropharynx), advanced, not curable",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Progression on first-line anti-PD(L)1 +/- chemotherapy",
+          "status": "met",
+          "evidence": "pembrolizumab + chemo"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "HPV status for oropharynx primary confirmed or testable on archival/fresh tissue (may be in progress)",
+          "status": "uncertain",
+          "evidence": "unknown; testing can be requested"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (RECIST 1.1)",
+          "status": "uncertain",
+          "evidence": "needs radiology"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "active"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ANC, Plt, Hgb, CrCl, bili, AST/ALT, albumin >= 3, INR within limits",
+          "status": "uncertain",
+          "evidence": "labs not provided"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "More than 2 prior systemic lines in recurrent/metastatic setting",
+          "status": "met",
+          "evidence": "1 line"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior topoisomerase I inhibitor for HNSCC",
+          "status": "met",
+          "evidence": "none"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior severe reaction to EGFR antibody",
+          "status": "met",
+          "evidence": "never received cetuximab"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-14",
+  "input_format": "patient_voice",
+  "patient_notes": "My name is Curtis. I'm 62 and I live in Lake Charles, Louisiana. In May 2024 they found cancer at the base of my tongue. It's a squamous cell cancer. I had chemo with cisplatin and radiation from June to August 2024.\n\nIt came back in August 2025, this time in my lungs. They gave me Keytruda with carboplatin and 5-FU from September 2025 until August 2026, and then the scans showed it growing again. The biggest spot in my lungs is about the size of a grape now.\n\nI don't know if it was the HPV kind. Nobody ever told me, and the first hospital sent my records over but I never saw that. I don't know my PD-L1 number either.\n\nI smoked for 25 years and quit in 2024. The cisplatin left me with some hearing loss in both ears, I wear hearing aids now. My fingertips get numb sometimes but it doesn't stop me from doing anything. No eye problems.\n\nI still go fishing on the weekends. Houston is about 140 miles and New Orleans is about 200. I'd rather not go farther than 250 miles.",
+  "structured_input": null,
+  "expected_match": [
+    "NCT07768189",
+    "NCT07063212"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-14.json",
+  "notes": "Synthetic, fictional patient (Curtis (synthetic)). Recurrent/metastatic oropharyngeal SCC after chemoradiation and 1L pembrolizumab + chemotherapy. Not real patient data."
+}

@@ -1,0 +1,128 @@
+{
+  "vignette_id": "CTH-08",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 66,
+    "sex": "Female",
+    "location_city": "Bangor",
+    "location_state": "ME",
+    "search_radius_miles": 300,
+    "diagnosis": "Multiple myeloma",
+    "icd_10_cm": "C90.00",
+    "cancer_type": "multiple myeloma",
+    "stage": null,
+    "disease_status": "relapsed/refractory",
+    "biomarkers": [],
+    "performance_status": "1",
+    "prior_therapies": [
+      "VRd induction -> autologous SCT -> lenalidomide maintenance",
+      "daratumumab + carfilzomib + dexamethasone",
+      "pomalidomide + elotuzumab + dexamethasone",
+      "teclistamab (BCMA x CD3 bispecific)"
+    ],
+    "comorbidities": [
+      "grade 2 CRS on teclistamab (resolved)",
+      "hypogammaglobulinemia on monthly IVIG",
+      "no history of VTE"
+    ],
+    "key_labs": {
+      "ANC": "1.4",
+      "hemoglobin": "9.6",
+      "platelets": "88",
+      "CrCl": "42",
+      "bilirubin": "0.7",
+      "AST": "25",
+      "ALT": "21",
+      "ALP_xULN": "1.1"
+    },
+    "missing_fields": [],
+    "source": "form"
+  },
+  "full_profile": {
+    "patient": {
+      "age": 66,
+      "sex": "female",
+      "zip": "04401",
+      "city": "Bangor",
+      "state": "ME",
+      "search_radius_miles": 300,
+      "height_cm": 163,
+      "weight_kg": 64,
+      "menopausal_status": "postmenopausal"
+    },
+    "diagnosis": {
+      "cancer_type": "Multiple myeloma",
+      "isotype": "IgG kappa",
+      "icd10": "C90.00",
+      "diagnosis_date": "2019-01",
+      "cytogenetics": "t(4;14)",
+      "ISS_at_diagnosis": "II",
+      "extramedullary_or_CNS": "none"
+    },
+    "disease_measurements": {
+      "date": "2026-10-16",
+      "serum_M_protein_g_dL": 0.8,
+      "involved_kappa_FLC_mg_dL": 14.2,
+      "FLC_ratio": 18.5,
+      "urine_M_protein_mg_24h": null
+    },
+    "prior_therapies": [
+      {
+        "line": 1,
+        "regimen": "VRd induction -> autologous SCT -> lenalidomide maintenance",
+        "start": "2019-02",
+        "end": "2022-02",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": 2,
+        "regimen": "daratumumab + carfilzomib + dexamethasone",
+        "start": "2022-03",
+        "end": "2024-01",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": 3,
+        "regimen": "pomalidomide + elotuzumab + dexamethasone",
+        "start": "2024-02",
+        "end": "2024-11",
+        "reason_stopped": "progression"
+      },
+      {
+        "line": 4,
+        "regimen": "teclistamab (BCMA x CD3 bispecific)",
+        "start": "2024-12",
+        "end": "2026-05-20",
+        "best_response": "VGPR",
+        "reason_stopped": "progression on therapy"
+      }
+    ],
+    "refractory_status": "triple-class refractory (IMiD, PI, anti-CD38)",
+    "car_t_history": "none",
+    "performance_status": {
+      "ecog": 1
+    },
+    "labs": {
+      "date": "2026-10-16",
+      "ANC": 1.4,
+      "hemoglobin": 9.6,
+      "platelets": 88,
+      "CrCl": 42,
+      "bilirubin": 0.7,
+      "AST": 25,
+      "ALT": 21,
+      "ALP_xULN": 1.1
+    },
+    "comorbidities": [
+      "grade 2 CRS on teclistamab (resolved)",
+      "hypogammaglobulinemia on monthly IVIG",
+      "no history of VTE"
+    ],
+    "medications": [
+      "IVIG monthly",
+      "acyclovir prophylaxis",
+      "aspirin 81 mg"
+    ],
+    "notes": "No growth factor or transfusion in last 30 days. Husband can drive to Boston."
+  }
+}

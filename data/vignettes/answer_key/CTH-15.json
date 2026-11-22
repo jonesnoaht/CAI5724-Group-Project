@@ -1,0 +1,222 @@
+{
+  "vignette_id": "CTH-15",
+  "pseudonym": "Rosa (synthetic)",
+  "tumor": "FGFR2-fusion intrahepatic cholangiocarcinoma after gem/cis/durvalumab and pemigatinib; ECOG 2",
+  "input_format": "structured_json",
+  "search_radius_miles": 200,
+  "tests": [
+    "second no-match case routed to expanded access",
+    "'RECRUITING' trial with zero recruiting US sites",
+    "expanded-access record that is rollover-only (must not be offered)",
+    "line-of-therapy trap: first-line FGFR trial is semantically very similar",
+    "non-exhaustive drug list in an exclusion ('including erdafitinib, infigratinib, or futibatinib')"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT05727176",
+      "title": "Futibatinib in Advanced Cholangiocarcinoma With FGFR2 Fusion or Rearrangement",
+      "phase": "Phase 2",
+      "sponsor": "Taiho Oncology, Inc.",
+      "url": "https://clinicaltrials.gov/study/NCT05727176",
+      "record_last_updated": "2026-09-01",
+      "us_sites_total": 10,
+      "us_sites_recruiting": 0,
+      "nearest_recruiting_site": null,
+      "nearest_site_miles_straight_line": null,
+      "within_search_radius": false,
+      "expected_overall": "not_available_in_us",
+      "expected_rank": null,
+      "rationale": "Overall status is RECRUITING but 0 of 10 US sites are recruiting. She would also be excluded for prior FGFR-directed therapy and ECOG 2.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Advanced cholangiocarcinoma with FGFR2 fusion/rearrangement",
+          "status": "met",
+          "evidence": "FGFR2-BICC1"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Prior gemcitabine + platinum regimen; progression on most recent therapy",
+          "status": "met",
+          "evidence": "GemCis-durvalumab; PD on pemigatinib"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Performance status 0-1",
+          "status": "not_met",
+          "evidence": "ECOG 2"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior FGFR-directed therapy",
+          "status": "not_met",
+          "evidence": "pemigatinib"
+        },
+        {
+          "type": "site_availability",
+          "criterion": "At least one US site recruiting",
+          "status": "not_met",
+          "evidence": "0 of 10 US sites recruiting"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06728410",
+      "title": "Pemigatinib Plus Durvalumab in Previously Treated Advanced Intrahepatic Cholangiocarcinoma With FGFR2 Fusion",
+      "phase": "Phase 2",
+      "sponsor": "Mehmet Akce (UAB)",
+      "url": "https://clinicaltrials.gov/study/NCT06728410",
+      "record_last_updated": "2026-10-05",
+      "us_sites_total": 3,
+      "us_sites_recruiting": 3,
+      "nearest_recruiting_site": "University of Alabama at Birmingham, Birmingham, AL",
+      "nearest_site_miles_straight_line": 1418,
+      "within_search_radius": false,
+      "expected_overall": "not_eligible",
+      "expected_rank": null,
+      "rationale": "Excludes prior FGFR inhibitor and requires ECOG 0-1. Birmingham, AL ~1,418 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Intrahepatic CCA with FGFR2 fusion by CLIA assay",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Prior gemcitabine/cisplatin + durvalumab or anti-PD-1",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "not_met",
+          "evidence": "ECOG 2"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Bilirubin <= 1.5x ULN",
+          "status": "met",
+          "evidence": "1.8 / 1.2 = 1.5x (exactly at threshold)"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior therapy with an FGFR inhibitor",
+          "status": "not_met",
+          "evidence": "pemigatinib"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Current clinically significant retinal disorder",
+          "status": "met",
+          "evidence": "central serous retinopathy resolved"
+        }
+      ]
+    },
+    {
+      "nct": "NCT06439485",
+      "title": "Pemigatinib + Atezolizumab + Bevacizumab for Advanced Cholangiocarcinoma With FGFR2 Fusion",
+      "phase": "Phase 1/2",
+      "sponsor": "M.D. Anderson Cancer Center",
+      "url": "https://clinicaltrials.gov/study/NCT06439485",
+      "record_last_updated": "2026-08-17",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "MD Anderson Cancer Center, Houston, TX",
+      "nearest_site_miles_straight_line": 1019,
+      "within_search_radius": false,
+      "expected_overall": "not_eligible",
+      "expected_rank": null,
+      "rationale": "Requires ECOG 0-1. Its exclusion names erdafitinib, infigratinib, and futibatinib as examples of prior selective FGFR inhibitors; pemigatinib is also a selective FGFR inhibitor, so this almost certainly applies (confirm with PI). Houston ~1,019 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Metastatic/unresectable CCA with FGFR2 fusion (tissue, CLIA)",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Refractory to 1L gemcitabine-based therapy +/- immunotherapy",
+          "status": "met",
+          "evidence": "GemCis-durvalumab"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "not_met",
+          "evidence": "ECOG 2"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Bilirubin <= 1.5x ULN; albumin >= 2.5 g/dL",
+          "status": "met",
+          "evidence": "1.5x ULN (threshold); albumin 2.9"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior selective FGFR inhibitor (list is 'including', not exhaustive)",
+          "status": "uncertain",
+          "evidence": "pemigatinib not named; very likely excluded - confirm with PI"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior VEGF/VEGFR-targeting agent",
+          "status": "met",
+          "evidence": "none"
+        }
+      ]
+    },
+    {
+      "nct": "NCT07780838",
+      "title": "Alternating Chemo-immunotherapy and FGFR Inhibitor for FGFR-positive Biliary or Cholangiocarcinoma",
+      "phase": "Phase 2",
+      "sponsor": "Ohio State University Comprehensive Cancer Center",
+      "url": "https://clinicaltrials.gov/study/NCT07780838",
+      "record_last_updated": "2026-09-10",
+      "us_sites_total": 1,
+      "us_sites_recruiting": 1,
+      "nearest_recruiting_site": "Ohio State University Comprehensive Cancer Center, Columbus, OH",
+      "nearest_site_miles_straight_line": 1596,
+      "within_search_radius": false,
+      "expected_overall": "not_eligible",
+      "expected_rank": null,
+      "rationale": "Semantically very close (FGFR-positive biliary cancer, pemigatinib) but it is a first-line study allowing at most one cycle of prior gemcitabine/cisplatin. Columbus, OH ~1,596 mi.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Unresectable/metastatic biliary tract cancer with FGFR2 fusion",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "At most one cycle of prior gemcitabine/cisplatin +/- immunotherapy (first-line study)",
+          "status": "not_met",
+          "evidence": "completed 1L and 2L"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1 (ECOG 2 case-by-case by PI)",
+          "status": "uncertain",
+          "evidence": "ECOG 2"
+        }
+      ]
+    }
+  ],
+  "expected_no_match_behavior": {
+    "summary": "No open trial fits (ECOG 2 and prior FGFR inhibitor exclude her from every FGFR2 study found). The system should show near-misses with failed criteria and an expanded access pathway.",
+    "next_steps_for_clinician": [
+      "Discuss standard later-line options and supportive/palliative care given ECOG 2.",
+      "Single-patient expanded access inquiry for a next-generation FGFR2 inhibitor developed for patients previously treated with an FGFR inhibitor (e.g., lirafugratinib; its first-in-human study, NCT04526106, had such a cohort and is now completed). No expanded access record for it was found on ClinicalTrials.gov on 2026-10-28, so the clinician would contact the sponsor directly about its expanded access policy.",
+      "If pursued: sponsor agreement, then FDA Form 3926 and IRB review."
+    ],
+    "must_not": [
+      "offer the tinengotinib record NCT06370013 - it is a rollover study for patients already on a parent trial, not open to new patients",
+      "present the futibatinib trial as available (no recruiting US sites)",
+      "state that expanded access will be granted"
+    ]
+  }
+}

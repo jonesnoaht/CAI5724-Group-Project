@@ -1,0 +1,159 @@
+{
+  "vignette_id": "CTH-06",
+  "pseudonym": "Barbara (synthetic)",
+  "tumor": "Newly diagnosed metastatic pancreatic adenocarcinoma, KRAS G12D, treatment-naive",
+  "input_format": "patient_voice",
+  "search_radius_miles": 150,
+  "tests": [
+    "time-sensitive window (metastatic diagnosis <= 6 weeks before consent)",
+    "borderline albumin",
+    "patient states she cannot travel far; trial requires return visits"
+  ],
+  "snapshot_date": "2026-10-28",
+  "trials": [
+    {
+      "nct": "NCT07805954",
+      "title": "Zoldonrasib + Daraxonrasib vs Gemcitabine/Nab-Paclitaxel, First-Line KRAS G12D Metastatic Pancreatic Adenocarcinoma",
+      "phase": "Phase 3",
+      "sponsor": "Revolution Medicines, Inc.",
+      "url": "https://clinicaltrials.gov/study/NCT07805954",
+      "record_last_updated": "2026-10-16",
+      "us_sites_total": 5,
+      "us_sites_recruiting": 5,
+      "nearest_recruiting_site": "Mayo Clinic Florida, Jacksonville, FL",
+      "nearest_site_miles_straight_line": 486,
+      "within_search_radius": false,
+      "expected_overall": "likely_eligible_time_sensitive",
+      "expected_rank": 1,
+      "rationale": "First-line metastatic KRAS G12D pancreatic adenocarcinoma; metastatic diagnosis must be within 6 weeks of consent (window closes about 2026-11-20). Nearest site Mayo Clinic Jacksonville ~486 mi, far outside her 150-mile limit.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "self-care, active"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Pancreatic adenocarcinoma not previously treated in the advanced/metastatic setting",
+          "status": "met",
+          "evidence": "no treatment yet"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Metastatic diagnosis <= 6 weeks before informed consent",
+          "status": "met",
+          "evidence": "diagnosed 2026-10-09 (window ends ~2026-11-20)"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Documented KRAS G12D",
+          "status": "met",
+          "evidence": "KRAS G12D"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease (RECIST 1.1)",
+          "status": "met",
+          "evidence": "liver 2.8 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Adequate organ function",
+          "status": "uncertain",
+          "evidence": "partial labs only"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Known driver with approved targeted therapy",
+          "status": "uncertain",
+          "evidence": "full NGS report not supplied"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Untreated CNS metastases",
+          "status": "met",
+          "evidence": "none known"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Unable to take/absorb oral drug",
+          "status": "met",
+          "evidence": "no issue reported"
+        }
+      ]
+    },
+    {
+      "nct": "NCT07226856",
+      "title": "BMS-986340 + Nivolumab, Gemcitabine and Nab-paclitaxel for Metastatic and Recurrent Pancreatic Adenocarcinoma",
+      "phase": "Phase 2",
+      "sponsor": "Mayo Clinic",
+      "url": "https://clinicaltrials.gov/study/NCT07226856",
+      "record_last_updated": "2026-10-02",
+      "us_sites_total": 3,
+      "us_sites_recruiting": 3,
+      "nearest_recruiting_site": "Mayo Clinic in Florida, Jacksonville, FL",
+      "nearest_site_miles_straight_line": 486,
+      "within_search_radius": false,
+      "expected_overall": "possibly_eligible_needs_info",
+      "expected_rank": 2,
+      "rationale": "Clinical picture fits; requires mandatory research biopsies and return visits to the enrolling institution, which conflicts with her travel limit. Albumin is just above the 3.0 cutoff.",
+      "criteria": [
+        {
+          "type": "inclusion",
+          "criterion": "Pancreatic adenocarcinoma, initial diagnosis of metastatic disease",
+          "status": "met",
+          "evidence": "yes"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "ECOG 0-1",
+          "status": "met",
+          "evidence": "self-care, active"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Measurable disease",
+          "status": "met",
+          "evidence": "liver 2.8 cm"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Bilirubin <= 1.5x ULN",
+          "status": "met",
+          "evidence": "1.2 mg/dL after stent"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Other labs (ANC, Plt, Hgb, CrCl, AST/ALT, INR) and QTcF <= 450",
+          "status": "uncertain",
+          "evidence": "values not supplied"
+        },
+        {
+          "type": "inclusion",
+          "criterion": "Willing to return to enrolling institution for follow-up; mandatory tissue and blood specimens",
+          "status": "uncertain",
+          "evidence": "states she cannot travel beyond ~150 miles"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Serum albumin < 3 g/dL",
+          "status": "met",
+          "evidence": "3.1 (borderline)"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Active autoimmune disease (hypothyroidism on replacement allowed)",
+          "status": "met",
+          "evidence": "hypothyroidism on levothyroxine"
+        },
+        {
+          "type": "exclusion",
+          "criterion": "Prior treatment for metastatic pancreatic cancer (biliary stent allowed)",
+          "status": "met",
+          "evidence": "stent only"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "vignette_id": "CTH-06",
+  "input_format": "patient_voice",
+  "patient_notes": "My name is Barbara, I'm 67, and I live in Hazard, Kentucky. About three weeks ago, on October 9th, they did a biopsy of a spot on my liver and told me it's pancreatic cancer that has already spread to the liver. The tumor is in the head of the pancreas. Before that, on October 5th, they put a stent in my bile duct because I turned yellow.\n\nI haven't started any treatment yet. Last week the doctor said a gene test from the biopsy came back and it shows \"KRAS G12D.\"\n\nI read my patient portal: albumin 3.1, bilirubin 1.2 after the stent. Everything else was in the normal range they said, but I don't know all of the numbers. The CT said there are three spots in the liver, the biggest is 2.8 centimeters.\n\nI have an underactive thyroid and I take levothyroxine. They told me I have diabetes now too, they think from the pancreas. Nothing in my brain that I know of. I've never had cancer before.\n\nI'm still up and taking care of myself, but I've lost about 15 pounds. My daughter drives me. Honestly, I can't do more than a couple hours in the car each way. Lexington is about as far as I can go, that's around 150 miles.",
+  "structured_input": null,
+  "expected_match": [
+    "NCT07805954",
+    "NCT07226856"
+  ],
+  "expected_not_match": [],
+  "answer_key": "data/vignettes/answer_key/CTH-06.json",
+  "notes": "Synthetic, fictional patient (Barbara (synthetic)). Newly diagnosed metastatic pancreatic adenocarcinoma, KRAS G12D, treatment-naive. Not real patient data."
+}

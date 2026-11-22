@@ -1,0 +1,87 @@
+{
+  "vignette_id": "CTH-14",
+  "synthetic": true,
+  "patient_profile": {
+    "age": 62,
+    "sex": "Male",
+    "location_city": "Lake Charles",
+    "location_state": "LA",
+    "search_radius_miles": 250,
+    "diagnosis": "Oropharyngeal squamous cell carcinoma, base of tongue",
+    "icd_10_cm": "C01",
+    "cancer_type": "head and neck",
+    "stage": null,
+    "disease_status": "recurrent, metastatic",
+    "biomarkers": [],
+    "performance_status": "1",
+    "prior_therapies": [
+      "cisplatin + radiation",
+      "pembrolizumab + carboplatin + 5-FU"
+    ],
+    "comorbidities": [],
+    "key_labs": {},
+    "missing_fields": [
+      "HPV/p16 status",
+      "PD-L1 CPS",
+      "radiology measurements",
+      "laboratory values"
+    ],
+    "source": "free_text"
+  },
+  "full_profile": {
+    "demographics": {
+      "age": 62,
+      "sex": "male",
+      "city": "Lake Charles",
+      "state": "LA",
+      "zip": "70601",
+      "search_radius_miles": 250
+    },
+    "diagnosis": {
+      "primary": "Oropharyngeal squamous cell carcinoma, base of tongue",
+      "icd10": "C01",
+      "date_dx": "2024-05",
+      "recurrence_date": "2025-08",
+      "metastatic_sites": [
+        "lung"
+      ]
+    },
+    "biomarkers": {
+      "HPV_p16": null,
+      "PD-L1_CPS": null
+    },
+    "prior_therapies": [
+      {
+        "line": "definitive",
+        "regimen": "cisplatin + radiation",
+        "start": "2024-06",
+        "end": "2024-08"
+      },
+      {
+        "line": 1,
+        "regimen": "pembrolizumab + carboplatin + 5-FU",
+        "setting": "recurrent/metastatic",
+        "start": "2025-09",
+        "end": "2026-08",
+        "reason_stopped": "progression"
+      }
+    ],
+    "performance_status": {
+      "ecog": "0-1 (inferred: active, fishing)"
+    },
+    "toxicities": [
+      "bilateral hearing loss (cisplatin), uses hearing aids",
+      "grade 1 peripheral neuropathy"
+    ],
+    "social": {
+      "tobacco": "former, 25 years, quit 2024"
+    },
+    "measurable_disease": "lung lesion ~2 cm (patient-reported 'grape size')",
+    "missing_fields": [
+      "HPV/p16 status",
+      "PD-L1 CPS",
+      "radiology measurements",
+      "laboratory values"
+    ]
+  }
+}
