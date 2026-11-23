@@ -49,7 +49,7 @@ header {visibility: hidden;}
 .stTextInput > label, .stNumberInput > label, .stSelectbox > label, .stTextArea > label,
 .stFileUploader > label, .stCheckbox > label, .stRadio > label,
 .stMetric > label, .stMetric > div,
-h1, h2, h3, h4, h5, h6, p, span, li, td, th {
+h1, h2, h3, h4, h5, h6, p, li, td, th {
     color: var(--cth-text) !important;
 }
 
@@ -64,7 +64,6 @@ h1, h2, h3, h4, h5, h6, p, span, li, td, th {
 
 /* Badges - high contrast text */
 .cth-badge {
-    color: var(--cth-text) !important;
     font-weight: 700 !important;
 }
 

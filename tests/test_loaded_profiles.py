@@ -7,6 +7,7 @@ from src.loaded_profiles import (
     list_vignette_choices,
     profile_from_gold_file,
     profile_from_vignette_file,
+    source_record_for_gold_file,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,3 +61,16 @@ def test_list_vignette_choices_returns_fifteen_cth_entries():
     assert paths == [f"CTH-{index:02d}.json" for index in range(1, 16)]
     assert all(label.startswith("CTH-") for label in labels)
     assert all("gold_profiles" not in str(path) for _label, path in choices)
+
+
+def test_gold_profile_source_record_keeps_the_note_and_does_not_fill_intake():
+    path = VIGNETTES / "gold_profiles" / "CTH-01.json"
+    profile = profile_from_gold_file(path)
+    record = source_record_for_gold_file(path)
+    assert record["synthetic"] is True
+    assert record["vignette_id"] == "CTH-01"
+    assert "67 y/o F" in record["patient_notes"]
+    assert record["full_profile"]["labs"]["date"] == "2026-10-14"
+    assert record["full_profile"]["medications"]
+    assert "levothyroxine" not in (profile.prior_therapies or [])
+    assert profile.key_labs.get("LVEF_pct") is None

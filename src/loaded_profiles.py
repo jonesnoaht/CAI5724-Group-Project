@@ -96,6 +96,37 @@ def profile_from_gold_file(path) -> PatientProfile:
     return profile
 
 
+def source_record_for_gold_file(path) -> dict:
+    """Return the stored note and authored record for a synthetic profile.
+
+    This is a view of files already on disk. It does not build a PatientProfile
+    and it does not fill missing intake fields.
+    """
+    path = Path(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("synthetic") is not True:
+        raise ValueError("Only synthetic authored profiles have a stored record")
+    vignette_id = str(data.get("vignette_id") or path.stem)
+    note_path = path.parent.parent / f"{vignette_id}.json"
+    notes = ""
+    input_format = ""
+    if note_path.is_file():
+        note = json.loads(note_path.read_text(encoding="utf-8"))
+        raw_notes = note.get("patient_notes") or ""
+        notes = raw_notes if isinstance(raw_notes, str) else ""
+        input_format = str(note.get("input_format") or "")
+    full = data.get("full_profile")
+    if not isinstance(full, dict):
+        full = {}
+    return {
+        "vignette_id": vignette_id,
+        "synthetic": True,
+        "input_format": input_format,
+        "patient_notes": notes,
+        "full_profile": full,
+    }
+
+
 def list_vignette_choices(root) -> list[tuple[str, Path]]:
     """Return (label, path) for each CTH vignette directly under the vignette dir."""
     directory = _vignette_dir(Path(root))
