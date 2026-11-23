@@ -4,9 +4,11 @@ from src.patient_schema import PatientProfile, missing_required
 from src.visit_ia import (
     PAGE_OPTIONS,
     WORKSPACE_TABS,
+    authored_search_radius,
     conflict_tab_needs_attention,
     conflict_tab_status,
     discussion_allowed,
+    match_empty_reason,
     missing_matching_inputs,
     ranking_ready,
     source_modal_may_mutate,
@@ -89,3 +91,31 @@ def test_matching_is_a_page_option_not_a_workspace_tab():
     assert "Matching" in PAGE_OPTIONS
     assert "Matching" not in WORKSPACE_TABS
     assert WORKSPACE_TABS == ("Records", "Conflict review")
+
+
+def test_authored_radius_is_a_search_setting_in_range():
+    assert authored_search_radius(1000) == 1000
+    assert authored_search_radius(9) is None
+    assert authored_search_radius(None) is None
+
+
+def test_empty_match_names_the_real_gap():
+    assert "No trials are loaded" in match_empty_reason(
+        loaded=0, same_type=0, within_radius=0, radius=100
+    )
+    assert "None list this cancer type" in match_empty_reason(
+        loaded=33, same_type=0, within_radius=0, radius=100
+    )
+    reason = match_empty_reason(
+        loaded=33,
+        same_type=6,
+        within_radius=0,
+        radius=100,
+        closest_id="NCT06345729",
+        closest_miles=188.4,
+    )
+    assert "100 miles" in reason
+    assert "NCT06345729" in reason
+    assert match_empty_reason(
+        loaded=33, same_type=6, within_radius=1, radius=1000
+    ) == ""

@@ -49,3 +49,42 @@ def discussion_allowed(selected_trial_ids: list[str]) -> bool:
 def source_modal_may_mutate() -> bool:
     """Always False. Closing or opening the source modal must not change state."""
     return False
+
+
+def authored_search_radius(miles) -> int | None:
+    """A search setting from an authored file, or None when the file did not give one in range."""
+    try:
+        value = int(miles)
+    except (TypeError, ValueError):
+        return None
+    if value < 10 or value > 3000:
+        return None
+    return value
+
+
+def match_empty_reason(
+    *,
+    loaded: int,
+    same_type: int,
+    within_radius: int,
+    radius: int,
+    closest_id: str | None = None,
+    closest_miles: float | None = None,
+) -> str:
+    """Say why the match list is empty. A radius miss is not a missing trial load."""
+    if loaded <= 0:
+        return (
+            "No trials are loaded. Load the vignette trials on this page, "
+            "then run matching again."
+        )
+    if same_type <= 0:
+        return f"{loaded} trials are loaded. None list this cancer type."
+    if within_radius <= 0:
+        message = (
+            "No loaded trials for this cancer type have an enrolling site within "
+            f"{radius} miles."
+        )
+        if closest_id and closest_miles is not None:
+            message += f" The closest is {closest_id}, about {closest_miles:.0f} miles."
+        return message
+    return ""

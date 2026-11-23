@@ -22,14 +22,23 @@ import requests
 DEFAULT_API_BASE = "https://clinicaltrials.gov/api/v2/studies"
 VIGNETTE_TRIALS_FILE = Path(__file__).resolve().parents[1] / "data" / "vignettes" / "vignette_trials.json"
 
-# Default query: recruiting U.S. oncology trials
-DEFAULT_PARAMS = {
-    "query.term": "cancer",
-    "filter.overallStatus": "RECRUITING",
-    "filter.locationCountry": "US",
-    "pageSize": 100,
-    "format": "json",
-}
+def recruiting_query(
+    condition: str,
+    lat: float | None,
+    lon: float | None,
+    radius_miles: int,
+    page_size: int = 20,
+) -> dict:
+    """Parameters for a live recruiting search. This does not build a mock list."""
+    params = {
+        "query.cond": condition,
+        "filter.overallStatus": "RECRUITING",
+        "pageSize": page_size,
+        "format": "json",
+    }
+    if lat is not None and lon is not None:
+        params["filter.geo"] = f"distance({lat},{lon},{int(radius_miles)}mi)"
+    return params
 
 
 @dataclass
@@ -80,20 +89,15 @@ class ClinicalTrialsClient:
             return self._mock_trials()
 
         params = {
-            "query.term": condition,
+            "query.cond": condition,
             "filter.overallStatus": "RECRUITING",
-            "filter.locationCountry": "US",
             "pageSize": page_size,
             "format": "json",
         }
 
-        try:
-            resp = requests.get(self.api_base, params=params, timeout=30)
-            resp.raise_for_status()
-            data = resp.json()
-        except Exception as exc:  # network or parse failure → fall back to mock
-            print(f"[WARNING] Live API failed ({exc}); using mock trials.")
-            return self._mock_trials()
+        resp = requests.get(self.api_base, params=params, timeout=30)
+        resp.raise_for_status()
+        data = resp.json()
 
         studies = data.get("studies", [])
         records = [self._parse_study(s) for s in studies]
@@ -129,6 +133,26 @@ class ClinicalTrialsClient:
         with open(target, "r", encoding="utf-8") as fh:
             raw = json.load(fh)
         return [TrialRecord(**r) for r in raw["trials"]]
+
+    def search_recruiting(
+        self,
+        condition: str,
+        lat: float | None = None,
+        lon: float | None = None,
+        radius_miles: int = 100,
+        page_size: int = 20,
+    ) -> list[TrialRecord]:
+        """Query ClinicalTrials.gov. A network or parse failure is raised, not replaced with mock trials."""
+        if self.mock:
+            raise RuntimeError("Live search was asked to use the synthetic offline list.")
+        query = (condition or "").strip()
+        if not query:
+            raise ValueError("A diagnosis is required before a live trial search.")
+        params = recruiting_query(query, lat, lon, radius_miles, page_size)
+        resp = requests.get(self.api_base, params=params, timeout=30)
+        resp.raise_for_status()
+        studies = resp.json().get("studies", [])
+        return [record for record in (self._parse_study(study) for study in studies) if record is not None]
 
     # ------------------------------------------------------------------
     # Internal helpers

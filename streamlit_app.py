@@ -35,11 +35,14 @@ from src.loaded_profiles import (
 from src.visit_ia import (
     PAGE_OPTIONS,
     WORKSPACE_TABS,
+    authored_search_radius,
     conflict_tab_needs_attention,
     conflict_tab_status,
     discussion_allowed,
+    match_empty_reason,
     missing_matching_inputs,
     ranking_ready,
+    source_modal_may_mutate,
 )
 
 try:
@@ -385,6 +388,10 @@ def _select_existing_profile(path: Path, label: str) -> None:
     st.session_state.form_nonce = st.session_state.get("form_nonce", 0) + 1
     st.session_state.selected_profile_label = label
     st.session_state.selected_gold_path = str(path)
+    radius = authored_search_radius(profile.search_radius_miles)
+    if radius is not None:
+        st.session_state.search_radius_miles = radius
+        st.session_state.search_radius_source = "authored file"
     _reset_match_state()
     record = source_record_for_gold_file(path)
     notes = record.get("patient_notes") or ""
@@ -871,7 +878,17 @@ def _render_matching_body() -> None:
         f"{profile.location_city or 'city not provided'}, "
         f"{profile.location_state or 'state not provided'}."
     )
-    st.caption(f"Search radius for this run: {int(radius)} miles. This is not a patient fact.")
+    st.caption(
+        "Find matching trials queries ClinicalTrials.gov for recruiting U.S. studies "
+        "of the saved diagnosis, inside this radius. It does not use the synthetic vignette set."
+    )
+    if st.session_state.get("search_radius_source") == "authored file":
+        st.caption(
+            "This radius started from the authored file's search setting. "
+            "It is not a fact from the note. You can change it."
+        )
+    source = st.session_state.get("trials_source") or "none"
+    st.write(f"Trials loaded: {len(st.session_state.trials or [])}. Source: {source}.")
     if st.button("Find matching trials", type="primary", use_container_width=True):
         if not ranking_ready(profile):
             st.error(
@@ -879,9 +896,29 @@ def _render_matching_body() -> None:
                 + ", ".join(missing_matching_inputs(profile))
             )
         else:
+            condition = (profile.diagnosis or profile.cancer_type or "").strip()
             patient_coords = city_coords(profile.location_city, profile.location_state)
+            lat = patient_coords[0] if patient_coords else None
+            lon = patient_coords[1] if patient_coords else None
+            try:
+                loaded = ClinicalTrialsClient(mock=False).search_recruiting(
+                    condition,
+                    lat,
+                    lon,
+                    int(radius),
+                    page_size=_MAX_RESULTS,
+                )
+            except (OSError, ValueError, RuntimeError) as exc:
+                st.error(f"ClinicalTrials.gov did not return trials: {exc}")
+                loaded = []
+            st.session_state.trials = loaded
+            st.session_state.trials_source = "ClinicalTrials.gov" if loaded else "ClinicalTrials.gov returned none"
+            same_type = [
+                trial for trial in loaded if matches_cancer_type(profile.cancer_type, trial)
+            ]
             nearby, farther, not_enrolling = [], [], []
-            for trial in st.session_state.trials:
+            closest = None
+            for trial in same_type:
                 if patient_coords is None:
                     nearby.append(trial)
                     continue
@@ -890,8 +927,12 @@ def _render_matching_body() -> None:
                     not_enrolling.append(trial)
                 elif miles > int(radius):
                     farther.append((trial, miles))
+                    if closest is None or miles < closest[0]:
+                        closest = (miles, trial.nct_id)
                 else:
                     nearby.append(trial)
+                    if closest is None or miles < closest[0]:
+                        closest = (miles, trial.nct_id)
             ranker = TrialRanker(llm_provider=_LLM)
             with st.spinner("Scoring trials against the saved profile..."):
                 ranked = ranker.rank(profile, nearby, top_k=_MAX_RESULTS)
@@ -901,12 +942,16 @@ def _render_matching_body() -> None:
                     profile.location_city or "",
                     profile.location_state or "",
                 )
-            same_type = lambda trial: matches_cancer_type(profile.cancer_type, trial)  # noqa: E731
             st.session_state.search_summary = {
                 "location_known": patient_coords is not None,
                 "radius": int(radius),
-                "farther": sorted((miles, trial.nct_id) for trial, miles in farther if same_type(trial)),
-                "not_enrolling": [trial.nct_id for trial in not_enrolling if same_type(trial)],
+                "loaded": len(loaded),
+                "same_type": len(same_type),
+                "within_radius": len(nearby),
+                "closest_id": closest[1] if closest else None,
+                "closest_miles": closest[0] if closest else None,
+                "farther": sorted((miles, trial.nct_id) for trial, miles in farther),
+                "not_enrolling": [trial.nct_id for trial in not_enrolling],
             }
             st.session_state.ranked = ranked
             st.session_state.selected_trials = []
@@ -927,19 +972,18 @@ def _render_matching_body() -> None:
         )
     if not ranked:
         if summary is None:
-            st.info("Load trials from the sidebar, then click Find matching trials.")
+            st.info("Load the vignette trials on this page, then click Find matching trials.")
         else:
-            msg = (
-                "No loaded trials for this cancer type have an enrolling site within "
-                f"{summary['radius']} miles."
-            )
-            if summary["farther"]:
-                closest_mi, closest_id = summary["farther"][0]
-                msg += (
-                    f" {len(summary['farther'])} are farther away; the closest is {closest_id}, "
-                    f"about {closest_mi:.0f} miles (straight line)."
+            st.warning(
+                match_empty_reason(
+                    loaded=int(summary.get("loaded") or 0),
+                    same_type=int(summary.get("same_type") or 0),
+                    within_radius=int(summary.get("within_radius") or 0),
+                    radius=int(summary.get("radius") or radius),
+                    closest_id=summary.get("closest_id"),
+                    closest_miles=summary.get("closest_miles"),
                 )
-            st.warning(msg)
+            )
         return
 
     met_n = sum(1 for rt in ranked for cf in rt.criteria if cf.status == "met")
@@ -1100,14 +1144,19 @@ with st.sidebar:
         '<div class="cth-section"><span class="cth-section-dot"></span>Data</div>',
         unsafe_allow_html=True,
     )
-    mock_mode = st.checkbox("Use mock (offline) trials", value=True)
+    mock_mode = st.checkbox("Use synthetic offline trials", value=False)
     if st.button("Load / refresh trial snapshot", use_container_width=True):
         client = ClinicalTrialsClient(mock=mock_mode)
-        with st.spinner("Loading trials..."):
-            st.session_state.trials = client.fetch_recruiting_oncology_trials(
-                save_snapshot=not mock_mode
-            )
-        st.success(f"{len(st.session_state.trials)} trials loaded.")
+        try:
+            with st.spinner("Loading trials..."):
+                st.session_state.trials = client.fetch_recruiting_oncology_trials(
+                    save_snapshot=not mock_mode
+                )
+                st.session_state.trials_source = "synthetic offline" if mock_mode else "ClinicalTrials.gov"
+        except (OSError, ValueError, RuntimeError) as exc:
+            st.error(f"Trials were not loaded: {exc}")
+        else:
+            st.success(f"{len(st.session_state.trials)} trials loaded.")
     if st.button("Load the vignette trials", use_container_width=True):
         try:
             st.session_state.trials = ClinicalTrialsClient.load_vignette_trials()
@@ -1135,11 +1184,18 @@ if page == PAGE_OPTIONS[0]:
 elif page == PAGE_OPTIONS[1]:
     _render_matching_body()
     # PAGE — PATIENT VIEW
-    st.subheader("Discuss selected trials — mock demo")
-    st.caption(
-        "Mock demo on the Matching page. Voice only supplies a question. "
-        "It does not write intake, resolve a conflict, rerank, or change the selection."
-    )
+    st.subheader("Discuss selected trials")
+    if _LLM == "mock":
+        st.caption(
+            "The trial list comes from ClinicalTrials.gov. "
+            "Explanations on this pane use the offline rules because the configured provider is mock. "
+            "That is not a live clinical model."
+        )
+    else:
+        st.caption(
+            "Questions stay on the one selected trial. "
+            "This pane does not write intake, resolve a conflict, rerank, or change the selection."
+        )
     if not st.session_state.selected_trials:
         st.info("Select one trial on this page before asking a question.")
     else:
