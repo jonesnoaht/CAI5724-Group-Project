@@ -849,13 +849,11 @@ if st.session_state.page == "Provider Dashboard":
                     key=f"select_{i}_{row.index(rt)}",
                     use_container_width=True,
                 ):
+                    # One kept trial. Select replaces the list; it does not add.
                     if not is_selected:
-                        st.session_state.selected_trials.append(rt)
+                        st.session_state.selected_trials = [rt]
                     else:
-                        st.session_state.selected_trials = [
-                            s for s in st.session_state.selected_trials
-                            if s.trial.nct_id != t.nct_id
-                        ]
+                        st.session_state.selected_trials = []
                     st.session_state.explanation = None
                     st.rerun()
 
@@ -915,86 +913,10 @@ elif st.session_state.page == "Patient View":
         "This is educational — it does not confirm eligibility or guarantee enrollment."
     )
 
-    # ---- Speech-to-text (available even before trial selection) ----
-    st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>🎤 Voice Input</div>', unsafe_allow_html=True)
-    st.write(
-        "Click the microphone button and speak your question. "
-        "Transcribed text can be used in the question box below."
-    )
-    stt_html = """
-    <div style="border:1px solid var(--cth-border); border-radius:8px; padding:1rem; margin:0.5rem 0 1rem 0; background:var(--cth-card);">
-        <h4 style="margin-top:0;">🎙️ Start Listening</h4>
-        <button id="startBtn" style="background:var(--cth-primary);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;">🎙️ Start Listening</button>
-        <button id="stopBtn" style="background:var(--cth-danger);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">⏹️ Stop</button>
-        <div id="transcript" style="margin-top:0.75rem; min-height:2rem; padding:0.5rem; background:var(--cth-surface); border-radius:6px; font-style:italic; color:var(--cth-muted);"></div>
-        <button id="useBtn" style="margin-top:0.5rem; background:var(--cth-success);color:white;border:none;padding:0.5rem 1rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">✓ Use this text</button>
-    </div>
-    <script>
-        const startBtn = document.getElementById('startBtn');
-        const stopBtn = document.getElementById('stopBtn');
-        const transcriptDiv = document.getElementById('transcript');
-        const useBtn = document.getElementById('useBtn');
-
-        let recognition;
-        let finalTranscript = '';
-
-        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            recognition = new SpeechRecognition();
-            recognition.continuous = true;
-            recognition.interimResults = true;
-            recognition.lang = 'en-US';
-
-            recognition.onresult = (event) => {
-                let interim = '';
-                for (let i = event.resultIndex; i < event.results.length; ++i) {
-                    if (event.results[i].isFinal) {
-                        finalTranscript += event.results[i][0].transcript;
-                    } else {
-                        interim += event.results[i][0].transcript;
-                    }
-                }
-                transcriptDiv.innerHTML = finalTranscript + '<span style="opacity:0.5">' + interim + '</span>';
-            };
-
-            recognition.onend = () => {
-                startBtn.style.display = 'inline-block';
-                stopBtn.style.display = 'none';
-                if (finalTranscript.trim()) {
-                    useBtn.style.display = 'inline-block';
-                }
-            };
-
-            startBtn.onclick = () => {
-                finalTranscript = '';
-                transcriptDiv.innerHTML = '';
-                useBtn.style.display = 'none';
-                recognition.start();
-                startBtn.style.display = 'none';
-                stopBtn.style.display = 'inline-block';
-            };
-
-            stopBtn.onclick = () => {
-                recognition.stop();
-            };
-
-            useBtn.onclick = () => {
-                Streamlit.setComponentValue(finalTranscript.trim());
-            };
-        } else {
-            transcriptDiv.innerHTML = '<span style="color:var(--cth-danger);">Speech recognition not supported in this browser.</span>';
-            startBtn.style.display = 'none';
-        }
-    </script>
-    """
-    stt_result = components.html(stt_html, height=220)
-    if stt_result:
-        st.session_state.stt_question = stt_result
-
     if not st.session_state.selected_trials:
         st.info(
-            "No trials have been selected yet. Ask your care team to choose some on the "
-            "Provider Dashboard. You can still use voice input above."
+            "No trials have been selected yet. Ask your care team to choose one "
+            "on the Provider Dashboard."
         )
         st.stop()
 
@@ -1069,6 +991,83 @@ elif st.session_state.page == "Patient View":
     )
 
     st.divider()
+    # Speech fills the question box only. It does not change the chart or the kept trial.
+    st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>🎤 Voice Input</div>', unsafe_allow_html=True)
+    st.write(
+        "Click the microphone button and speak your question. "
+        "The transcript can fill the question box. It does not change the chart "
+        "or the trial your care team kept."
+    )
+    stt_html = """
+    <div style="border:1px solid var(--cth-border); border-radius:8px; padding:1rem; margin:0.5rem 0 1rem 0; background:var(--cth-card);">
+        <h4 style="margin-top:0;">🎙️ Start Listening</h4>
+        <button id="startBtn" style="background:var(--cth-primary);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;">🎙️ Start Listening</button>
+        <button id="stopBtn" style="background:var(--cth-danger);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">⏹️ Stop</button>
+        <div id="transcript" style="margin-top:0.75rem; min-height:2rem; padding:0.5rem; background:var(--cth-surface); border-radius:6px; font-style:italic; color:var(--cth-muted);"></div>
+        <button id="useBtn" style="margin-top:0.5rem; background:var(--cth-success);color:white;border:none;padding:0.5rem 1rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">✓ Use this text</button>
+    </div>
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const transcriptDiv = document.getElementById('transcript');
+        const useBtn = document.getElementById('useBtn');
+
+        let recognition;
+        let finalTranscript = '';
+
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = (event) => {
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interim += event.results[i][0].transcript;
+                    }
+                }
+                transcriptDiv.textContent = (finalTranscript + interim).trim();
+            };
+
+            recognition.onend = () => {
+                startBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'none';
+                if (finalTranscript.trim()) {
+                    useBtn.style.display = 'inline-block';
+                }
+            };
+
+            startBtn.onclick = () => {
+                finalTranscript = '';
+                transcriptDiv.innerHTML = '';
+                useBtn.style.display = 'none';
+                recognition.start();
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'inline-block';
+            };
+
+            stopBtn.onclick = () => {
+                recognition.stop();
+            };
+
+            useBtn.onclick = () => {
+                Streamlit.setComponentValue(finalTranscript.trim());
+            };
+        } else {
+            transcriptDiv.textContent = "Speech recognition is not supported in this browser.";
+            startBtn.style.display = 'none';
+        }
+    </script>
+    """
+    stt_result = components.html(stt_html, height=220)
+    if stt_result:
+        st.session_state.stt_question = stt_result
+
     st.subheader("Questions?")
     default_q = st.session_state.get("stt_question", "")
     if default_q:
@@ -1117,8 +1116,8 @@ elif st.session_state.page == "Patient View":
 
     st.divider()
     st.info(
-        "💡 Speech-to-text on this screen is planned for after your clinician "
-        "selects a trial, to reduce typing demands."
+        "Speech on this screen fills the question box only. It does not change "
+        "the chart or the trial your care team kept."
     )
 
 # ===========================================================================
