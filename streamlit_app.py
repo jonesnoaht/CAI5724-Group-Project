@@ -67,11 +67,11 @@ THEMES = {
         "primary": "#1a2a4a",   # deep navy primary (logo color)
         "primary-dark": "#0f1a2a",
         "accent": "#ff6b5d",    # vibrant orange-coral (logo "Home" color)
-        "ribbon": "#ff6b5d",    # awareness ribbon (orange from logo)
+        "ribbon": "#b91c1c",    # awareness ribbon; white label needs 4.5:1
         "border": "#d4d8e0",    # light steel border
         "success": "#2d6a4f",
-        "warning": "#ff6b5d",
-        "danger": "#e74c3c",
+        "warning": "#ff6b5d",   # navy text on this fill is 5.10:1; do not darken
+        "danger": "#c0392b",    # white label is 5.44:1
         "surface": "#f0f2f5",   # light surface
         "gradient": "none",     # minimized: no gradient
     },
@@ -80,14 +80,14 @@ THEMES = {
         "card": "#16213e",      # slightly lighter navy card
         "text": "#ffffff",      # pure white text
         "muted": "#8a9bb8",     # soft slate
-        "primary": "#ff6b5d",   # orange primary in dark mode
-        "primary-dark": "#e85a4c",
+        "primary": "#b91c1c",    # white label is 6.47:1
+        "primary-dark": "#7f1d1d",  # pressed button; white label is 10.02:1
         "accent": "#ff8a7e",    # lighter orange accent
-        "ribbon": "#ff6b5d",    # awareness ribbon (orange)
+        "ribbon": "#b91c1c",    # awareness ribbon; white label is 6.47:1
         "border": "#2a3a5e",    # dark navy border
         "success": "#2d6a4f",
-        "warning": "#ff6b5d",
-        "danger": "#e74c3c",
+        "warning": "#9b1c1c",   # theme text is white; 8.15:1
+        "danger": "#a82214",    # white label is 7.23:1
         "surface": "#0f1a2e",   # dark surface
         "gradient": "none",     # minimized: no gradient
     },
@@ -388,12 +388,11 @@ with st.sidebar:
 
     st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>Navigate</div>', unsafe_allow_html=True)
     page = st.radio(
-        "",
+        "Page",
         ["Provider Dashboard", "Patient View", "About & Safety"],
         index=["Provider Dashboard", "Patient View", "About & Safety"].index(
             st.session_state.page
         ),
-        label_visibility="collapsed",
     )
     st.session_state.page = page
 
