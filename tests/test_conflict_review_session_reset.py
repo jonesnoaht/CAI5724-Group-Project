@@ -261,7 +261,7 @@ class SessionResetTests(unittest.TestCase):
             self.st.writes,
         )
         self.assertTrue(any(
-            isinstance(item, dict) and item.get("field") == "age_years"
+            isinstance(item, str) and item.startswith("Value: 45")
             for item in self.st.writes
         ))
 

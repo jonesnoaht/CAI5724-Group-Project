@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from .close_to_home.core import Source, extract_plain_text
 from .conflict_review_audit_export import format_conflict_review_audit_export
 from .conflict_review_bridge import (
     submit_conflict_review,
@@ -30,21 +31,26 @@ def _label(candidate):
 def _show_candidate(candidate):
     fact = candidate.fact
     source = fact.source
-    st.write({
-        "field": candidate.field,
-        "value": str(fact.value),
-        "unit": fact.unit,
-        "origin": fact.origin,
-        "conflict": fact.conflict,
-        "confirmed_by": fact.confirmed_by,
-        "source_identifier": source.identifier,
-        "source_version": source.version,
-        "retrieved_at": source.retrieved_at,
-        "observed_at": source.observed_at,
-        "span_start": candidate.span.start,
-        "span_end_exclusive": candidate.span.end,
-    })
+    st.write(f"Value: {fact.value}")
+    st.write(f"Unit: {fact.unit or 'none'}")
+    st.write(f"Source: {source.identifier}")
+    st.write(f"Span: {candidate.span.start}–{candidate.span.end}")
     st.text(candidate.span.text)
+
+
+def _note_age_conflicts(text: str):
+    if not text or not str(text).strip():
+        return ()
+    source = Source("uploaded-note", "session", "session", None, str(text)[:120])
+    try:
+        found = extract_plain_text(str(text), source, synthetic=True)
+    except (TypeError, ValueError):
+        return ()
+    ages = tuple(
+        item for item in found if item.field == "age_years" and item.fact.conflict
+    )
+    values = {item.fact.value for item in ages}
+    return ages if len(values) > 1 else ()
 
 
 def render_conflict_review_panel():
@@ -55,13 +61,25 @@ def render_conflict_review_panel():
         "determine trial eligibility."
     )
     st.caption(
-        "This panel is separate from typed intake and trial ranking. "
-        "Speech cannot control it. Reviews are session-local, not a "
+        "Speech cannot control this panel. Reviews are session-local, not a "
         "durable clinical audit record."
     )
 
-    if _GROUP_KEY not in st.session_state:
+    note_candidates = _note_age_conflicts(
+        st.session_state.get("uploaded_notes_text", "")
+    )
+    if note_candidates:
+        st.session_state[_GROUP_KEY] = note_candidates
+        st.caption("These candidates come from the uploaded note.")
+    elif _GROUP_KEY not in st.session_state:
         st.session_state[_GROUP_KEY] = synthetic_conflict_candidates()
+        st.caption(
+            "Fixture pair only. No age conflict was found in the note."
+        )
+    else:
+        st.caption(
+            "Fixture pair only. No age conflict was found in the note."
+        )
     candidates = st.session_state[_GROUP_KEY]
 
     st.write("Original evidence — remains conflicting after review")
@@ -122,20 +140,18 @@ def render_conflict_review_panel():
             st.error(f"No review export is available: {error}")
             return
         st.write("Last accepted review — not unsaved form edits")
-        st.write({
-            "reviewer": resolution.reviewer,
-            "reason": resolution.reason,
-        })
+        st.write(f"Value: {resolution.resolved.value}")
+        st.write(f"Unit: {resolution.resolved.unit or 'none'}")
+        st.write(f"Source: reviewer {resolution.reviewer}")
+        st.write(f"Span: reason recorded in this session")
+        st.write(f"Reason: {resolution.reason}")
         st.write("Chosen original evidence")
         _show_candidate(resolution.chosen)
         st.write("Derived fact — separate from the conflicting originals")
-        st.write({
-            "value": str(resolution.resolved.value),
-            "unit": resolution.resolved.unit,
-            "origin": resolution.resolved.origin,
-            "confirmed_by": resolution.resolved.confirmed_by,
-            "conflict": resolution.resolved.conflict,
-        })
+        st.write(f"Value: {resolution.resolved.value}")
+        st.write(f"Unit: {resolution.resolved.unit or 'none'}")
+        st.write(f"Source: confirmed by {resolution.resolved.confirmed_by}")
+        st.write("Span: derived from the chosen original, not a new chart fact")
         st.info(
             "No trial eligibility was determined. This result has not "
             "changed intake values, trial ranking, or trial selection."

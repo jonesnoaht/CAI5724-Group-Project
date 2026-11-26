@@ -262,7 +262,7 @@ def stat_card(
             margin-bottom:1rem;
         ">
             <div style="font-size:1.75rem;font-weight:800;color:var(--cth-primary);">{value}</div>
-            <div style="font-size:0.7rem;color:var(--cth-muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.25rem;">{label}</div>
+            <div style="font-size:0.75rem;color:var(--cth-muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.25rem;">{label}</div>
         </div>
         """,
         unsafe_allow_html=True,

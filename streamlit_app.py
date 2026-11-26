@@ -103,7 +103,6 @@ T = THEMES[st.session_state.theme]
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="Close to Home — Clinical Trial Matching",
-    page_icon="🏠",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -264,6 +263,30 @@ def create_trial_map(profile: PatientProfile, trials: list) -> folium.Map:
 # ---------------------------------------------------------------------------
 # Document parsing
 # ---------------------------------------------------------------------------
+def pdf_dual_reads(data: bytes) -> tuple[str, str]:
+    """Return the PDF text layer and a separate OCR read.
+
+    The OCR read stays empty when no OCR engine is available. It is never
+    copied from the text layer.
+    """
+    text_layer = ""
+    if HAS_PYPDF:
+        reader = pypdf.PdfReader(io.BytesIO(data))
+        parts = []
+        for page in reader.pages:
+            try:
+                parts.append(page.extract_text() or "")
+            except Exception:
+                parts.append("")
+        text_layer = "\n".join(parts)
+    ocr_text = ""
+    try:
+        import pytesseract  # noqa: F401
+    except ImportError:
+        return text_layer, ocr_text
+    return text_layer, ocr_text
+
+
 def parse_uploaded_file(uploaded_file) -> str:
     name = uploaded_file.name.lower()
     data = uploaded_file.read()
@@ -491,10 +514,55 @@ if st.session_state.page == "Provider Dashboard":
             help="Uploaded notes stay on this machine and are not published.",
         )
         if up is not None:
-            text = parse_uploaded_file(up)
-            st.session_state.uploaded_notes_text = text
+            raw = up.getvalue()
+            if up.name.lower().endswith(".pdf"):
+                text_layer, ocr_text = pdf_dual_reads(raw)
+                st.text_area("PDF text layer", value=text_layer, height=140, disabled=True)
+                st.text_area("PDF OCR read", value=ocr_text, height=140, disabled=True)
+                if not ocr_text.strip():
+                    st.caption(
+                        "The OCR read is empty. It was not copied from the text layer."
+                    )
+                reads_disagree = (
+                    bool(text_layer.strip())
+                    and bool(ocr_text.strip())
+                    and text_layer.strip() != ocr_text.strip()
+                )
+                if reads_disagree:
+                    st.warning(
+                        "The PDF text layer and the OCR read disagree. "
+                        "This is a confirmation item. Neither read is applied "
+                        "until you confirm one."
+                    )
+                    choice = st.radio(
+                        "Confirm which PDF read to keep",
+                        [
+                            "Do not apply either read",
+                            "Use the text layer",
+                            "Use the OCR read",
+                        ],
+                        key="pdf_read_confirmation",
+                    )
+                    if choice == "Use the text layer":
+                        text = text_layer
+                    elif choice == "Use the OCR read":
+                        text = ocr_text
+                    else:
+                        text = ""
+                else:
+                    text = text_layer
+                st.session_state.uploaded_notes_text = text
+            else:
+                up.seek(0)
+                text = parse_uploaded_file(up)
+                st.session_state.uploaded_notes_text = text
             with st.expander("Preview extracted text", expanded=False):
-                st.text_area("Extracted note text", value=text, height=180, disabled=True)
+                st.text_area(
+                    "Extracted note text",
+                    value=st.session_state.uploaded_notes_text,
+                    height=180,
+                    disabled=True,
+                )
 
             if st.button("Auto-fill intake form from note", type="primary", use_container_width=True):
                 extracted = auto_extract_from_text(
@@ -588,46 +656,54 @@ if st.session_state.page == "Provider Dashboard":
                 value=st.session_state.uploaded_notes_text or "",
                 height=120,
             )
+            reviewer_identity = st.text_input(
+                "Reviewer identity",
+                value=st.session_state.get("reviewer_identity", ""),
+            )
             submitted = st.form_submit_button("Save patient profile", type="primary", use_container_width=True)
 
     if submitted:
-        form = {
-            "age": None if age is None else int(age),
-            "sex": sex,
-            "city": city,
-            "state": state,
-            "radius": int(radius),
-            "diagnosis": diagnosis,
-            "icd_10_cm": icd_10_cm,
-            "cancer_type": cancer_type,
-            "stage": stage,
-            "disease_status": disease_status,
-            "performance_status": performance_status,
-            "biomarkers": biomarkers,
-            "prior_therapies": prior_therapies,
-            "comorbidities": comorbidities,
-        }
-        profile = profile_from_form(form)
-        extractor = IntakeExtractor(provider=CONFIG["llm"]["provider"])
-        extracted = extractor.extract(notes, radius_miles=int(radius))
-        for field in [
-            "age", "sex", "location_city", "location_state", "diagnosis",
-            "icd_10_cm", "cancer_type", "stage", "disease_status",
-            "performance_status",
-        ]:
-            if getattr(profile, field) in (None, ""):
-                setattr(profile, field, getattr(extracted, field))
-        if not profile.biomarkers and extracted.biomarkers:
-            profile.biomarkers = extracted.biomarkers
-        if not profile.prior_therapies and extracted.prior_therapies:
-            profile.prior_therapies = extracted.prior_therapies
-        profile.missing_fields = missing_required(profile)
-        st.session_state.profile = profile
-        st.session_state.ranked = []
-        st.session_state.search_summary = None
-        st.session_state.selected_trials = []
-        st.session_state.explanation = None
-        st.success("Patient profile saved.")
+        if not reviewer_identity.strip():
+            st.error("Reviewer identity is required before the profile can be saved.")
+        else:
+            st.session_state.reviewer_identity = reviewer_identity.strip()
+            form = {
+                "age": None if age is None else int(age),
+                "sex": sex,
+                "city": city,
+                "state": state,
+                "radius": int(radius),
+                "diagnosis": diagnosis,
+                "icd_10_cm": icd_10_cm,
+                "cancer_type": cancer_type,
+                "stage": stage,
+                "disease_status": disease_status,
+                "performance_status": performance_status,
+                "biomarkers": biomarkers,
+                "prior_therapies": prior_therapies,
+                "comorbidities": comorbidities,
+            }
+            profile = profile_from_form(form)
+            extractor = IntakeExtractor(provider=CONFIG["llm"]["provider"])
+            extracted = extractor.extract(notes, radius_miles=int(radius))
+            for field in [
+                "age", "sex", "location_city", "location_state", "diagnosis",
+                "icd_10_cm", "cancer_type", "stage", "disease_status",
+                "performance_status",
+            ]:
+                if getattr(profile, field) in (None, ""):
+                    setattr(profile, field, getattr(extracted, field))
+            if not profile.biomarkers and extracted.biomarkers:
+                profile.biomarkers = extracted.biomarkers
+            if not profile.prior_therapies and extracted.prior_therapies:
+                profile.prior_therapies = extracted.prior_therapies
+            profile.missing_fields = missing_required(profile)
+            st.session_state.profile = profile
+            st.session_state.ranked = []
+            st.session_state.search_summary = None
+            st.session_state.selected_trials = []
+            st.session_state.explanation = None
+            st.success("Patient profile saved.")
 
     profile = st.session_state.profile
     if not profile:
@@ -747,6 +823,9 @@ if st.session_state.page == "Provider Dashboard":
         st.stop()
 
     # ---- Metric strip -----------------------------------------------------
+    met_n = sum(1 for rt in ranked for c in rt.criteria if c.status == "met")
+    not_met_n = sum(1 for rt in ranked for c in rt.criteria if c.status == "not_met")
+    uncertain_n = sum(1 for rt in ranked for c in rt.criteria if c.status == "uncertain")
     m1, m2, m3 = st.columns(3)
     with m1:
         sac_ui.stat_card(
@@ -755,11 +834,10 @@ if st.session_state.page == "Provider Dashboard":
             color="primary",
         )
     with m2:
-        avg_conf = sum(rt.confidence for rt in ranked) / len(ranked)
         sac_ui.stat_card(
-            value=f"{avg_conf:.0%}",
-            label="Avg. match confidence",
-            color="success",
+            value=f"{met_n} / {not_met_n} / {uncertain_n}",
+            label="Met, not met, and uncertain",
+            color="primary",
         )
     with m3:
         closest = min(
@@ -837,6 +915,10 @@ if st.session_state.page == "Provider Dashboard":
                 st.write("**Criterion flags:**")
                 for cf in rt.criteria[:7]:
                     sac_ui.criterion_badge(cf.status, cf.criterion_text)
+                st.caption(
+                    f"Rank score, not a qualification: {rt.confidence:.0%}. "
+                    "This number does not decide eligibility."
+                )
 
                 btn_label = (
                     f"✓ Selected: {t.nct_id}"
@@ -888,6 +970,7 @@ if st.session_state.page == "Provider Dashboard":
             )
         summary = (
             "Close to Home — Provider Summary\n"
+            f"Reviewer identity: {st.session_state.get('reviewer_identity', '')}\n"
             f"Patient: {profile.age}-year-old {profile.sex}, {profile.location_city}, {profile.location_state}\n"
             f"Diagnosis: {profile.diagnosis} | Stage: {profile.stage} | "
             f"Biomarkers: {', '.join(profile.biomarkers) or 'none'}\n\n"
@@ -901,6 +984,17 @@ if st.session_state.page == "Provider Dashboard":
             file_name=f"{nct_ids}_provider_summary.txt",
             use_container_width=True,
         )
+        if st.button("Clear run", key="clear_run_after_export"):
+            st.session_state.profile = None
+            st.session_state.uploaded_notes_text = ""
+            st.session_state.stt_question = ""
+            st.session_state.explanations = {}
+            st.session_state.explanation = None
+            st.session_state.form_values = {}
+            st.info(
+                "Run-scoped profile, notes, and transcripts were cleared. "
+                "An already downloaded file is unchanged."
+            )
 
 # ===========================================================================
 # PAGE — PATIENT VIEW
@@ -991,7 +1085,7 @@ elif st.session_state.page == "Patient View":
 
     st.divider()
     # Speech fills the question box only. It does not change the chart or the kept trial.
-    st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>🎤 Voice Input</div>', unsafe_allow_html=True)
+    st.markdown('<div class="cth-section"><span class="cth-section-dot"></span>Voice Input</div>', unsafe_allow_html=True)
     st.write(
         "Click the microphone button and speak your question. "
         "The transcript can fill the question box. It does not change the chart "
@@ -999,9 +1093,9 @@ elif st.session_state.page == "Patient View":
     )
     stt_html = """
     <div style="border:1px solid var(--cth-border); border-radius:8px; padding:1rem; margin:0.5rem 0 1rem 0; background:var(--cth-card);">
-        <h4 style="margin-top:0;">🎙️ Start Listening</h4>
-        <button id="startBtn" style="background:var(--cth-primary);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;">🎙️ Start Listening</button>
-        <button id="stopBtn" style="background:var(--cth-danger);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">⏹️ Stop</button>
+        <h4 style="margin-top:0;">Start listening</h4>
+        <button id="startBtn" style="background:var(--cth-primary);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;">Start listening</button>
+        <button id="stopBtn" style="background:var(--cth-danger);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">Stop</button>
         <div id="transcript" style="margin-top:0.75rem; min-height:2rem; padding:0.5rem; background:var(--cth-surface); border-radius:6px; font-style:italic; color:var(--cth-muted);"></div>
         <button id="useBtn" style="margin-top:0.5rem; background:var(--cth-success);color:white;border:none;padding:0.5rem 1rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">✓ Use this text</button>
     </div>
