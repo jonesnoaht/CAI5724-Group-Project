@@ -30,6 +30,7 @@ class Session:
     username: str
     role: str
     patient_id: str | None
+    token: str | None = None
 
 
 def _records_module():
@@ -61,6 +62,7 @@ def authenticate(username: str, secret: str) -> Session | None:
             username=str(getattr(result, "username", username)),
             role=str(getattr(result, "role", "")),
             patient_id=getattr(result, "patient_id", None),
+            token=getattr(result, "token", None),
         )
     account = _STAND_IN_ACCOUNTS.get((username or "").strip())
     if account is None or secret != account["secret"]:

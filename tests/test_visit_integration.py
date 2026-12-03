@@ -6,9 +6,22 @@ from src.visit_ia import PAGE_OPTIONS, WORKSPACE_TABS
 from src.visit_voice import answer_kept_trial, list_patients, authenticate
 from ux_review.review import _span_forces_text_color, _themes, contrast_pairs
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
 CSS = (ROOT / "src" / "styles.css").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def accounts(tmp_path, monkeypatch):
+    from src.visit_records.api import configure, create_account
+
+    monkeypatch.delenv("CTH_PATIENT_STORE", raising=False)
+    configure(tmp_path / "patients.sqlite")
+    create_account("patient", "patient-pass-1", "patient", patient_id="CTH-01")
+    create_account("provider", "provider-pass-1", "provider")
+    return tmp_path
 
 
 def test_page_labels_stay():
@@ -32,7 +45,7 @@ def test_login_discussion_and_store_are_wired():
     assert "st.json(" not in APP
 
 
-def test_text_and_voice_return_the_same_shape():
+def test_text_and_voice_return_the_same_shape(accounts):
     def peer(*, question, trial_id, trial, profile, via):
         return {
             "answer": question,
@@ -42,7 +55,7 @@ def test_text_and_voice_return_the_same_shape():
             "via": via,
         }
 
-    session = authenticate("provider", "provider")
+    session = authenticate("provider", "provider-pass-1")
     assert session is not None
     assert list_patients(session, [{"patient_id": "CTH-01"}, {"patient_id": "CTH-02"}])
     text = answer_kept_trial(

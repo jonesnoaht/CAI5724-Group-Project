@@ -26,6 +26,18 @@ from src.visit_voice.peers import EXPECTED_DISCUSSION, EXPECTED_RECORDS
 from ux_review.contrast import contrast_ratio
 from ux_review.review import BADGE_ROLES, _themes
 
+
+@pytest.fixture
+def accounts(tmp_path, monkeypatch):
+    from src.visit_records.api import configure, create_account
+
+    monkeypatch.delenv("CTH_PATIENT_STORE", raising=False)
+    configure(tmp_path / "patients.sqlite")
+    create_account("patient", "patient-pass-1", "patient", patient_id="CTH-01")
+    create_account("other.patient", "patient-pass-2", "patient", patient_id="CTH-02")
+    create_account("provider", "provider-pass-1", "provider")
+    return tmp_path
+
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
 
@@ -109,31 +121,26 @@ def test_voice_answer_does_not_accept_a_mutation():
         )
 
 
-def test_authenticate_has_no_role_argument():
+def test_authenticate_has_no_role_argument(accounts):
     assert "role" not in inspect.signature(authenticate).parameters
-    patient = authenticate("patient", "patient")
-    provider = authenticate("provider", "provider")
+    patient = authenticate("patient", "patient-pass-1")
+    provider = authenticate("provider", "provider-pass-1")
     assert patient is not None and patient.role == "patient"
     assert provider is not None and provider.role == "provider"
-    assert authenticate("patient", "wrong") is None
+    assert authenticate("patient", "wrong-password") is None
     assert accept_login(provider, "patient") is None
     assert accept_login(patient, "provider") is None
     assert accept_login(patient, "patient") is patient
 
 
-def test_patient_sees_only_own_profile_and_provider_sees_all():
-    catalog = [
-        {"patient_id": "CTH-01", "label": "one"},
-        {"patient_id": "CTH-02", "label": "two"},
-    ]
-    patient = authenticate("patient", "patient")
-    provider = authenticate("provider", "provider")
-    assert [row["patient_id"] for row in list_patients(patient, catalog)] == ["CTH-01"]
-    assert [row["patient_id"] for row in list_patients(provider, catalog)] == [
-        "CTH-01",
-        "CTH-02",
-    ]
-    assert list_patients(None, catalog) == []
+def test_patient_sees_only_own_profile_and_provider_sees_all(accounts):
+    patient = authenticate("patient", "patient-pass-1")
+    provider = authenticate("provider", "provider-pass-1")
+    patient_ids = [row["patient_id"] for row in list_patients(patient, [])]
+    provider_ids = [row["patient_id"] for row in list_patients(provider, [])]
+    assert patient_ids == ["CTH-01"]
+    assert provider_ids == ["CTH-01", "CTH-02"]
+    assert list_patients(None, []) == []
 
 
 def test_expected_imports_are_documented():
