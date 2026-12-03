@@ -3,16 +3,16 @@
 # Never commit config.yaml to GitHub (it may contain API keys).
 
 llm:
-  # Provider: "openai" or "anthropic" or "mock" (offline testing without API keys)
-  provider: mock
-  model: gpt-4o-mini
-  temperature: 0.2
-  max_tokens: 1000
-  # api_key: sk-...   # set via environment variable CLOSE_TO_HOME_LLM_KEY instead
+  # Navigator only. The key is NAVIGATOR_API_KEY or .trial_index/navigator.key.
+  provider: navigator
+  model: medgemma-27b-it
+  base_url: https://api.ai.it.ufl.edu/v1
+  temperature: 0
+  max_tokens: 700
 
 embedding:
-  model: sentence-transformers/all-MiniLM-L6-v2
-  # For biomedical domain, consider: emilyalsentzer/Bio_ClinicalBERT
+  provider: navigator
+  model: nomic-embed-text-v1.5
 
 clinicaltrials:
   api_base: https://clinicaltrials.gov/api/v2/studies
