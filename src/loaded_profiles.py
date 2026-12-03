@@ -127,6 +127,84 @@ def source_record_for_gold_file(path) -> dict:
     }
 
 
+_UNIT_SUFFIXES = (
+    ("_10e9_L", "10^9/L"),
+    ("_mg_dL", "mg/dL"),
+    ("_g_dL", "g/dL"),
+    ("_mL_min", "mL/min"),
+    ("_U_L", "U/L"),
+    ("_pct", "%"),
+    ("_ms", "ms"),
+)
+
+
+def editable_record_from_gold_file(path) -> dict:
+    """Map one authored synthetic profile onto editable record fields.
+
+    The JSON file is a template. This only reads it. It does not invent
+    missing facts and it does not make the vignette id a login.
+    """
+    path = Path(path)
+    profile = profile_from_gold_file(path)
+    record = source_record_for_gold_file(path)
+    full = record["full_profile"]
+    labs, units, lab_date = _stated_labs(full, profile)
+    dates = {}
+    if lab_date:
+        dates["labs"] = lab_date
+    diagnosis = full.get("diagnosis")
+    if isinstance(diagnosis, dict):
+        stated = _as_text(diagnosis.get("date_dx"))
+        if stated:
+            dates["diagnosis"] = stated
+    medications = full.get("medications")
+    if not isinstance(medications, list):
+        medications = []
+    return {
+        "demographics": {"age": profile.age, "sex": profile.sex},
+        "diagnosis": profile.diagnosis,
+        "stage": profile.stage,
+        "biomarkers": list(profile.biomarkers or []),
+        "medications": [item.strip() for item in medications if isinstance(item, str) and item.strip()],
+        "labs": labs,
+        "units": units,
+        "dates": dates,
+        "location": {"city": profile.location_city, "state": profile.location_state},
+        "narrative": record["patient_notes"] or "",
+    }
+
+
+def _stated_labs(full: dict, profile: PatientProfile):
+    source = full.get("labs") if isinstance(full.get("labs"), dict) else None
+    lab_date = None
+    if source is None:
+        source = profile.key_labs or {}
+    else:
+        lab_date = _as_text(source.get("date"))
+    labs = []
+    units = {}
+    for key, value in source.items():
+        if key == "date" or value is None or isinstance(value, (dict, list, bool)):
+            continue
+        if not isinstance(value, (str, int, float)):
+            continue
+        text = value.strip() if isinstance(value, str) else str(value)
+        if not text:
+            continue
+        name, unit = _split_lab_key(str(key))
+        labs.append({"name": name, "value": text, "unit": unit, "date": lab_date})
+        if unit:
+            units[name] = unit
+    return labs, units, lab_date
+
+
+def _split_lab_key(key: str) -> tuple[str, str]:
+    for suffix, unit in _UNIT_SUFFIXES:
+        if key.endswith(suffix) and len(key) > len(suffix):
+            return key[: -len(suffix)], unit
+    return key, ""
+
+
 def list_vignette_choices(root) -> list[tuple[str, Path]]:
     """Return (label, path) for each CTH vignette directly under the vignette dir."""
     directory = _vignette_dir(Path(root))

@@ -63,6 +63,23 @@ def test_list_vignette_choices_returns_fifteen_cth_entries():
     assert all("gold_profiles" not in str(path) for _label, path in choices)
 
 
+def test_gold_file_maps_to_editable_fields_and_is_not_rewritten():
+    from src.loaded_profiles import editable_record_from_gold_file
+
+    path = VIGNETTES / "gold_profiles" / "CTH-01.json"
+    before = path.read_bytes()
+    fields = editable_record_from_gold_file(path)
+    assert path.read_bytes() == before
+    assert fields["demographics"]["age"] == 67
+    assert fields["demographics"]["sex"] == "Female"
+    assert fields["location"] == {"city": "Glasgow", "state": "MT"}
+    assert fields["stage"] == "IVB"
+    assert any("levothyroxine" in item for item in fields["medications"])
+    assert "password" not in fields
+    assert "vignette_id" not in fields
+    assert "full_profile" not in fields
+
+
 def test_gold_profile_source_record_keeps_the_note_and_does_not_fill_intake():
     path = VIGNETTES / "gold_profiles" / "CTH-01.json"
     profile = profile_from_gold_file(path)
