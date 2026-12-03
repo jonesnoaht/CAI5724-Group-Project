@@ -16,14 +16,28 @@ import urllib.request
 from pathlib import Path
 
 NAVIGATOR_BASE = "https://api.ai.it.ufl.edu/v1"
+NAVIGATOR_PROVIDER = "navigator"
 EMBED_MODEL = "nomic-embed-text-v1.5"
 CHAT_MODEL = "medgemma-27b-it"
-ALLOWED_MODELS = {EMBED_MODEL, CHAT_MODEL, "gemma-4-31b-it", "sfr-embedding-mistral"}
+ENDPOINT_MODEL = {
+    "/embeddings": EMBED_MODEL,
+    "/chat/completions": CHAT_MODEL,
+}
+_BLOCKED_NAME_PARTS = ("qwen", "deepseek", "baichuan", "yi-", "chatglm")
 _PINS = {
     "api.ai.it.ufl.edu": "128.227.36.199",
     "clinicaltrials.gov": "34.107.134.59",
 }
 _DNS_INSTALLED = False
+
+
+class NavigatorError(RuntimeError):
+    """A Navigator refusal or transport failure. The message never includes the key."""
+
+    def __init__(self, message: str, *, retryable: bool = False, status: int | None = None):
+        super().__init__(message)
+        self.retryable = retryable
+        self.status = status
 
 
 def install_pinned_dns() -> None:
@@ -43,12 +57,22 @@ def install_pinned_dns() -> None:
     _DNS_INSTALLED = True
 
 
-def _refuse(model: str) -> None:
-    lowered = model.lower()
-    if any(name in lowered for name in ("qwen", "deepseek", "baichuan", "yi-", "chatglm")):
-        raise RuntimeError(f"Refusing Chinese model name: {model}")
-    if model not in ALLOWED_MODELS:
-        raise RuntimeError(f"Model is not on the Navigator local allowlist: {model}")
+def assert_navigator_route(*, provider: str, model: str, endpoint: str) -> None:
+    """Reject an unsupported provider, model, or endpoint pairing before any request."""
+    if NAVIGATOR_BASE != "https://api.ai.it.ufl.edu/v1":
+        raise NavigatorError("Refusing Navigator base URL")
+    cleaned_provider = provider.strip().lower() if isinstance(provider, str) else ""
+    if cleaned_provider != NAVIGATOR_PROVIDER:
+        raise NavigatorError(f"Refusing provider: {provider}")
+    if not isinstance(model, str) or not model.strip():
+        raise NavigatorError("Refusing model: missing")
+    cleaned_model = model.strip()
+    lowered = cleaned_model.lower()
+    if any(part in lowered for part in _BLOCKED_NAME_PARTS):
+        raise NavigatorError(f"Refusing Chinese model name: {cleaned_model}")
+    expected = ENDPOINT_MODEL.get(endpoint)
+    if expected is None or cleaned_model != expected:
+        raise NavigatorError(f"Refusing model {cleaned_model} for {endpoint}")
 
 
 def navigator_key() -> str:
@@ -79,10 +103,22 @@ def retryable_http_status(code: int) -> bool:
     return code in {429, 502, 503, 504}
 
 
+def _open(request, timeout):
+    """HTTP transport. Tests replace this. Routing checks happen before it runs."""
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
 def _post(path: str, payload: dict, timeout: int) -> dict:
+    model = payload.get("model")
+    provider = payload.get("provider", NAVIGATOR_PROVIDER)
+    if not isinstance(model, str):
+        model = "" if model is None else str(model)
+    if not isinstance(provider, str):
+        provider = ""
+    assert_navigator_route(provider=provider, model=model, endpoint=path)
+    outbound = {key: value for key, value in payload.items() if key != "provider"}
     install_pinned_dns()
-    _refuse(str(payload.get("model") or ""))
-    body = json.dumps(payload).encode()
+    body = json.dumps(outbound).encode()
     request = urllib.request.Request(
         f"{NAVIGATOR_BASE}{path}",
         data=body,
@@ -94,46 +130,95 @@ def _post(path: str, payload: dict, timeout: int) -> dict:
     last_error: Exception | None = None
     for attempt in range(5):
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with _open(request, timeout) as response:
                 return json.loads(response.read().decode())
         except urllib.error.HTTPError as exc:
             last_error = exc
             detail = exc.read().decode("utf-8", "replace")
             if "budget_exceeded" in detail or "Budget has been exceeded" in detail:
-                raise RuntimeError("Navigator budget_exceeded") from exc
-            if not retryable_http_status(exc.code) or attempt == 4:
-                raise RuntimeError(f"Navigator {path} returned HTTP {exc.code}") from exc
+                raise NavigatorError("Navigator budget_exceeded", retryable=False, status=exc.code) from exc
+            retryable = retryable_http_status(exc.code)
+            if not retryable or attempt == 4:
+                raise NavigatorError(
+                    f"Navigator {path} returned HTTP {exc.code}",
+                    retryable=retryable,
+                    status=exc.code,
+                ) from exc
         except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
             last_error = exc
             if attempt == 4:
-                raise RuntimeError(f"Navigator {path} did not answer") from exc
+                raise NavigatorError(f"Navigator {path} did not answer", retryable=True) from exc
         time.sleep(min(8, 2 ** attempt))
-    raise RuntimeError(f"Navigator {path} did not answer") from last_error
+    raise NavigatorError(f"Navigator {path} did not answer", retryable=True) from last_error
 
 
-def embed_texts(texts: list[str]) -> list[list[float]]:
+def embed_texts(
+    texts: list[str],
+    *,
+    model: str = EMBED_MODEL,
+    provider: str = NAVIGATOR_PROVIDER,
+) -> list[list[float]]:
     """Embed with Navigator nomic. Fail closed if a vector length changes."""
+    assert_navigator_route(provider=provider, model=model, endpoint="/embeddings")
     if not texts:
         return []
-    data = _post("/embeddings", {"model": EMBED_MODEL, "input": texts}, timeout=90)
+    data = _post(
+        "/embeddings",
+        {"model": model.strip(), "provider": provider, "input": texts},
+        timeout=90,
+    )
     rows = sorted(data.get("data") or [], key=lambda row: row.get("index", 0))
     vectors = [row["embedding"] for row in rows]
     if len(vectors) != len(texts):
-        raise RuntimeError("Navigator returned a different number of embeddings than inputs.")
+        raise NavigatorError("Navigator returned a different number of embeddings than inputs.")
     width = len(vectors[0])
     if any(len(vector) != width for vector in vectors):
-        raise RuntimeError("Navigator embedding length changed within one batch.")
+        raise NavigatorError("Navigator embedding length changed within one batch.")
     return vectors
 
 
-def review_criteria(profile_text: str, statements: list[str]) -> list[dict]:
+def chat_completion(
+    messages: list[dict],
+    *,
+    model: str = CHAT_MODEL,
+    provider: str = NAVIGATOR_PROVIDER,
+    timeout: int = 120,
+    max_tokens: int = 700,
+) -> str:
+    """Chat completion on medgemma only. Other models are refused before the request."""
+    assert_navigator_route(provider=provider, model=model, endpoint="/chat/completions")
+    data = _post(
+        "/chat/completions",
+        {
+            "model": model.strip(),
+            "provider": provider,
+            "temperature": 0,
+            "max_tokens": max_tokens,
+            "messages": messages,
+        },
+        timeout=timeout,
+    )
+    try:
+        content = data["choices"][0]["message"].get("content") or ""
+    except (KeyError, IndexError, TypeError) as exc:
+        raise NavigatorError("Navigator chat returned no content", retryable=True) from exc
+    if not str(content).strip():
+        raise NavigatorError("Navigator chat returned no content", retryable=True)
+    return str(content)
+
+
+def review_criteria(
+    profile_text: str,
+    statements: list[str],
+    *,
+    model: str = CHAT_MODEL,
+    provider: str = NAVIGATOR_PROVIDER,
+) -> list[dict]:
     """Ask MedGemma to label retrieved statements. This is not an eligibility determination."""
+    assert_navigator_route(provider=provider, model=model, endpoint="/chat/completions")
     numbered = "\n".join(f"{i + 1}. {text}" for i, text in enumerate(statements))
-    payload = {
-        "model": CHAT_MODEL,
-        "temperature": 0,
-        "max_tokens": 700,
-        "messages": [
+    content = chat_completion(
+        [
             {
                 "role": "system",
                 "content": (
@@ -149,9 +234,10 @@ def review_criteria(profile_text: str, statements: list[str]) -> list[dict]:
                 "content": f"Saved profile:\n{profile_text}\n\nStatements:\n{numbered}",
             },
         ],
-    }
-    data = _post("/chat/completions", payload, timeout=120)
-    content = data["choices"][0]["message"].get("content") or ""
+        model=model,
+        provider=provider,
+        timeout=120,
+    )
     return _parse_review(content, len(statements))
 
 
