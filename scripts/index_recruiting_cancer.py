@@ -1,12 +1,15 @@
-"""Download every recruiting cancer study and add it to the local statement index.
+"""Harvest the recruiting-cancer query into the local store.
 
-This script is not the matching path. Matching keeps a diagnosis and an open
-U.S. site inside the radius before it ranks statements. Do not start this
-download unless CLOSE_TO_HOME_INDEX_CORPUS=1 is set.
+This script is not the matching path, and it does not embed. The saved scope
+is recruiting studies whose condition query is cancer. This is not every
+ClinicalTrials.gov study. Do not start a download unless
+CLOSE_TO_HOME_INDEX_CORPUS=1 is set. Each invocation is bounded by --max-pages.
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -14,47 +17,92 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.clinicaltrials_client import ClinicalTrialsClient
-from src.eligibility_store import corpus_status, index_trials, indexed_nct_ids, save_corpus_trials
-from src.navigator_client import install_pinned_dns
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Harvest the recruiting-cancer query into a local SQLite store. "
+            "This is not every ClinicalTrials.gov study. "
+            "Harvest does not embed. "
+            "Store selection: --store. "
+            "Resume: --resume continues from the saved next-page token checkpoint. "
+            "Bounded page limit: --max-pages (default 1) stops this invocation "
+            "without marking the harvest complete. "
+            "Status: --status prints harvest state and does not download."
+        )
+    )
+    parser.add_argument(
+        "--store",
+        help="Select the SQLite eligibility store to read or write.",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume the saved harvest run from the next-page checkpoint. Does not start a different query.",
+    )
+    parser.add_argument(
+        "--max-pages",
+        type=int,
+        default=1,
+        help="Bounded page limit for this invocation. Default 1. This does not download an unbounded corpus.",
+    )
+    parser.add_argument(
+        "--page-size",
+        type=int,
+        default=100,
+        help="Studies requested per page. Bounded to 1..1000.",
+    )
+    parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Print harvest status and exit. Does not download.",
+    )
+    return parser
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    from src.eligibility_store import RECRUITING_CANCER_SCOPE, harvest_status, run_harvest
+
+    if args.status:
+        print(json.dumps(harvest_status(args.store), indent=2, default=str))
+        return 0
     if os.environ.get("CLOSE_TO_HOME_INDEX_CORPUS") != "1":
         print("CORPUS_INDEX_REFUSED set CLOSE_TO_HOME_INDEX_CORPUS=1 to download", flush=True)
         return 2
+    if args.max_pages < 1:
+        print("max-pages must be at least 1", flush=True)
+        return 2
+    if not 1 <= args.page_size <= 1000:
+        print("page-size must be between 1 and 1000", flush=True)
+        return 2
+
+    from src.clinicaltrials_client import ClinicalTrialsClient
+    from src.navigator_client import install_pinned_dns
+
     install_pinned_dns()
     client = ClinicalTrialsClient(mock=False)
-    already = indexed_nct_ids()
-    stored = 0
-    for total, page in client.iter_recruiting_pages("cancer", page_size=100):
-        save_corpus_trials(page, total)
-        fresh = [trial for trial in page if trial.nct_id not in already]
-        for trial in fresh:
-            try:
-                index_trials([trial])
-                already.add(trial.nct_id)
-            except (OSError, RuntimeError) as exc:
-                message = str(exc)
-                print(f"trial_embed_failed {trial.nct_id} {message}", flush=True)
-                if "budget_exceeded" in message or "Budget has been exceeded" in message:
-                    print("EMBED_STOPPED budget", corpus_status(), flush=True)
-                    return 3
-        stored += len(page)
-        status = corpus_status()
-        print(
-            f"page_records={len(page)} stored_this_run={stored} "
-            f"corpus_trials={status['trials']} statements={status['statements']} "
-            f"embedded_trials={status.get('embedded_trials')} "
-            f"expected={status['expected_total']}",
-            flush=True,
+    scope = dict(RECRUITING_CANCER_SCOPE)
+    scope["pageSize"] = args.page_size
+
+    def fetch(token):
+        return client.fetch_studies_page(scope, token)
+
+    try:
+        status = run_harvest(
+            fetch,
+            index_path=args.store,
+            max_pages=args.max_pages,
+            resume=args.resume,
         )
-    status = corpus_status()
-    embedded = int(status.get("embedded_trials") or 0)
-    if status["trials"] and embedded < status["trials"]:
-        print("CORPUS_RECORDS_COMPLETE embeddings_incomplete", status, flush=True)
-        return 4
-    print("CORPUS_COMPLETE", status, flush=True)
+    except RuntimeError as exc:
+        print(str(exc), flush=True)
+        return 2
+    print(json.dumps(status, indent=2, default=str), flush=True)
+    if status.get("state") == "complete":
+        print("HARVEST_COMPLETE", status.get("scope_label"), flush=True)
+        return 0
+    print("HARVEST_PAUSED", status.get("state"), flush=True)
     return 0
 
 

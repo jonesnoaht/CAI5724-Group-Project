@@ -17,10 +17,44 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-import requests
-
 DEFAULT_API_BASE = "https://clinicaltrials.gov/api/v2/studies"
 VIGNETTE_TRIALS_FILE = Path(__file__).resolve().parents[1] / "data" / "vignettes" / "vignette_trials.json"
+
+
+class ExpiredPageToken(RuntimeError):
+    """The saved page token cannot be continued. Start the same query over."""
+
+    expired_page_token = True
+
+    def __init__(self, token: str | None, body: str):
+        self.token = token
+        self.body = body
+        super().__init__(body or "expired page token")
+
+
+@dataclass
+class StudiesPage:
+    records: list
+    next_page_token: str | None
+    total_count: int | None
+
+
+def is_expired_page_token(status_code: int, body: str) -> bool:
+    """True only for ClinicalTrials.gov cursor failures, not every HTTP 400."""
+    if status_code != 400:
+        return False
+    lowered = (body or "").lower()
+    if "start over from the first page" in lowered or "data have probably changed" in lowered:
+        return True
+    return "pagetoken" in lowered and any(word in lowered for word in ("incorrect", "invalid", "expired"))
+
+
+def _http_get(url: str, params: dict, timeout: int, session=None):
+    if session is not None:
+        return session.get(url, params=params, timeout=timeout)
+    import requests
+
+    return requests.get(url, params=params, timeout=timeout)
 
 def recruiting_query(
     condition: str,
@@ -83,8 +117,9 @@ class ClinicalTrialsClient:
         condition: str = "cancer",
         page_size: int = 100,
         save_snapshot: bool = True,
+        session=None,
     ) -> list[TrialRecord]:
-        """Fetch recruiting oncology trials. Returns a list of TrialRecord."""
+        """Fetch one page of recruiting oncology trials. Does not follow page tokens."""
         if self.mock:
             return self._mock_trials()
 
@@ -95,7 +130,7 @@ class ClinicalTrialsClient:
             "format": "json",
         }
 
-        resp = requests.get(self.api_base, params=params, timeout=30)
+        resp = _http_get(self.api_base, params, 30, session)
         resp.raise_for_status()
         data = resp.json()
 
@@ -141,18 +176,43 @@ class ClinicalTrialsClient:
         lon: float | None = None,
         radius_miles: int = 100,
         page_size: int = 20,
+        session=None,
     ) -> list[TrialRecord]:
-        """Query ClinicalTrials.gov. A network or parse failure is raised, not replaced with mock trials."""
+        """Query one page. A network or parse failure is raised, not replaced with mock trials."""
         if self.mock:
             raise RuntimeError("Live search was asked to use the synthetic offline list.")
         query = (condition or "").strip()
         if not query:
             raise ValueError("A diagnosis is required before a live trial search.")
         params = recruiting_query(query, lat, lon, radius_miles, page_size)
-        resp = requests.get(self.api_base, params=params, timeout=30)
+        resp = _http_get(self.api_base, params, 30, session)
         resp.raise_for_status()
         studies = resp.json().get("studies", [])
         return [record for record in (self._parse_study(study) for study in studies) if record is not None]
+
+    def fetch_studies_page(self, params: dict, page_token: str | None = None, *, session=None, timeout: int = 60):
+        """Fetch one studies page. Does not follow nextPageToken."""
+        query = dict(params)
+        query.setdefault("format", "json")
+        query["countTotal"] = query.get("countTotal", "true")
+        if page_token:
+            query["pageToken"] = page_token
+        else:
+            query.pop("pageToken", None)
+        resp = _http_get(self.api_base, query, timeout, session)
+        body = getattr(resp, "text", "") or ""
+        status_code = getattr(resp, "status_code", 200)
+        if is_expired_page_token(status_code, body):
+            raise ExpiredPageToken(page_token, body)
+        resp.raise_for_status()
+        payload = resp.json()
+        records = [
+            record
+            for record in (self._parse_study(study) for study in payload.get("studies", []))
+            if record is not None
+        ]
+        token = payload.get("nextPageToken") or None
+        return StudiesPage(records=records, next_page_token=token, total_count=payload.get("totalCount"))
 
     def iter_recruiting_pages(
         self,
@@ -161,34 +221,35 @@ class ClinicalTrialsClient:
     ):
         """Yield (total_count, records) for every page of recruiting studies.
 
-        This does not stop at the first page and does not substitute mock trials.
+        Application code must not call this. A whole-corpus download requires
+        CLOSE_TO_HOME_INDEX_CORPUS=1 and still should go through the bounded
+        harvest script, which checkpoints each page.
         """
+        if os.environ.get("CLOSE_TO_HOME_INDEX_CORPUS") != "1":
+            raise RuntimeError(
+                "Application requests must not start a whole-corpus download. "
+                "Set CLOSE_TO_HOME_INDEX_CORPUS=1 only for the bounded harvest script."
+            )
         if self.mock:
             raise RuntimeError("A full corpus download cannot use the synthetic offline list.")
         token = None
         seen = set()
         while True:
-            params = {
-                "query.cond": condition,
-                "filter.overallStatus": "RECRUITING",
-                "pageSize": page_size,
-                "countTotal": "true",
-                "format": "json",
-            }
-            if token:
-                params["pageToken"] = token
-            resp = requests.get(self.api_base, params=params, timeout=60)
-            resp.raise_for_status()
-            payload = resp.json()
-            records = [
-                record
-                for record in (self._parse_study(study) for study in payload.get("studies", []))
-                if record is not None and record.nct_id not in seen
-            ]
+            page = self.fetch_studies_page(
+                {
+                    "query.cond": condition,
+                    "filter.overallStatus": "RECRUITING",
+                    "pageSize": page_size,
+                    "countTotal": "true",
+                    "format": "json",
+                },
+                token,
+            )
+            records = [record for record in page.records if record.nct_id not in seen]
             for record in records:
                 seen.add(record.nct_id)
-            yield payload.get("totalCount"), records
-            token = payload.get("nextPageToken")
+            yield page.total_count, records
+            token = page.next_page_token
             if not token:
                 break
 
