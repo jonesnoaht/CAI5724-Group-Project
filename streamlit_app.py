@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import sqlite3
 from pathlib import Path
 
 import streamlit as st
@@ -17,7 +18,16 @@ import yaml
 import folium
 from streamlit_folium import st_folium
 
-from src.clinicaltrials_client import ClinicalTrialsClient, TrialRecord
+from src.clinicaltrials_client import ClinicalTrialsClient
+from src.eligibility_store import (
+    corpus_status,
+    index_trials,
+    load_corpus_trial,
+    nct_ids_with_statements,
+    retrieve_for_profile,
+    scope_stored_trials,
+)
+from src.navigator_client import install_pinned_dns
 from src.patient_schema import PatientProfile, missing_required
 from src.intake import IntakeExtractor
 from src.ranking import TrialRanker, matches_cancer_type
@@ -26,6 +36,7 @@ from src.geo import city_coords, nearest_site
 from src import ui_components as sac_ui
 from src.conflict_review_bridge import submit_conflict_review
 from src.plain_text_profile import apply_plain_text_mentions, conflict_groups_from_text
+from src.pdf_dual_read import compare_pdf_bytes
 from src.loaded_profiles import (
     list_gold_profile_choices,
     profile_from_gold_file,
@@ -67,7 +78,7 @@ THEMES = {
         "primary": "#1a2a4a",
         "primary-dark": "#0f1a2a",
         "accent": "#ff6b5d",
-        "ribbon": "#ff6b5d",
+        "ribbon": "#b91c1c",
         "border": "#d4d8e0",
         "success": "#2d6a4f",
         "warning": "#ff6b5d",
@@ -100,7 +111,7 @@ T = THEMES[st.session_state.theme]
 
 st.set_page_config(
     page_title="Close to Home — Clinical Trial Matching",
-    page_icon="🏠",
+    page_icon="CT",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -108,6 +119,8 @@ st.caption(
     "Course prescreening aid. A failed numeric cutoff stays not met. "
     "Similarity, a keep action, and this page are not an eligibility determination."
 )
+
+install_pinned_dns()
 
 _ROOT = Path(__file__).resolve().parent
 _css_path = _ROOT / "src" / "styles.css"
@@ -351,6 +364,39 @@ def _reset_match_state() -> None:
     st.session_state.search_summary = None
     st.session_state.selected_trials = []
     _clear_discussion()
+
+
+def _clear_run() -> None:
+    """Drop session copies of this visit. A file already downloaded is unchanged."""
+    st.session_state.profile = None
+    st.session_state.intake_editing = False
+    st.session_state.intake_step = "inputs"
+    st.session_state.pending_intake = None
+    st.session_state.pdf_dual_read = None
+    _clear_record_state()
+    _reset_match_state()
+
+
+def _render_pdf_dual_read(reads: dict | None) -> None:
+    """Show the PDF text layer and the OCR read. A disagreement stays unconfirmed."""
+    if not reads:
+        return
+    st.subheader("PDF text layer and OCR")
+    st.write("Text layer")
+    st.text((reads.get("text_layer") or "")[:2000] or "(empty text layer)")
+    st.write("OCR")
+    if not reads.get("ocr_available"):
+        st.info(
+            "OCR is not installed on this machine. "
+            "The text layer is not copied into the OCR read."
+        )
+    else:
+        st.text((reads.get("ocr") or "")[:2000] or "(empty OCR read)")
+    if reads.get("disagree"):
+        st.warning(
+            "The text layer and OCR disagree. Confirm which read to keep. "
+            "Neither read is written into the saved profile."
+        )
 
 
 def _clear_record_state() -> None:
@@ -689,10 +735,20 @@ def _render_records_tab() -> None:
     if uploaded is not None:
         token = f"{uploaded.name}:{getattr(uploaded, 'size', 0)}"
         if st.session_state.get("ingested_upload_token") != token:
-            _store_ingested_note(parse_uploaded_file(uploaded), vignette_path="")
+            name = uploaded.name.lower()
+            raw = uploaded.getvalue()
+            if name.endswith(".pdf"):
+                reads = compare_pdf_bytes(raw)
+                st.session_state.pdf_dual_read = reads
+                note_text = reads["text_layer"]
+            else:
+                st.session_state.pdf_dual_read = None
+                note_text = parse_uploaded_file(uploaded)
+            _store_ingested_note(note_text, vignette_path="")
             st.session_state.ingested_upload_token = token
             st.rerun()
     note = st.session_state.get("uploaded_notes_text") or ""
+    _render_pdf_dual_read(st.session_state.get("pdf_dual_read"))
     if note:
         st.write(f"A note is stored for this profile ({len(note)} characters).")
     else:
@@ -878,9 +934,26 @@ def _render_matching_body() -> None:
         f"{profile.location_city or 'city not provided'}, "
         f"{profile.location_state or 'state not provided'}."
     )
+    coverage = corpus_status()
+    expected = coverage["expected_total"]
+    coverage_line = (
+        f"Stored records: {coverage['trials']} recruiting cancer studies. "
+        f"{coverage.get('embedded_trials', 0)} of them have eligibility-statement embeddings "
+        f"({coverage['statements']} statements)."
+    )
+    if expected and coverage["trials"] >= expected:
+        coverage_line += (
+            " The record download is complete. Embeddings stopped when Navigator rejected "
+            "further requests, so a study without embeddings cannot be ranked."
+        )
+    elif expected:
+        coverage_line += f" ClinicalTrials.gov listed {expected} when the download started."
+    st.caption(coverage_line)
     st.caption(
-        "Find matching trials queries ClinicalTrials.gov for recruiting U.S. studies "
-        "of the saved diagnosis, inside this radius. It does not use the synthetic vignette set."
+        "Find matching trials keeps studies that list this diagnosis and have an open U.S. site "
+        "inside the radius, then orders that set by statement similarity. "
+        "The store is a local SQLite file, not the plan's Qdrant index. "
+        "Similarity is not an eligibility determination."
     )
     if st.session_state.get("search_radius_source") == "authored file":
         st.caption(
@@ -896,52 +969,97 @@ def _render_matching_body() -> None:
                 + ", ".join(missing_matching_inputs(profile))
             )
         else:
-            condition = (profile.diagnosis or profile.cancer_type or "").strip()
             patient_coords = city_coords(profile.location_city, profile.location_state)
             lat = patient_coords[0] if patient_coords else None
             lon = patient_coords[1] if patient_coords else None
-            try:
-                loaded = ClinicalTrialsClient(mock=False).search_recruiting(
-                    condition,
-                    lat,
-                    lon,
-                    int(radius),
-                    page_size=_MAX_RESULTS,
+            coverage = corpus_status()
+            search_source = "loaded"
+            if coverage["statements"] > 0:
+                scope = scope_stored_trials(profile, int(radius), patient_coords)
+                allowed = {trial.nct_id for trial, _miles in scope["within"]}
+                embedded = nct_ids_with_statements(allowed)
+                unembedded = sorted(allowed - embedded)
+                distance_by_id = {
+                    trial.nct_id: miles for trial, miles in scope["within"] if miles is not None
+                }
+                ranker_note = ""
+                try:
+                    with st.spinner("Reviewing studies that list this diagnosis and have a site inside the radius..."):
+                        ranked = retrieve_for_profile(profile, allowed_nct_ids=allowed)
+                except (OSError, ValueError, RuntimeError, sqlite3.OperationalError) as exc:
+                    ranked = []
+                    ranker_note = f"The statement index did not complete: {exc}"
+                for rt in ranked:
+                    original = load_corpus_trial(rt.trial.nct_id)
+                    if original is not None:
+                        rt.trial = original
+                    rt.distance_miles = distance_by_id.get(rt.trial.nct_id)
+                st.session_state.trials = [item[0] for item in scope["within"]]
+                st.session_state.trials_source = (
+                    f"Local index, {len(scope['within'])} studies inside the diagnosis and radius set"
                 )
-            except (OSError, ValueError, RuntimeError) as exc:
-                st.error(f"ClinicalTrials.gov did not return trials: {exc}")
-                loaded = []
-            st.session_state.trials = loaded
-            st.session_state.trials_source = "ClinicalTrials.gov" if loaded else "ClinicalTrials.gov returned none"
-            same_type = [
-                trial for trial in loaded if matches_cancer_type(profile.cancer_type, trial)
-            ]
-            nearby, farther, not_enrolling = [], [], []
-            closest = None
-            for trial in same_type:
-                if patient_coords is None:
-                    nearby.append(trial)
-                    continue
-                miles, _, _ = nearest_site(trial.locations, *patient_coords)
-                if miles is None:
-                    not_enrolling.append(trial)
-                elif miles > int(radius):
-                    farther.append((trial, miles))
-                    if closest is None or miles < closest[0]:
-                        closest = (miles, trial.nct_id)
-                else:
-                    nearby.append(trial)
-                    if closest is None or miles < closest[0]:
-                        closest = (miles, trial.nct_id)
-            ranker = TrialRanker(llm_provider=_LLM)
-            with st.spinner("Scoring trials against the saved profile..."):
-                ranked = ranker.rank(profile, nearby, top_k=_MAX_RESULTS)
-            for rt in ranked:
-                rt.distance_miles = trial_distance_miles(
-                    rt.trial,
-                    profile.location_city or "",
-                    profile.location_state or "",
-                )
+                loaded = [None] * scope["loaded"]
+                same_type = scope["same_type"]
+                nearby = [trial for trial, _miles in scope["within"]]
+                farther = scope["farther"]
+                not_enrolling = scope["not_enrolling"]
+                closest = scope["closest"]
+                search_source = "corpus"
+            else:
+                condition = (profile.diagnosis or profile.cancer_type or "").strip()
+                try:
+                    loaded = ClinicalTrialsClient(mock=False).search_recruiting(
+                        condition,
+                        lat,
+                        lon,
+                        int(radius),
+                        page_size=_MAX_RESULTS,
+                    )
+                except (OSError, ValueError, RuntimeError) as exc:
+                    st.error(f"ClinicalTrials.gov did not return trials: {exc}")
+                    loaded = []
+                st.session_state.trials = loaded
+                same_type = [
+                    trial for trial in loaded if matches_cancer_type(profile.cancer_type, trial)
+                ]
+                nearby, farther, not_enrolling = [], [], []
+                closest = None
+                for trial in same_type:
+                    if patient_coords is None:
+                        nearby.append(trial)
+                        continue
+                    miles, _, _ = nearest_site(trial.locations, *patient_coords)
+                    if miles is None:
+                        not_enrolling.append(trial)
+                    elif miles > int(radius):
+                        farther.append((trial, miles))
+                        if closest is None or miles < closest[0]:
+                            closest = (miles, trial.nct_id)
+                    else:
+                        nearby.append(trial)
+                        if closest is None or miles < closest[0]:
+                            closest = (miles, trial.nct_id)
+                ranker_note = ""
+                try:
+                    with st.spinner("Indexing eligibility statements and reviewing them..."):
+                        indexed = index_trials(nearby or loaded)
+                        ranked = retrieve_for_profile(profile)
+                    st.session_state.trials_source = (
+                        f"ClinicalTrials.gov page, {indexed} statements indexed"
+                    )
+                except (OSError, ValueError, RuntimeError) as exc:
+                    ranked = []
+                    ranker_note = f"The statement index did not complete: {exc}"
+                by_id = {trial.nct_id: trial for trial in loaded}
+                for rt in ranked:
+                    original = by_id.get(rt.trial.nct_id)
+                    if original is not None:
+                        rt.trial = original
+                    rt.distance_miles = trial_distance_miles(
+                        rt.trial,
+                        profile.location_city or "",
+                        profile.location_state or "",
+                    )
             st.session_state.search_summary = {
                 "location_known": patient_coords is not None,
                 "radius": int(radius),
@@ -952,6 +1070,11 @@ def _render_matching_body() -> None:
                 "closest_miles": closest[0] if closest else None,
                 "farther": sorted((miles, trial.nct_id) for trial, miles in farther),
                 "not_enrolling": [trial.nct_id for trial in not_enrolling],
+                "index_error": ranker_note,
+                "source": search_source,
+                "shown": len(ranked),
+                "diagnosis_excluded": int(scope["diagnosis_excluded"]) if coverage["statements"] > 0 else 0,
+                "unembedded": unembedded if coverage["statements"] > 0 else [],
             }
             st.session_state.ranked = ranked
             st.session_state.selected_trials = []
@@ -959,20 +1082,35 @@ def _render_matching_body() -> None:
 
     ranked = st.session_state.ranked
     summary = st.session_state.get("search_summary")
+    if summary and summary.get("index_error"):
+        st.error(summary["index_error"])
     if summary and not summary["location_known"]:
         st.warning(
             f"{profile.location_city}, {profile.location_state} is not in the app's town table "
             "(src/geo.py), so distances are unknown and the radius filter is off."
         )
-    if summary and summary["not_enrolling"]:
+    if summary and summary.get("diagnosis_excluded"):
         st.caption(
-            "Not shown: "
-            + ", ".join(summary["not_enrolling"])
-            + " (a trial for this cancer type, but no U.S. site is currently enrolling)."
+            f"{summary['diagnosis_excluded']} stored studies do not list this diagnosis "
+            "in the title or condition, so they are not in this search."
+        )
+    if summary and summary.get("not_enrolling"):
+        hidden = summary["not_enrolling"]
+        shown_ids = ", ".join(hidden[:8])
+        extra = f" and {len(hidden) - 8} more" if len(hidden) > 8 else ""
+        st.caption(
+            f"Not shown: {len(hidden)} studies list this diagnosis but have no open U.S. site. "
+            f"Examples: {shown_ids}{extra}."
         )
     if not ranked:
         if summary is None:
-            st.info("Load the vignette trials on this page, then click Find matching trials.")
+            if corpus_status()["statements"] > 0:
+                st.info(
+                    "Click Find matching trials. The search uses stored studies that list this diagnosis "
+                    "and have an open U.S. site inside the radius."
+                )
+            else:
+                st.info("Load the vignette trials on this page, then click Find matching trials.")
         else:
             st.warning(
                 match_empty_reason(
@@ -982,6 +1120,7 @@ def _render_matching_body() -> None:
                     radius=int(summary.get("radius") or radius),
                     closest_id=summary.get("closest_id"),
                     closest_miles=summary.get("closest_miles"),
+                    source=summary.get("source") or "loaded",
                 )
             )
         return
@@ -991,7 +1130,11 @@ def _render_matching_body() -> None:
     uns_n = sum(1 for rt in ranked for cf in rt.criteria if cf.status == "uncertain")
     c1, c2, c3 = st.columns(3)
     with c1:
-        sac_ui.stat_card(value=str(len(ranked)), label="Trials within radius", color="primary")
+        sac_ui.stat_card(
+            value=str(int((summary or {}).get("within_radius") or len(ranked))),
+            label="Trials within radius",
+            color="primary",
+        )
     with c2:
         sac_ui.stat_card(
             value=f"{met_n} / {not_n} / {uns_n}",
@@ -999,10 +1142,12 @@ def _render_matching_body() -> None:
             color="success",
         )
     with c3:
-        closest = min(
-            (rt.distance_miles for rt in ranked if getattr(rt, "distance_miles", None) is not None),
-            default=None,
-        )
+        closest = (summary or {}).get("closest_miles")
+        if closest is None:
+            closest = min(
+                (rt.distance_miles for rt in ranked if getattr(rt, "distance_miles", None) is not None),
+                default=None,
+            )
         sac_ui.stat_card(
             value=f"{closest:.0f} mi" if closest is not None else "—",
             label="Closest trial site",
@@ -1015,6 +1160,21 @@ def _render_matching_body() -> None:
     st_folium(trial_map, width=700, height=450, key="trial_map")
     st.divider()
     st.subheader(f"Top {len(ranked)} matches")
+    if summary and summary.get("unembedded"):
+        missing = summary["unembedded"]
+        st.caption(
+            f"{len(missing)} studies list this diagnosis and have a site inside the radius, "
+            "but they have no stored eligibility statements, so they are not ranked: "
+            + ", ".join(missing[:8])
+            + ("." if len(missing) <= 8 else f", and {len(missing) - 8} more.")
+        )
+    shown = int((summary or {}).get("shown") or len(ranked))
+    in_scope = int((summary or {}).get("within_radius") or shown)
+    if in_scope > shown:
+        st.caption(
+            f"Showing {shown} ranked studies. {in_scope} list this diagnosis and have a site inside the radius. "
+            "A study that is not shown may have ranked lower, or it may have no stored statements."
+        )
     st.caption("Select one trial. Selection replaces the previous choice.")
 
     for i in range(0, len(ranked), 2):
@@ -1033,10 +1193,15 @@ def _render_matching_body() -> None:
                 st.markdown(f"### {t.nct_id}")
                 st.caption(t.title)
                 st.write("**Criterion flags:**")
-                for cf in rt.criteria[:7]:
+                failed_flags = [cf for cf in rt.criteria if cf.status == "not_met"]
+                other_flags = [cf for cf in rt.criteria if cf.status != "not_met"]
+                for cf in failed_flags + other_flags:
                     sac_ui.criterion_badge(cf.status, cf.criterion_text)
-                st.write(f"**Match score:** {rt.score:.2f}")
-                st.write(f"**Rank confidence:** {rt.confidence:.0%}")
+                st.write(f"**Similarity:** {rt.score:.2f}. This is not a chance of qualifying.")
+                if failed_flags:
+                    st.write(f"**Failed criteria shown:** {len(failed_flags)}")
+                if rt.reason_summary:
+                    st.caption(rt.reason_summary)
                 st.write(f"**Condition:** {t.condition}")
                 st.write(f"**Phase:** {t.phase or 'Not specified'}")
                 st.write(f"**Sponsor:** {t.sponsor or 'Not specified'}")
@@ -1139,6 +1304,14 @@ with st.sidebar:
     ):
         st.session_state.theme = "dark" if st.session_state.theme == "light" else "light"
         st.rerun()
+
+    if st.button("Clear run", use_container_width=True):
+        _clear_run()
+        st.rerun()
+    st.caption(
+        "Clear run removes the session profile, notes, and transcripts. "
+        "A file already downloaded is unchanged."
+    )
 
     st.markdown(
         '<div class="cth-section"><span class="cth-section-dot"></span>Data</div>',

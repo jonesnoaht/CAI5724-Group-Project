@@ -67,9 +67,6 @@ The docs site source is `docs/` with `mkdocs.yml` and `.readthedocs.yaml`. Build
 nix-shell -p 'python312.withPackages (ps: [ ps.mkdocs ps.mkdocs-material ])' --run 'mkdocs build -d /tmp/close-to-home-mkdocs-site'
 ```
 
-Read the Docs builds that same config when this branch is connected to a project. Connecting the GitHub repository is a separate step on readthedocs.org. This checkout does not publish that site by itself.
+Read the Docs builds that same config when this branch is connected to a project. Connecting the GitHub repository is a separate step on readthedocs.org.
 
-The provider walkthrough is `docs/provider-walkthrough.md`. It includes screenshots of the running Provider Dashboard. An untouched form does not invent patient facts. **Select a loaded vignette profile** loads an authored synthetic profile. A recorded conflict review is not an eligibility determination.
-
-## Important safety note
-This system is a **prescreening and comprehension aid, not an eligibility gatekeeper**. It must never present itself as determining final eligibility or enrollment. All results carry explicit uncertainty communication and direct users back to the care team.
+The visit walkthrough is `docs/provider-walkthrough.md`. The running page radio is **Patient workspace**, **Matching**, and **About & Safety**. Screenshots in `docs/images/` are from an earlier Provider Dashboard.

@@ -46,6 +46,7 @@ data/*.json
 data/*.csv
 data/vignettes/*_patient*.json
 .trial_snapshot/
+.trial_index/
 
 # Secrets
 .env

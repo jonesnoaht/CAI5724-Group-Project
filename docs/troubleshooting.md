@@ -1,19 +1,27 @@
 # Troubleshooting
 
-## The page does not open on this computer
+## The phone cannot open the app
 
-This computer is not on the `jonesnoaht` MagicDNS suffix. Use `http://10.200.2.218:8094/`. A request to `http://100.116.158.55:8094` from this computer times out even when classmates on that tailnet can open it.
+Open `https://nixos-1.tail3ccf11.ts.net:8443/` with Tailscale connected to `jonesnoaht.github`. `https://nixos-1.tail3ccf11.ts.net/` is these docs. `nixos.tailb91843.ts.net` is a different tailnet.
 
-## The tailnet name returns 404 on port 80
+## The health check is not ok
 
-Port 80 answers only when the request host is `nixos-1` or `nixos-1.tail3ccf11.ts.net`. The raw IP on port 80 is not that host. Use port 8094.
+On this computer, open `http://10.200.2.218:8094/_stcore/health`. The running app returns `ok`. If that request fails, the Streamlit process on port 8094 inside the `jonesnoaht` namespace is down. Start it with the command in [Open the app](quickstart.md).
 
-## Intake did not fill a field that is in the file
+## Matching cannot run
 
-The uploader reads `.txt`, `.pdf`, and `.docx` text. It does not read FHIR JSON or C-CDA XML. Save a plain-text note first. The mock reader also skips a fact it does not recognize, including a procedure name, a lab name, and an incidental organ word. An empty field in that case is the expected result.
+The warning names `missing_matching_inputs`. Fill the named fields on **Patient workspace** and save again. Search radius is the control on **Matching**.
 
-To match against a complete fictional profile, use **Select a loaded vignette profile** instead of auto-fill. That control loads the authored profile. It does not parse the note.
+## Find matching trials returns an empty list
 
-## Matching fails after a profile is saved
+Read the sentence on the page. It names the gap: no stored studies, none list this diagnosis, or none inside the radius. The closest id, when the page prints one, is the nearest study outside the radius.
 
-The embedding package is not installed. A live similarity rank fails. That failure is separate from intake. A saved profile can still be complete.
+A study inside the radius with no stored eligibility statements is named on the page. That gap is a missing embedding, not a lower similarity rank.
+
+## The Records tab lists the wrong note
+
+Records shows the active profile's authored file, or an upload stored for this profile. Select that profile again from **Profile start** before you upload. An upload stores the note. It leaves the saved field values as they were.
+
+## Conflict review says Review pending
+
+Choose **Scan the ingested note**. The scan reads the stored note. It leaves the saved profile fields as saved.

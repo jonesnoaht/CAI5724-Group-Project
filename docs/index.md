@@ -1,21 +1,21 @@
 # Close to Home
 
-Close to Home is a synthetic prescreening aid. A clinician can upload a fictional note, review a structured profile, and look at public trial criteria. It does not decide eligibility, and it is not a clinical device.
+Close to Home is a course prescreening aid for a community oncology visit. A clinician saves a profile, ingests a note for that profile, scans the note for conflicting statements, and searches recruiting studies from the Matching page.
 
-The running demo and these pages live on `bionic/initial_frontend`. The honesty kernel and conflict-resolution function live on `main`. Those histories do not share a git base.
+The running app is the checkout at `/home/noahtjones/CAI5724-Group-Project`. The page radio is **Patient workspace**, **Matching**, and **About & Safety**.
 
 ## Start here
 
-- [Run the demo](quickstart.md)
-- [Review the Provider Dashboard](provider-walkthrough.md)
-- [Test intake with synthetic files](intake.md)
-- [Honesty rules](honesty.md)
+- [Open the running app](quickstart.md)
+- [Walk the current visit](provider-walkthrough.md)
+- [Save a profile and ingest a note](intake.md)
+- [Scan a note for conflicts](honesty.md)
 - [Field reference](reference.md)
 
-## What is verified
+## What the visit does
 
-**Select a loaded vignette profile** loads one of 15 authored synthetic profiles. That selection is the stored profile, not a reading of the note.
+**Patient workspace** starts with **Profile start**. **Create a new profile** opens an intake form for age, sex, diagnosis, city, and state. **Select an existing profile** loads one of 15 authored files, `CTH-01` through `CTH-15`.
 
-An untouched intake form leaves age, sex, city, state, diagnosis, and notes empty. Auto-fill is a keyword reader. It can miss a stated fact, and a filled field is not proof that the note stated that fact.
+After a profile is saved, the workspace shows that profile and two tabs: **Records** and **Conflict review**. Matching is its own page. **Find matching trials** searches the local eligibility-statement store when that store has statements, and uses ClinicalTrials.gov when the store is empty.
 
-The conflict-review panel uses a fixed synthetic age pair. It does not read the uploaded note. A recorded review, its text download, and a session reset are not an eligibility determination.
+**Discuss selected trials** stays on the Matching page. It opens after one trial is kept.

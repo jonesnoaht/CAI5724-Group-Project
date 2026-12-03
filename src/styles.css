@@ -39,10 +39,7 @@
     color: var(--cth-text);
 }
 
-/* Hide Streamlit chrome */
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-header {visibility: hidden;}
+/* Streamlit header stays visible so the sidebar control remains on a narrow screen. */
 
 /* ---------- High contrast text enforcement (both modes) ---------- */
 .stMarkdown, .stText, .stCaption, .stAlert, .stInfo, .stSuccess, .stWarning, .stError,
@@ -264,6 +261,12 @@ div[data-testid="stCaptionContainer"] {
     50% { opacity: 0.6; }
     100% { opacity: 1; }
 }
+@media (prefers-reduced-motion: reduce) {
+    .cth-badge.live {
+        animation: none;
+        opacity: 1;
+    }
+}
 
 /* ---------- Metric cards ---------- */
 .cth-metric {
@@ -279,7 +282,7 @@ div[data-testid="stCaptionContainer"] {
     color: var(--cth-primary);
 }
 .cth-metric .label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--cth-muted);
     text-transform: uppercase;
     letter-spacing: 0.08em;

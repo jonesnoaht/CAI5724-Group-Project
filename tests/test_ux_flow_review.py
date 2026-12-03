@@ -65,6 +65,7 @@ def test_prefilled_age_blocks():
 def test_live_review_names_the_page_radio():
     review = review_tree(ROOT)
     assert not any(item.id == "nav_unlabeled" and item.severity == "block" for item in review.findings)
+    assert review.findings == []
     review = review_tree(ROOT)
     assert {step["id"] for step in review.steps} >= {
         "intake",

@@ -13,10 +13,10 @@ theme:
     - content.code.copy
 nav:
   - Overview: index.md
-  - Quickstart: quickstart.md
-  - Provider walkthrough: provider-walkthrough.md
-  - Test intake: intake.md
-  - Honesty rules: honesty.md
+  - Open the app: quickstart.md
+  - Visit: provider-walkthrough.md
+  - Intake: intake.md
+  - Conflict review: honesty.md
   - Reference: reference.md
   - Troubleshooting: troubleshooting.md
 strict: false

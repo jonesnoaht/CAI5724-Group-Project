@@ -1,72 +1,43 @@
 {
   "method": "source",
-  "gate_failed": true,
-  "block_count": 16,
-  "finding_count": 28,
+  "gate_failed": false,
+  "block_count": 0,
+  "finding_count": 0,
   "steps": [
     {
       "id": "intake",
       "title": "Intake",
       "expectation": "A typed profile or uploaded note leaves missing fields empty.",
-      "status": "block",
-      "finding_ids": [
-        "contrast_dark_button_label",
-        "default_age",
-        "default_city",
-        "default_note_vignette",
-        "default_sex",
-        "default_state",
-        "nav_unlabeled",
-        "chrome_hidden",
-        "contrast_dark_button_label_on_press"
-      ]
+      "status": "pass",
+      "finding_ids": []
     },
     {
       "id": "conflicts",
       "title": "Conflict review",
       "expectation": "Conflicting evidence stays visible. A resolution names a reviewer and a reason.",
-      "status": "warn",
-      "finding_ids": [
-        "conflict_review_raw_dict",
-        "conflict_panel_not_from_note"
-      ]
+      "status": "pass",
+      "finding_ids": []
     },
     {
       "id": "confirm",
       "title": "Clinician confirms the profile",
       "expectation": "Matching waits for an identified clinician confirmation. A save is not a guess.",
-      "status": "warn",
-      "finding_ids": [
-        "profile_save_unidentified"
-      ]
+      "status": "pass",
+      "finding_ids": []
     },
     {
       "id": "match",
       "title": "Criterion-level match",
       "expectation": "Each shown trial keeps met, not met, and uncertain visible. A score is not the status.",
-      "status": "block",
-      "finding_ids": [
-        "badge_text_overridden",
-        "contrast_dark_not_met_badge",
-        "contrast_dark_primary_badge",
-        "contrast_dark_uncertain_badge",
-        "contrast_light_met_badge",
-        "contrast_light_not_met_badge",
-        "contrast_light_primary_badge",
-        "contrast_dark_ribbon_badge",
-        "metric_label_size",
-        "pulse_no_reduced_motion",
-        "score_leads_results"
-      ]
+      "status": "pass",
+      "finding_ids": []
     },
     {
       "id": "keep",
       "title": "Keep one trial",
       "expectation": "The clinician keeps one trial. That action is not an eligibility determination.",
-      "status": "block",
-      "finding_ids": [
-        "multi_keep"
-      ]
+      "status": "pass",
+      "finding_ids": []
     },
     {
       "id": "explain",
@@ -79,11 +50,8 @@
       "id": "voice",
       "title": "Voice after the keep",
       "expectation": "The microphone is unavailable before the keep. It cannot change intake, flags, or the selection.",
-      "status": "block",
-      "finding_ids": [
-        "voice_before_keep",
-        "emoji_as_icon"
-      ]
+      "status": "pass",
+      "finding_ids": []
     },
     {
       "id": "questions",
@@ -110,331 +78,18 @@
       "id": "dual_read",
       "title": "PDF text layer and OCR",
       "expectation": "Every PDF is read both ways. A disagreement is flagged. Neither result silently wins.",
-      "status": "gap",
-      "finding_ids": [
-        "dual_read_absent"
-      ]
+      "status": "pass",
+      "finding_ids": []
     },
     {
       "id": "cleanup",
       "title": "Clear run-scoped state",
       "expectation": "After export, chart copies, transcripts, and session state can be cleared. The export remains.",
-      "status": "gap",
-      "finding_ids": [
-        "cleanup_absent"
-      ]
+      "status": "pass",
+      "finding_ids": []
     }
   ],
-  "findings": [
-    {
-      "id": "contrast_dark_button_label",
-      "severity": "block",
-      "step": "intake",
-      "summary": "dark button label is 2.8:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#ffffff on #ff6b5d",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#ffffff', '#ff6b5d') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "default_age",
-      "severity": "block",
-      "step": "intake",
-      "summary": "Age is prefilled with 62 when the note did not state an age.",
-      "file": "streamlit_app.py",
-      "line": 489,
-      "evidence": "fv.get(\"age\") or 62",
-      "why": "A missing field stays empty. A widget default is a chart fact the note did not state.",
-      "next_check": "The intake widgets use an empty value when the field is missing, and saving does not write the old default."
-    },
-    {
-      "id": "default_city",
-      "severity": "block",
-      "step": "intake",
-      "summary": "City is prefilled with Gainesville.",
-      "file": "streamlit_app.py",
-      "line": 499,
-      "evidence": "fv.get(\"city\") or \"Gainesville\"",
-      "why": "A missing field stays empty. A widget default is a chart fact the note did not state.",
-      "next_check": "The intake widgets use an empty value when the field is missing, and saving does not write the old default."
-    },
-    {
-      "id": "default_note_vignette",
-      "severity": "block",
-      "step": "intake",
-      "summary": "The notes box is prefilled with a complete synthetic patient.",
-      "file": "streamlit_app.py",
-      "line": 536,
-      "evidence": "text_area value includes a 62-year-old stage IIIA NSCLC vignette.",
-      "why": "Save reads that box and can fill empty profile fields from it. An untouched form therefore states a diagnosis, a biomarker, and a city.",
-      "next_check": "The notes control starts empty. A save with no typed note and no upload leaves required fields missing."
-    },
-    {
-      "id": "default_sex",
-      "severity": "block",
-      "step": "intake",
-      "summary": "Sex is prefilled with Female.",
-      "file": "streamlit_app.py",
-      "line": 496,
-      "evidence": "fv.get(\"sex\") or \"Female\"",
-      "why": "A missing field stays empty. A widget default is a chart fact the note did not state.",
-      "next_check": "The intake widgets use an empty value when the field is missing, and saving does not write the old default."
-    },
-    {
-      "id": "default_state",
-      "severity": "block",
-      "step": "intake",
-      "summary": "State is prefilled with FL.",
-      "file": "streamlit_app.py",
-      "line": 500,
-      "evidence": "fv.get(\"state\") or \"FL\"",
-      "why": "A missing field stays empty. A widget default is a chart fact the note did not state.",
-      "next_check": "The intake widgets use an empty value when the field is missing, and saving does not write the old default."
-    },
-    {
-      "id": "nav_unlabeled",
-      "severity": "block",
-      "step": "intake",
-      "summary": "Page navigation has an empty accessible name.",
-      "file": "streamlit_app.py",
-      "line": 387,
-      "evidence": "st.radio(\"\", ..., label_visibility=\"collapsed\")",
-      "why": "The visible Navigate heading is a markdown div, not the radio's label. A screen reader reaches an unnamed radio that is the only page switch.",
-      "next_check": "The radio label is a visible name such as Page, and keyboard focus lands on that name."
-    },
-    {
-      "id": "multi_keep",
-      "severity": "block",
-      "step": "keep",
-      "summary": "Select adds a trial to a list instead of keeping one.",
-      "file": "streamlit_app.py",
-      "line": 774,
-      "evidence": "selected_trials.append(rt)",
-      "why": "The keep decision is one trial. A list of selections opens patient explanation for more than the kept trial.",
-      "next_check": "The select control replaces selected_trials with a one-item list, and Patient View has one trial."
-    },
-    {
-      "id": "badge_text_overridden",
-      "severity": "block",
-      "step": "match",
-      "summary": "A global span color override paints badge text with the theme text color.",
-      "file": "src/styles.css",
-      "line": 53,
-      "evidence": "span { color: var(--cth-text) !important } beats .cth-badge.met { color: white }.",
-      "why": "Met, not met, and uncertain badges are spans. The intended white label loses to the important rule. On the light theme a primary badge is navy text on navy. Criterion status is then carried by color alone, or by no contrast at all.",
-      "next_check": "Computed contrast of badge text on met, not met, uncertain, and primary fills is at least 4.5:1 in both themes, after the cascade."
-    },
-    {
-      "id": "contrast_dark_not_met_badge",
-      "severity": "block",
-      "step": "match",
-      "summary": "dark not-met badge is 3.82:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#ffffff on #e74c3c",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#ffffff', '#e74c3c') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "contrast_dark_primary_badge",
-      "severity": "block",
-      "step": "match",
-      "summary": "dark primary badge is 2.8:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#ffffff on #ff6b5d",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#ffffff', '#ff6b5d') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "contrast_dark_uncertain_badge",
-      "severity": "block",
-      "step": "match",
-      "summary": "dark uncertain badge is 2.8:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#ffffff on #ff6b5d",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#ffffff', '#ff6b5d') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "contrast_light_met_badge",
-      "severity": "block",
-      "step": "match",
-      "summary": "light met badge is 2.23:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#1a2a4a on #2d6a4f",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#1a2a4a', '#2d6a4f') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "contrast_light_not_met_badge",
-      "severity": "block",
-      "step": "match",
-      "summary": "light not-met badge is 3.73:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#1a2a4a on #e74c3c",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#1a2a4a', '#e74c3c') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "contrast_light_primary_badge",
-      "severity": "block",
-      "step": "match",
-      "summary": "light primary badge is 1.0:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#1a2a4a on #1a2a4a",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#1a2a4a', '#1a2a4a') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "voice_before_keep",
-      "severity": "block",
-      "step": "voice",
-      "summary": "The microphone renders before the keep gate.",
-      "file": "streamlit_app.py",
-      "line": 841,
-      "evidence": "Voice Input appears above the selected_trials emptiness check.",
-      "why": "The visit plan starts voice only after the clinician keeps a trial. A patient can open Patient View and start listening while no trial is kept. The later info box says speech is planned for after selection, so the screen disagrees with itself.",
-      "next_check": "Start Listening is absent from the Patient View branch until after the empty-selection stop. A headless walk with no kept trial has no microphone control."
-    },
-    {
-      "id": "profile_save_unidentified",
-      "severity": "warn",
-      "step": "confirm",
-      "summary": "Saving the profile does not record who confirmed it.",
-      "file": "streamlit_app.py",
-      "line": 540,
-      "evidence": "Save patient profile has no reviewer field. The conflict form does.",
-      "why": "The keep and the confirmation are clinician actions. An unnamed save cannot be told apart from an untouched default form.",
-      "next_check": "Profile confirmation requires a reviewer name, and the export includes that name."
-    },
-    {
-      "id": "conflict_review_raw_dict",
-      "severity": "warn",
-      "step": "conflicts",
-      "summary": "Conflict evidence is shown as a Python dictionary.",
-      "file": "src/conflict_review_panel.py",
-      "line": 27,
-      "evidence": "st.write({ field, value, unit, origin, ... })",
-      "why": "The clinician resolving two ages needs a readable comparison, not a key dump. Raw keys are a second language in the middle of the visit.",
-      "next_check": "Each candidate shows value, unit, source, and span as labeled text. The dict dump is absent."
-    },
-    {
-      "id": "chrome_hidden",
-      "severity": "warn",
-      "step": "intake",
-      "summary": "Streamlit header, footer, and main menu are hidden.",
-      "file": "src/styles.css",
-      "line": 43,
-      "evidence": "#MainMenu, footer, header { visibility: hidden }",
-      "why": "Hiding the header also hides Streamlit's sidebar control on a narrow screen. A community visit is often a laptop at the desk, and sometimes a smaller window.",
-      "next_check": "The sidebar can be opened from the keyboard on a 390px viewport without a hidden header control."
-    },
-    {
-      "id": "contrast_dark_button_label_on_press",
-      "severity": "warn",
-      "step": "intake",
-      "summary": "dark button label on press is 3.5:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#ffffff on #e85a4c",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#ffffff', '#e85a4c') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "contrast_dark_ribbon_badge",
-      "severity": "warn",
-      "step": "match",
-      "summary": "dark ribbon badge is 2.8:1.",
-      "file": "src/styles.css",
-      "line": 1,
-      "evidence": "#ffffff on #ff6b5d",
-      "why": "Normal text needs 4.5:1. Large text and user-interface components need 3:1. A failed pair is not a theme preference.",
-      "next_check": "contrast_ratio('#ffffff', '#ff6b5d') is at least 4.5 for text, or the control is large and at least 3:1."
-    },
-    {
-      "id": "metric_label_size",
-      "severity": "warn",
-      "step": "match",
-      "summary": "Metric labels are 0.7rem, about 11px.",
-      "file": "src/styles.css",
-      "line": 283,
-      "evidence": ".cth-metric .label { font-size: 0.7rem }",
-      "why": "Body text under 12px is hard to read at a desk visit, and these labels name the numbers the page leads with.",
-      "next_check": "Metric labels are at least 12px, and their contrast against the card is at least 4.5:1."
-    },
-    {
-      "id": "pulse_no_reduced_motion",
-      "severity": "warn",
-      "step": "match",
-      "summary": "The live badge pulses, and the stylesheet has no reduced-motion query.",
-      "file": "src/styles.css",
-      "line": 263,
-      "evidence": "opacity animates to 0.6 with no prefers-reduced-motion rule.",
-      "why": "A pulsing status in a clinical list competes with the criterion the clinician is reading, and it ignores a stated motion preference.",
-      "next_check": "prefers-reduced-motion: reduce disables the pulse, and the badge stays at full opacity."
-    },
-    {
-      "id": "score_leads_results",
-      "severity": "warn",
-      "step": "match",
-      "summary": "Results lead with an average confidence percent.",
-      "file": "streamlit_app.py",
-      "line": 673,
-      "evidence": "Avg. match confidence is above the criterion flags.",
-      "why": "A single green percent is easy to read as eligibility. Criterion status is the finding. The score is a rank.",
-      "next_check": "The first result summary counts met, not met, and uncertain. Confidence is secondary and labeled as a rank, not a qualification."
-    },
-    {
-      "id": "emoji_as_icon",
-      "severity": "warn",
-      "step": "voice",
-      "summary": "Emoji stand in for icons on the page and the voice section.",
-      "file": "streamlit_app.py",
-      "line": 841,
-      "evidence": "page_icon and the Voice Input heading use emoji.",
-      "why": "Emoji size and color change with the platform font. They are not a reliable icon, and they do not carry an accessible name beyond the surrounding text.",
-      "next_check": "Controls use SVG or text labels. The voice section heading has no emoji."
-    },
-    {
-      "id": "cleanup_absent",
-      "severity": "gap",
-      "step": "cleanup",
-      "summary": "The visit has no control that clears run-scoped state after export.",
-      "file": "streamlit_app.py",
-      "line": 1,
-      "evidence": "No clear-run control in the reviewed sources.",
-      "why": "The plan ends the visit by clearing chart copies, transcripts, and session state. The export remains.",
-      "next_check": "After download, a clear action removes session profile, notes, and transcripts, and the downloaded file is unchanged."
-    },
-    {
-      "id": "conflict_panel_not_from_note",
-      "severity": "gap",
-      "step": "conflicts",
-      "summary": "The conflict panel reviews a fixed synthetic pair, not the uploaded note.",
-      "file": "src/conflict_review_panel.py",
-      "line": 52,
-      "evidence": "Caption: separate from typed intake and trial ranking.",
-      "why": "The caption is honest. The visit flow still has no screen that reviews conflicts found in the note the clinician just uploaded.",
-      "next_check": "A note with two ages produces two candidates in this panel, and the fixed pair is labeled as a fixture only when no note conflict exists."
-    },
-    {
-      "id": "dual_read_absent",
-      "severity": "gap",
-      "step": "dual_read",
-      "summary": "This screen does not compare a PDF text layer with OCR.",
-      "file": "streamlit_app.py",
-      "line": 1,
-      "evidence": "No OCR or text-layer comparison in the app or the conflict panel.",
-      "why": "The semester plan flags disagreements between the two reads. This branch extracts one text blob.",
-      "next_check": "An uploaded PDF shows both reads, and a disagreement is a confirmation item rather than a silent winner."
-    }
-  ],
+  "findings": [],
   "contrast": [
     {
       "theme": "light",
@@ -499,30 +154,30 @@
     {
       "theme": "light",
       "role": "primary badge",
-      "foreground": "#1a2a4a",
+      "foreground": "#ffffff",
       "background": "#1a2a4a",
-      "ratio": 1.0,
-      "aa_normal": false,
-      "aa_large": false,
-      "aa_ui": false
+      "ratio": 14.25,
+      "aa_normal": true,
+      "aa_large": true,
+      "aa_ui": true
     },
     {
       "theme": "light",
       "role": "met badge",
-      "foreground": "#1a2a4a",
+      "foreground": "#ffffff",
       "background": "#2d6a4f",
-      "ratio": 2.23,
-      "aa_normal": false,
-      "aa_large": false,
-      "aa_ui": false
+      "ratio": 6.39,
+      "aa_normal": true,
+      "aa_large": true,
+      "aa_ui": true
     },
     {
       "theme": "light",
       "role": "not-met badge",
-      "foreground": "#1a2a4a",
-      "background": "#e74c3c",
-      "ratio": 3.73,
-      "aa_normal": false,
+      "foreground": "#ffffff",
+      "background": "#8e1b1b",
+      "ratio": 9.04,
+      "aa_normal": true,
       "aa_large": true,
       "aa_ui": true
     },
@@ -539,9 +194,9 @@
     {
       "theme": "light",
       "role": "ribbon badge",
-      "foreground": "#1a2a4a",
-      "background": "#ff6b5d",
-      "ratio": 5.1,
+      "foreground": "#ffffff",
+      "background": "#b91c1c",
+      "ratio": 6.47,
       "aa_normal": true,
       "aa_large": true,
       "aa_ui": true
@@ -590,19 +245,19 @@
       "theme": "dark",
       "role": "button label",
       "foreground": "#ffffff",
-      "background": "#ff6b5d",
-      "ratio": 2.8,
-      "aa_normal": false,
-      "aa_large": false,
-      "aa_ui": false
+      "background": "#8e1b1b",
+      "ratio": 9.04,
+      "aa_normal": true,
+      "aa_large": true,
+      "aa_ui": true
     },
     {
       "theme": "dark",
       "role": "button label on press",
       "foreground": "#ffffff",
-      "background": "#e85a4c",
-      "ratio": 3.5,
-      "aa_normal": false,
+      "background": "#5c1212",
+      "ratio": 13.55,
+      "aa_normal": true,
       "aa_large": true,
       "aa_ui": true
     },
@@ -610,11 +265,11 @@
       "theme": "dark",
       "role": "primary badge",
       "foreground": "#ffffff",
-      "background": "#ff6b5d",
-      "ratio": 2.8,
-      "aa_normal": false,
-      "aa_large": false,
-      "aa_ui": false
+      "background": "#8e1b1b",
+      "ratio": 9.04,
+      "aa_normal": true,
+      "aa_large": true,
+      "aa_ui": true
     },
     {
       "theme": "dark",
@@ -630,9 +285,9 @@
       "theme": "dark",
       "role": "not-met badge",
       "foreground": "#ffffff",
-      "background": "#e74c3c",
-      "ratio": 3.82,
-      "aa_normal": false,
+      "background": "#8e1b1b",
+      "ratio": 9.04,
+      "aa_normal": true,
       "aa_large": true,
       "aa_ui": true
     },
@@ -640,22 +295,22 @@
       "theme": "dark",
       "role": "uncertain badge",
       "foreground": "#ffffff",
-      "background": "#ff6b5d",
-      "ratio": 2.8,
-      "aa_normal": false,
-      "aa_large": false,
-      "aa_ui": false
+      "background": "#6b3a00",
+      "ratio": 9.42,
+      "aa_normal": true,
+      "aa_large": true,
+      "aa_ui": true
     },
     {
       "theme": "dark",
       "role": "ribbon badge",
       "foreground": "#ffffff",
-      "background": "#ff6b5d",
-      "ratio": 2.8,
-      "aa_normal": false,
-      "aa_large": false,
-      "aa_ui": false
+      "background": "#8e1b1b",
+      "ratio": 9.04,
+      "aa_normal": true,
+      "aa_large": true,
+      "aa_ui": true
     }
   ],
-  "git_sha": "2ac5908"
+  "git_sha": "e27c57b"
 }

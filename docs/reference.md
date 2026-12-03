@@ -1,47 +1,60 @@
 # Reference
 
-## PatientProfile required fields
+## Page radio
 
-| Field | Meaning |
+| Label | What it shows |
 | --- | --- |
-| `age` | Integer age when the source states it |
-| `sex` | `Female` or `Male` when the source states the patient's sex |
-| `diagnosis` | Diagnosis text from a stated phrase, or from an authored profile |
-| `location_city` | City stated by the source |
-| `location_state` | Two-letter state stated by the source |
+| **Patient workspace** | Profile start, saved profile, **Records**, **Conflict review** |
+| **Matching** | Search radius, **Find matching trials**, one kept study, **Discuss selected trials** |
+| **About & Safety** | Course description, the four modules, and the team list |
 
-`missing_required` lists any of these that are still empty.
+## Matching inputs
 
-## Two ways a profile reaches the form
+| Field | Control | Required to match |
+| --- | --- | --- |
+| Age | text | yes |
+| Sex | `Female`, `Male`, `Other`, `Prefer not to say`, or a value already stored | yes |
+| Diagnosis | text | yes |
+| City | text | yes |
+| State | text | yes |
 
-**Select a loaded vignette profile** loads `data/vignettes/gold_profiles/CTH-01.json` through `CTH-15.json`. Those files are authored synthetic profiles. The control does not read the note, and it does not fill a field the file left empty.
+`missing_required` lists any of these that are still empty. Search radius is a control on **Matching**. It is a search setting.
 
-**Auto-fill intake form from note** uses the mock keyword reader. It does not call a model. A procedure name, a lab name, an unknown primary, or an incidental word is not a diagnosis. A relative's sex is not the patient's sex.
+## Search radius
 
-| Note text | Field |
+| Item | Value |
 | --- | --- |
-| `67 y/o`, `67-year-old`, `Age: 67 years` | `age` |
-| `y/o F`, `67-year-old female`, a `Sex:` line | patient's `sex` |
-| `(Glasgow, MT)`, `Lives in Glasgow, MT`, a `City:` / `State:` line | place |
-| `lung cancer`, `breast cancer`, `colon cancer`, `prostate cancer` | `cancer_type` and `diagnosis` |
-| `ECOG 1` | `performance_status` |
-| `EGFR` | biomarker `EGFR mutation` |
+| Control | **Search radius (miles)** |
+| Default | 100 |
+| Range | 10 to 3000, step 10 |
+| Authored seed | `search_radius_miles` from the loaded file when that integer is inside the range |
 
-Unrecognized text stays blank. The empty form does not prefill age, sex, city, state, diagnosis, or notes.
+## Find matching trials
 
-## Conflict review
+When the local store has eligibility statements, **Find matching trials** keeps studies whose title or condition lists the saved diagnosis and that have an open U.S. site inside the radius. Similarity orders that set. The store is a local SQLite file.
 
-`submit_conflict_review` forwards the selected `IntakeCandidate` object to `resolve_conflict`. A retyped number is not a selection. `synthetic` must be the Boolean `True`.
+When the store has no statements, the same button calls ClinicalTrials.gov with the diagnosis, recruiting status, and a geo filter, then indexes the statements from that page.
 
-`format_conflict_review_audit_export` writes the last accepted synthetic review as UTF-8 text. It is a session artifact, not a clinical record.
+A pan-tumor label such as Solid Tumors is a different diagnosis from the saved one. Non-small cell text matches a non-small cell or lung adenocarcinoma profile. Small cell text stays with small-cell titles.
 
-`reset_conflict_review_session` removes only that last accepted review. The original conflicting candidates stay.
+## One kept study
 
-## Branches
+The keep button on a card replaces the selection with that one study. **Discuss selected trials** and **Start Listening** use that study. **Get answer** sends the question to the configured provider for that study only.
 
-| Branch | Contents |
+## Sidebar
+
+| Control | Effect |
 | --- | --- |
-| `bionic/initial_frontend` | Streamlit app, vignettes, this documentation |
-| `main` | Honesty kernel, plain-text intake, `resolve_conflict` |
+| **Clear run** | Drops the session profile, notes, and transcripts. A downloaded file stays on disk. |
+| **Use synthetic offline trials** | The next **Load / refresh trial snapshot** uses the offline list. |
+| **Load / refresh trial snapshot** | Loads recruiting oncology trials into the session. |
+| **Load the vignette trials** | Loads the saved vignette trial file. |
 
-These histories do not share a git base.
+## Conflict status strings
+
+| Status | When |
+| --- | --- |
+| No record imported | No note is stored for this profile |
+| Review pending | A note is stored and has not been scanned |
+| No detected conflicts | The scan found no disagreeing age or creatinine mentions |
+| Conflicts detected | The scan found at least one disagreeing group |

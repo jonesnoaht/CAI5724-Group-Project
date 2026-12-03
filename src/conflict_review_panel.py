@@ -7,6 +7,7 @@ from .conflict_review_bridge import (
     submit_conflict_review,
     synthetic_conflict_candidates,
 )
+from .plain_text_profile import conflict_groups_from_text
 
 
 _GROUP_KEY = "conflict_review_ui_candidates_v1"
@@ -30,20 +31,10 @@ def _label(candidate):
 def _show_candidate(candidate):
     fact = candidate.fact
     source = fact.source
-    st.write({
-        "field": candidate.field,
-        "value": str(fact.value),
-        "unit": fact.unit,
-        "origin": fact.origin,
-        "conflict": fact.conflict,
-        "confirmed_by": fact.confirmed_by,
-        "source_identifier": source.identifier,
-        "source_version": source.version,
-        "retrieved_at": source.retrieved_at,
-        "observed_at": source.observed_at,
-        "span_start": candidate.span.start,
-        "span_end_exclusive": candidate.span.end,
-    })
+    st.write(f"Value: {fact.value}")
+    st.write(f"Unit: {fact.unit or ''}")
+    st.write(f"Source: {source.identifier}")
+    st.write(f"Span: {candidate.span.start}-{candidate.span.end}")
     st.text(candidate.span.text)
 
 
@@ -55,13 +46,22 @@ def render_conflict_review_panel():
         "determine trial eligibility."
     )
     st.caption(
-        "This panel is separate from typed intake and trial ranking. "
-        "Speech cannot control it. Reviews are session-local, not a "
-        "durable clinical audit record."
+        "A fixture pair is shown only when the ingested note has no conflict. "
+        "Speech cannot control this panel. Reviews are session-local."
     )
 
+    notes = (st.session_state.get("uploaded_notes_text") or "").strip()
+    note_groups = conflict_groups_from_text(notes) if notes else ()
     if _GROUP_KEY not in st.session_state:
-        st.session_state[_GROUP_KEY] = synthetic_conflict_candidates()
+        if note_groups:
+            st.session_state[_GROUP_KEY] = note_groups[0]
+            st.caption("These candidates come from the ingested note.")
+        else:
+            st.session_state[_GROUP_KEY] = synthetic_conflict_candidates()
+            st.caption(
+                "Fixture pair only. This session note has no conflicting age "
+                "or creatinine mention."
+            )
     candidates = st.session_state[_GROUP_KEY]
 
     st.write("Original evidence — remains conflicting after review")
@@ -122,20 +122,14 @@ def render_conflict_review_panel():
             st.error(f"No review export is available: {error}")
             return
         st.write("Last accepted review — not unsaved form edits")
-        st.write({
-            "reviewer": resolution.reviewer,
-            "reason": resolution.reason,
-        })
+        st.write(f"Reviewer: {resolution.reviewer}")
+        st.write(f"Reason: {resolution.reason}")
         st.write("Chosen original evidence")
         _show_candidate(resolution.chosen)
         st.write("Derived fact — separate from the conflicting originals")
-        st.write({
-            "value": str(resolution.resolved.value),
-            "unit": resolution.resolved.unit,
-            "origin": resolution.resolved.origin,
-            "confirmed_by": resolution.resolved.confirmed_by,
-            "conflict": resolution.resolved.conflict,
-        })
+        st.write(f"Value: {resolution.resolved.value}")
+        st.write(f"Unit: {resolution.resolved.unit or ''}")
+        st.write(f"Source: {resolution.resolved.confirmed_by or ''}")
         st.info(
             "No trial eligibility was determined. This result has not "
             "changed intake values, trial ranking, or trial selection."

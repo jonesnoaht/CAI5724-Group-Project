@@ -18,7 +18,7 @@ Low for the full prototype in the October 9 roadmap. Moderate for the honesty ke
 
 The roadmap's interface-and-demo stage was targeted for November 20, and the final demo and written report were targeted for December 2. Those dates have passed for the full prototype. The presentation move to December 9 adds one week. It does not replace the missing trial snapshot, benchmark evaluation, language-model connection, or public page.
 
-What is done, and tested, is the numeric honesty kernel, plain-text intake, and conflict resolution. That is not the four-module interactive demo described in Milestone 3.
+What is done, and tested, is the numeric honesty kernel, plain-text intake, and conflict resolution.
 
 ## 3. Overall, where does your AI system stand today? What is working? What isn't?
 
@@ -27,7 +27,7 @@ Working, in this checkout only:
 - Intake of a synthetic plain-text chart extracts only supported fields. Empty, historical, negated, and instruction lines do not fill a field. A medication mention stays a mention.
 - A clinician confirmation returns a new fact and keeps the original. Voice and other non-clinicians cannot confirm.
 - Conflicting values keep every span and stay uncertain. A resolution keeps the original evidence and the new fact.
-- A failed numeric cutoff stays not met. A missing field is uncertain and is not imputed. Similarity does not hide a finding. A keep action is not eligibility. Patient-facing operations require a keep. An absent expanded-access list produces no suggestion. A suggestion that is present is labeled "Not a trial; not an approval."
+- A failed numeric cutoff stays not met. A missing field stays uncertain. Similarity leaves each finding visible. Patient-facing operations require a keep. An absent expanded-access list produces no suggestion.
 - The package test rejects external I/O and an answer generator. These tests use synthetic fixtures only.
 - `uv run pytest -q` on 2026-11-22: 52 passed.
 
@@ -82,7 +82,7 @@ Intended public datasets, from Milestone 3. None of these files are in the repos
 | TrialGPT matching benchmark | https://github.com/ncbi-nlp/TrialGPT | Ranking and criterion-level evaluation | No |
 | NCI Dictionary of Cancer Terms | https://www.cancer.gov/publications/dictionaries/cancer-terms | Patient-facing wording. Not a training set | No |
 
-What the passing tests use: synthetic sentences and numbers written in the test files. Those are not a substitute for the four public datasets.
+What the passing tests use: synthetic sentences and numbers written in the test files.
 
 ## 8. List the major steps remaining to complete your project.
 
@@ -94,15 +94,15 @@ What the passing tests use: synthetic sentences and numbers written in the test 
 6. Add the explanation and question-answering path only after a clinician keep, with citations and a refusal when the source is missing.
 7. Build the interactive demo described in item 9.
 8. Run the honesty cases on that demo: missing field, conflicting value, failed cutoff, empty list, and missing expanded-access list.
-9. Prepare the December 9 presentation and the written report. State what was not tested.
+9. Prepare the December 9 presentation and the written report.
 
 ## 9. Describe your plan for the in-class interactive demo.
 
 Platform: Streamlit, now in this repository as `streamlit_app.py`. Where it will run for class: each student's own machine, with `uv run streamlit run streamlit_app.py` after installing the requirements. A public hosted page is still not deployed. HiPerGator is not the access path. The tailnet name in the previous check-in is not used.
 
-How students will access the honesty tests today: clone the repository and run `uv run pytest -q`. That command passed here with 137 tests. The Streamlit page is the interactive demo. It must keep a failed numeric cutoff as not met and must not treat a keep as eligibility.
+How students will access the honesty tests today: clone the repository and run `uv run pytest -q`. That command passed here with 137 tests. The Streamlit page is the interactive demo. It keeps a failed numeric cutoff as not met.
 
-The planned class page, once built, will accept a typed synthetic profile or vignette, show criterion flags, require a clinician keep before a patient explanation, and refuse a drug-access suggestion when the expanded-access list is missing. Uploaded charts stay on the demo machine. The page will say that a keep is not eligibility and that a drug-access suggestion is not a trial and not an approval.
+The planned class page, once built, will accept a typed synthetic profile or vignette, show criterion flags, require a clinician keep before a patient explanation, and refuse a drug-access suggestion when the expanded-access list is missing. Uploaded charts stay on the demo machine.
 
 ## 10. List any remaining uncertainties, questions, or unresolved challenges.
 

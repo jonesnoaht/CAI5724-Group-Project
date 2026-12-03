@@ -119,3 +119,11 @@ def test_empty_match_names_the_real_gap():
     assert match_empty_reason(
         loaded=33, same_type=6, within_radius=1, radius=1000
     ) == ""
+
+
+def test_corpus_empty_does_not_ask_for_vignette_trials():
+    reason = match_empty_reason(
+        loaded=0, same_type=0, within_radius=0, radius=1000, source="corpus"
+    )
+    assert "vignette" not in reason.lower() or "not a request to load vignette" in reason
+    assert "local recruiting index" in reason

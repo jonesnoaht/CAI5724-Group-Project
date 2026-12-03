@@ -154,6 +154,44 @@ class ClinicalTrialsClient:
         studies = resp.json().get("studies", [])
         return [record for record in (self._parse_study(study) for study in studies) if record is not None]
 
+    def iter_recruiting_pages(
+        self,
+        condition: str = "cancer",
+        page_size: int = 100,
+    ):
+        """Yield (total_count, records) for every page of recruiting studies.
+
+        This does not stop at the first page and does not substitute mock trials.
+        """
+        if self.mock:
+            raise RuntimeError("A full corpus download cannot use the synthetic offline list.")
+        token = None
+        seen = set()
+        while True:
+            params = {
+                "query.cond": condition,
+                "filter.overallStatus": "RECRUITING",
+                "pageSize": page_size,
+                "countTotal": "true",
+                "format": "json",
+            }
+            if token:
+                params["pageToken"] = token
+            resp = requests.get(self.api_base, params=params, timeout=60)
+            resp.raise_for_status()
+            payload = resp.json()
+            records = [
+                record
+                for record in (self._parse_study(study) for study in payload.get("studies", []))
+                if record is not None and record.nct_id not in seen
+            ]
+            for record in records:
+                seen.add(record.nct_id)
+            yield payload.get("totalCount"), records
+            token = payload.get("nextPageToken")
+            if not token:
+                break
+
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------

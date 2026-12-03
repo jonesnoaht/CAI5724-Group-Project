@@ -70,9 +70,15 @@ def match_empty_reason(
     radius: int,
     closest_id: str | None = None,
     closest_miles: float | None = None,
+    source: str = "loaded",
 ) -> str:
     """Say why the match list is empty. A radius miss is not a missing trial load."""
     if loaded <= 0:
+        if source == "corpus":
+            return (
+                "The local recruiting index has no stored studies. "
+                "Matching was not run, and this is not a request to load vignette trials."
+            )
         return (
             "No trials are loaded. Load the vignette trials on this page, "
             "then run matching again."
