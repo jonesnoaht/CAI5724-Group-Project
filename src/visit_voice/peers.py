@@ -13,6 +13,7 @@ A caller cannot pass a role that grants provider. Role is stored on the account.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 EXPECTED_RECORDS = "src.visit_records.api"
 EXPECTED_DISCUSSION = "src.visit_discussion.api"
@@ -79,15 +80,43 @@ def accept_login(session: Session | None, channel: str) -> Session | None:
     return session
 
 
+def _picker_rows(rows: list, profiles: list[dict]) -> list[dict]:
+    """Give each authorized record the label and path the profile picker reads."""
+    by_id = {
+        item.get("patient_id"): item
+        for item in profiles or []
+        if isinstance(item, dict) and item.get("patient_id")
+    }
+    root = Path(__file__).resolve().parents[2] / "data" / "vignettes" / "gold_profiles"
+    out = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        patient_id = str(row.get("patient_id") or "")
+        merged = dict(by_id.get(patient_id, {}))
+        merged.update(row)
+        merged["patient_id"] = patient_id
+        merged.setdefault("label", patient_id or "Saved profile")
+        path = merged.get("path") or ""
+        if not path and patient_id:
+            candidate = root / f"{patient_id}.json"
+            if candidate.is_file():
+                path = str(candidate)
+        merged["path"] = path
+        out.append(merged)
+    return out
+
+
 def list_patients(session: Session | None, profiles: list[dict]) -> list[dict]:
     if session is None:
         return []
     peer = _records_module()
     if peer is not None and hasattr(peer, "list_patients"):
         try:
-            return list(peer.list_patients(session, profiles))
+            rows = list(peer.list_patients(session, profiles))
         except TypeError:
-            return list(peer.list_patients(session))
+            rows = list(peer.list_patients(session))
+        return _picker_rows(rows, profiles)
     if session.role == "provider":
         return list(profiles)
     if session.role == "patient" and session.patient_id:
@@ -106,7 +135,21 @@ def get_profile(session: Session | None, patient_id: str):
 def save_profile(session: Session | None, patient_id: str, fields: dict) -> dict:
     peer = _records_module()
     if peer is not None and hasattr(peer, "save_profile"):
-        return peer.save_profile(session, patient_id, fields)
+        revision = 0
+        if hasattr(peer, "get_profile"):
+            current = peer.get_profile(session, patient_id)
+            if isinstance(current, dict) and isinstance(current.get("revision"), int):
+                revision = current["revision"]
+        try:
+            new_revision = peer.save_profile(session, patient_id, fields, revision)
+        except TypeError:
+            return peer.save_profile(session, patient_id, fields)
+        return {
+            "patient_id": patient_id,
+            "fields": dict(fields),
+            "persisted": True,
+            "revision": new_revision,
+        }
     return {
         "patient_id": patient_id,
         "fields": dict(fields),
@@ -118,7 +161,10 @@ def save_profile(session: Session | None, patient_id: str, fields: dict) -> dict
 def save_attachment(session: Session | None, patient_id: str, name: str, data: bytes) -> dict:
     peer = _records_module()
     if peer is not None and hasattr(peer, "save_attachment"):
-        return peer.save_attachment(session, patient_id, name, data)
+        try:
+            return peer.save_attachment(session, patient_id, name, "application/octet-stream", data)
+        except TypeError:
+            return peer.save_attachment(session, patient_id, name, data)
     return {
         "patient_id": patient_id,
         "name": name,

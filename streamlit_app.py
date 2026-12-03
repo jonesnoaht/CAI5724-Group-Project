@@ -329,11 +329,19 @@ def _visible_profiles() -> list[dict]:
 
 def _open_saved_profile(row: dict) -> None:
     """Open a saved profile. No separate Load click."""
-    path = Path(row["path"])
     overlay = get_profile(st.session_state.get("visit_session"), row["patient_id"])
-    _select_existing_profile(path, row["label"])
-    if isinstance(overlay, dict) and overlay.get("fields"):
-        st.session_state.record_edits = dict(overlay["fields"])
+    label = row.get("label") or row.get("patient_id") or "Saved profile"
+    path = Path(row.get("path") or "")
+    if path.is_file():
+        _select_existing_profile(path, label)
+    if isinstance(overlay, dict):
+        fields = overlay.get("fields") if isinstance(overlay.get("fields"), dict) else overlay
+        if isinstance(fields, dict):
+            st.session_state.record_edits = {
+                key: "" if value is None else str(value)
+                for key, value in fields.items()
+                if key not in {"patient_id", "revision", "template_id"}
+            }
 
 
 def _render_login_forms() -> None:
@@ -426,8 +434,14 @@ def _render_record_fields(record: dict, *, editable: bool) -> None:
             st.error("A reviewer identity is required before the record details are saved.")
             return
         session = st.session_state.get("visit_session")
-        patient_id = Path(st.session_state.get("selected_gold_path") or "").stem
-        receipt = save_profile(session, patient_id, updated)
+        patient_id = Path(st.session_state.get("selected_gold_path") or "").stem or (
+            getattr(session, "patient_id", None) or ""
+        )
+        try:
+            receipt = save_profile(session, patient_id, updated)
+        except Exception as exc:
+            st.error(f"The record details were not saved: {exc}")
+            return
         st.session_state.record_edits = dict(updated)
         if receipt.get("persisted"):
             st.success("Record details were saved through the records store.")
@@ -1048,7 +1062,7 @@ def _render_existing_profile_picker(button_label: str) -> None:
     if not visible:
         st.info("No saved profile is visible for this login.")
         return
-    labels = [row["label"] for row in visible]
+    labels = [row.get("label") or row.get("patient_id") or "Saved profile" for row in visible]
     current = st.session_state.get("selected_profile_label") or labels[0]
     if current not in labels:
         current = labels[0]
@@ -1056,14 +1070,15 @@ def _render_existing_profile_picker(button_label: str) -> None:
         "Existing profile",
         labels,
         index=labels.index(current),
-        help="Synthetic authored files. Selecting one opens that file and does not invent missing fields.",
+        help="Saved profiles for this login. Selecting one opens that record.",
     )
-    st.caption(
-        "A filled field is the saved file's value, not proof a new note stated it. "
-        "Missing fields stay blank. The file on disk is not changed."
+    row = next(
+        item
+        for item in visible
+        if (item.get("label") or item.get("patient_id") or "Saved profile") == picked
     )
-    row = next(item for item in visible if item["label"] == picked)
-    if st.session_state.get("selected_gold_path") != row["path"]:
+    path = row.get("path") or ""
+    if path and st.session_state.get("selected_gold_path") != path:
         try:
             _open_saved_profile(row)
         except (OSError, ValueError, json.JSONDecodeError) as exc:
@@ -1091,7 +1106,9 @@ def _render_workspace() -> None:
         st.info("Sign in with the patient login or the provider login in the sidebar.")
         return
     visible = _visible_profiles()
-    if len(visible) == 1 and st.session_state.get("selected_gold_path") != visible[0]["path"]:
+    first = visible[0] if visible else {}
+    first_path = first.get("path") or ""
+    if len(visible) == 1 and first_path and st.session_state.get("selected_gold_path") != first_path:
         try:
             _open_saved_profile(visible[0])
         except (OSError, ValueError, json.JSONDecodeError) as exc:

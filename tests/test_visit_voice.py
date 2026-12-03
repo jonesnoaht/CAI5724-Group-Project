@@ -140,6 +140,7 @@ def test_patient_sees_only_own_profile_and_provider_sees_all(accounts):
     provider_ids = [row["patient_id"] for row in list_patients(provider, [])]
     assert patient_ids == ["CTH-01"]
     assert provider_ids == ["CTH-01", "CTH-02"]
+    assert all(row.get("label") and "path" in row for row in list_patients(provider, []))
     assert list_patients(None, []) == []
 
 
