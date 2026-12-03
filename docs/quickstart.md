@@ -13,6 +13,17 @@ The app and these docs are different addresses on the same tailnet node.
 - The app process is already running inside the `jonesnoaht` namespace, from `/home/noahtjones/CAI5724-Group-Project/streamlit_app.py`, on `0.0.0.0:8094`.
 - On this computer, open `http://10.200.2.218:8094/`.
 - Classmates on that tailnet open `https://nixos-1.tail3ccf11.ts.net:8443/`. The older app address `http://nixos-1.tail3ccf11.ts.net/` still opens the same page.
+- These docs: `https://nixos-1.tail3ccf11.ts.net/`.
+
+## Visit shell on this branch
+
+Patient login and provider login are different. A patient sees only that patient's saved profile. A provider sees the saved profiles. There is no role selector that grants provider. A saved profile opens when it is selected. Authored record details are labeled fields.
+
+Find matching trials reads the saved store. The Matching page lists stored studies in pages and opens an NCT lookup. It does not start a corpus download.
+
+After one trial is kept, a typed question and a spoken question use the same answer path. Browser speech recognition fills the question. Browser speech synthesis speaks the answer. The page shows that text and its sources. A denied microphone leaves the typed question usable.
+
+FHIR, C-CDA, a private Qdrant index, pill-bottle photos, and a full visit export are partial.
 
 ## Check that it is up
 

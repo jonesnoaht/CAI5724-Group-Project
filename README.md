@@ -70,3 +70,15 @@ nix-shell -p 'python312.withPackages (ps: [ ps.mkdocs ps.mkdocs-material ])' --r
 Read the Docs builds that same config when this branch is connected to a project. Connecting the GitHub repository is a separate step on readthedocs.org.
 
 The visit walkthrough is `docs/provider-walkthrough.md`. The running page radio is **Patient workspace**, **Matching**, and **About & Safety**. Screenshots in `docs/images/` are from an earlier Provider Dashboard.
+
+## Visit shell
+
+Class app: `https://nixos-1.tail3ccf11.ts.net:8443/`. Class docs: `https://nixos-1.tail3ccf11.ts.net/`.
+
+The page has a patient login and a provider login. A patient sees only that patient's saved profile. A provider sees the saved profiles. There is no role selector that grants provider. Authored record details are labeled editable fields. A saved profile opens when it is selected.
+
+Find matching trials uses the saved store. The Matching page includes a paginated list of stored studies and an NCT lookup. The page does not start a corpus download.
+
+Discussion of the one kept trial has a text question and a voice question. Speech recognition fills the editable question. Both paths use the same answer call. Browser speech synthesis speaks the answer, and the page shows that text and its sources. Voice cannot edit records, flags, or the kept selection. The text path still works if the microphone is denied.
+
+Partial in this checkout: FHIR and C-CDA intake, a private Qdrant index, prose-criterion labeling, the curator explanation store, pill-bottle photos, visual page retrieval, a full visit export, and TrialGPT or mCODE evaluation numbers.

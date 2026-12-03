@@ -4,6 +4,35 @@ Date: 2026-10-09
 
 This is a cut of what to build. A task stays in the plan when it serves one community-oncology visit and ties chart facts, eligibility flags, and patient answers to a source.
 
+## Checkout status
+
+The visit shell on this branch is the page at `streamlit_app.py`. Class addresses: app `https://nixos-1.tail3ccf11.ts.net:8443/`, docs `https://nixos-1.tail3ccf11.ts.net/`. The live process is a separate checkout until that process is replaced.
+
+Implemented in this checkout:
+
+- Typed or authored-profile intake, an uploaded note, and labeled editable record fields. Missing fields stay missing. Patient and provider use different logins. A patient sees only that patient's profile. A provider sees the saved profiles. There is no role selector that grants provider.
+- A PDF text-layer read and an OCR read, with a disagreement left for confirmation. An OCR library that is not installed leaves the OCR read empty.
+- Deterministic numeric cutoffs, visible uncertain findings, and a keep of one trial.
+- Matching against the saved eligibility store, a paginated list of stored studies, and an NCT lookup. The page does not start a corpus download.
+- Discussion of the one kept trial by typed text and by browser speech. Speech recognition fills the editable question. Both paths call `answer_kept_trial`. The answer is spoken with browser speech synthesis and shown with the same text and sources. Voice cannot edit records, flags, or the kept selection. A denied microphone leaves the typed question usable.
+- Clear run drops the session profile, notes, and transcripts. A file already downloaded is unchanged.
+
+Partial in this checkout:
+
+- FHIR and C-CDA intake.
+- Named-entity extraction beyond the plain-text reader.
+- Private Qdrant. The store in this checkout is local SQLite.
+- Prose-criterion labeling, tabular regression, and a model checker.
+- Question answering from the named public dictionaries and a curator-approved explanation store.
+- Table question answering, document question answering beyond the note scan, and visual page retrieval.
+- Pill-bottle photo transcription, eligibility-word clustering, and captioned replay.
+- One entry that accepts a profile, a chart, and a photo together.
+- Summarization and a drafter-plus-checker ensemble.
+- A readable export of the whole visit. Clear run is implemented. The export document is partial.
+- Expanded-access suggestions on the page. The honesty kernel can label a supplied public entry. The page does not invent one.
+- A live EHR pull, sponsor integration, and a verified two-sided privacy protocol.
+- TrialGPT or mCODE evaluation numbers. None are reported from this checkout.
+
 ## Goal
 
 At a community oncology visit, turn one patient's chart into a confirmed profile, rank public trials with criterion-level met / not met / uncertain evidence a clinician can override, then explain the clinician-kept trial in plain language and answer the patient's questions from sourced material. A negative search stays an empty result. When the trial list is empty, or the patient and clinician deem none of the listed trials satisfactory, the demo may offer a drug-access suggestion drawn from public expanded-access listings. If that list is missing, the demo leaves the suggestion blank. A failed numeric cutoff stays not met, including for that suggestion.

@@ -18,10 +18,8 @@ import yaml
 import folium
 from streamlit_folium import st_folium
 
-from src.clinicaltrials_client import ClinicalTrialsClient
 from src.eligibility_store import (
     corpus_status,
-    index_trials,
     load_corpus_trial,
     nct_ids_with_statements,
     retrieve_for_profile,
@@ -30,8 +28,7 @@ from src.eligibility_store import (
 from src.navigator_client import install_pinned_dns
 from src.patient_schema import PatientProfile, missing_required
 from src.intake import IntakeExtractor
-from src.ranking import TrialRanker, matches_cancer_type
-from src.qa_agent import QAAgent
+from src.ranking import matches_cancer_type
 from src.geo import city_coords, nearest_site
 from src import ui_components as sac_ui
 from src.conflict_review_bridge import submit_conflict_review
@@ -54,6 +51,21 @@ from src.visit_ia import (
     missing_matching_inputs,
     ranking_ready,
     source_modal_may_mutate,
+)
+from src.visit_voice import (
+    accept_login,
+    answer_kept_trial,
+    authenticate,
+    fill_question,
+    flatten_record,
+    get_profile,
+    get_study,
+    list_patients,
+    list_studies,
+    recognition_html,
+    save_attachment,
+    save_profile,
+    synthesis_html,
 )
 
 try:
@@ -298,6 +310,181 @@ def _init_state() -> None:
     st.session_state.setdefault("profile_start", "Create a new profile")
     st.session_state.setdefault("selected_profile_label", "")
     st.session_state.setdefault("selected_gold_path", "")
+    st.session_state.setdefault("visit_session", None)
+    st.session_state.setdefault("stored_offset", 0)
+    st.session_state.setdefault("record_edits", {})
+
+
+def _catalog() -> list[dict]:
+    """Authored profiles already on disk. This does not write those files."""
+    rows = []
+    for label, path in list_gold_profile_choices(_ROOT):
+        rows.append({"patient_id": path.stem, "label": label, "path": str(path)})
+    return rows
+
+
+def _visible_profiles() -> list[dict]:
+    return list_patients(st.session_state.get("visit_session"), _catalog())
+
+
+def _open_saved_profile(row: dict) -> None:
+    """Open a saved profile. No separate Load click."""
+    path = Path(row["path"])
+    overlay = get_profile(st.session_state.get("visit_session"), row["patient_id"])
+    _select_existing_profile(path, row["label"])
+    if isinstance(overlay, dict) and overlay.get("fields"):
+        st.session_state.record_edits = dict(overlay["fields"])
+
+
+def _render_login_forms() -> None:
+    """Two logins. Neither form is a role selector that grants provider."""
+    st.markdown("**Patient login**")
+    with st.form("patient_login"):
+        patient_name = st.text_input("Patient username", key="patient_username")
+        patient_secret = st.text_input("Patient secret", type="password", key="patient_secret")
+        patient_submit = st.form_submit_button("Sign in as patient")
+    if patient_submit:
+        session = accept_login(authenticate(patient_name, patient_secret), "patient")
+        if session is None:
+            st.error("That patient login was not accepted.")
+        else:
+            st.session_state.visit_session = session
+            visible = list_patients(session, _catalog())
+            if len(visible) == 1:
+                _open_saved_profile(visible[0])
+            st.rerun()
+    st.markdown("**Provider login**")
+    with st.form("provider_login"):
+        provider_name = st.text_input("Provider username", key="provider_username")
+        provider_secret = st.text_input("Provider secret", type="password", key="provider_secret")
+        provider_submit = st.form_submit_button("Sign in as provider")
+    if provider_submit:
+        session = accept_login(authenticate(provider_name, provider_secret), "provider")
+        if session is None:
+            st.error("That provider login was not accepted.")
+        else:
+            st.session_state.visit_session = session
+            st.rerun()
+
+
+def _signed_in_caption() -> None:
+    session = st.session_state.get("visit_session")
+    if session is None:
+        st.caption("Sign in with a patient login or a provider login. There is no role selector.")
+        return
+    who = session.patient_id or "all saved patients"
+    st.caption(f"Signed in as {session.username}. Visible records: {who}.")
+    if st.button("Sign out", key="sign_out"):
+        st.session_state.visit_session = None
+        _start_new_profile()
+        st.rerun()
+
+
+def _ask_kept_trial(question: str, trial, trial_id: str, via: str) -> None:
+    """Text and voice use answer_kept_trial. Voice does not edit records, flags, or the keep."""
+    result = answer_kept_trial(
+        question=question,
+        trial_id=trial_id,
+        trial=trial,
+        profile=st.session_state.profile,
+        via=via,
+    )
+    sources = result.get("sources") or []
+    if isinstance(sources, str):
+        sources = [sources]
+    st.session_state.discussion_answer = {
+        "trial_id": trial_id,
+        "answer": result.get("answer") or "",
+        "source": " ".join(str(item) for item in sources if item),
+        "sources": [str(item) for item in sources if item],
+        "missing": bool(result.get("missing")),
+    }
+    st.session_state.discussion_trial_id = trial_id
+
+
+def _render_record_fields(record: dict, *, editable: bool) -> None:
+    """Authored details as labeled fields. Not a JSON dump."""
+    full = record.get("full_profile") or {}
+    rows = flatten_record(full)
+    if not rows:
+        st.info("This record has no authored detail fields.")
+        return
+    st.markdown("**Authored record details**")
+    if not editable:
+        for label, value in rows:
+            st.write(f"{label}: {value or 'not provided'}")
+        return
+    edits = dict(st.session_state.get("record_edits") or {})
+    with st.form("authored_record_fields"):
+        updated = {}
+        for label, value in rows:
+            updated[label] = st.text_input(label, value=edits.get(label, value))
+        reviewer = st.text_input("Reviewer identity")
+        saved = st.form_submit_button("Save record details")
+    if saved:
+        if not reviewer.strip():
+            st.error("A reviewer identity is required before the record details are saved.")
+            return
+        session = st.session_state.get("visit_session")
+        patient_id = Path(st.session_state.get("selected_gold_path") or "").stem
+        receipt = save_profile(session, patient_id, updated)
+        st.session_state.record_edits = dict(updated)
+        if receipt.get("persisted"):
+            st.success("Record details were saved through the records store.")
+        else:
+            st.success(
+                "Record details are held for this session. "
+                "The records store import is src.visit_records.api.save_profile."
+            )
+
+
+def _render_stored_studies() -> None:
+    """Paginated saved studies and NCT lookup. No corpus download and no Load click."""
+    st.subheader("All stored studies")
+    page_size = 10
+    offset = int(st.session_state.get("stored_offset") or 0)
+    try:
+        page = list_studies(limit=page_size, offset=offset)
+    except (OSError, sqlite3.OperationalError, ValueError) as exc:
+        st.error(f"The saved store did not open: {exc}")
+        return
+    total = int(page.get("total") or 0)
+    shown = page.get("studies") or []
+    end = min(offset + page_size, total)
+    st.caption(
+        f"{total} stored studies. "
+        + (f"Showing {offset + 1}–{end}." if total else "The saved store has no studies.")
+    )
+    if not shown and total == 0:
+        st.info(match_empty_reason(loaded=0, same_type=0, within_radius=0, radius=0, source="corpus"))
+    for study in shown:
+        st.write(f"{study.get('nct_id') or ''} — {study.get('title') or 'untitled'}")
+    previous, nxt = st.columns(2)
+    with previous:
+        if st.button("Previous studies", disabled=offset <= 0, key="stored_prev"):
+            st.session_state.stored_offset = max(0, offset - page_size)
+            st.rerun()
+    with nxt:
+        if st.button("Next studies", disabled=offset + page_size >= total, key="stored_next"):
+            st.session_state.stored_offset = offset + page_size
+            st.rerun()
+    nct_query = st.text_input("NCT lookup", key="nct_lookup")
+    query = (nct_query or "").strip()
+    if not query:
+        return
+    try:
+        study = get_study(query)
+    except (OSError, sqlite3.OperationalError, ValueError) as exc:
+        st.error(f"NCT lookup did not open {query}: {exc}")
+        return
+    if study is None:
+        st.warning(f"No stored study for {query}.")
+        return
+    title = study.get("title") if isinstance(study, dict) else getattr(study, "title", "")
+    condition = study.get("condition") if isinstance(study, dict) else getattr(study, "condition", "")
+    st.write(f"Opened {query} from the saved store.")
+    st.write(f"Title: {title or 'not stored'}")
+    st.write(f"Condition: {condition or 'not stored'}")
 
 
 def _blank(raw) -> str | None:
@@ -681,8 +868,9 @@ def _show_source_record(record: dict) -> None:
     full = record.get("full_profile") or {}
     if full:
         st.markdown("**Authored record details**")
-        st.caption("Shown for reading. These details are not copied into the intake form.")
-        st.json(full)
+        st.caption("Shown for reading. Closing this dialog does not save these fields.")
+        for label, value in flatten_record(full):
+            st.write(f"{label}: {value or 'not provided'}")
 
 
 def _active_gold_path() -> Path | None:
@@ -721,6 +909,7 @@ def _render_records_tab() -> None:
         )
         if st.button("View this profile's source record", key="view_source_record"):
             _view_source_record()
+        _render_record_fields(source_record_for_gold_file(gold), editable=True)
         return
     st.caption(
         "This profile has no authored vignette. "
@@ -745,6 +934,9 @@ def _render_records_tab() -> None:
                 st.session_state.pdf_dual_read = None
                 note_text = parse_uploaded_file(uploaded)
             _store_ingested_note(note_text, vignette_path="")
+            session = st.session_state.get("visit_session")
+            if session is not None:
+                save_attachment(session, label or "session", uploaded.name, raw)
             st.session_state.ingested_upload_token = token
             st.rerun()
     note = st.session_state.get("uploaded_notes_text") or ""
@@ -847,26 +1039,35 @@ def _render_conflict_tab() -> None:
 
 
 def _render_existing_profile_picker(button_label: str) -> None:
-    choices = list_gold_profile_choices(_ROOT)
-    if not choices:
-        st.info("No authored profiles are on disk.")
+    """Selecting a saved profile opens it. There is no Load click."""
+    del button_label
+    if st.session_state.get("visit_session") is None:
+        st.info("Sign in before opening a saved profile.")
         return
-    labels = [label for label, _path in choices]
+    visible = _visible_profiles()
+    if not visible:
+        st.info("No saved profile is visible for this login.")
+        return
+    labels = [row["label"] for row in visible]
+    current = st.session_state.get("selected_profile_label") or labels[0]
+    if current not in labels:
+        current = labels[0]
     picked = st.selectbox(
         "Existing profile",
         labels,
-        help="Synthetic authored files. Selecting one loads that file and does not invent missing fields.",
+        index=labels.index(current),
+        help="Synthetic authored files. Selecting one opens that file and does not invent missing fields.",
     )
     st.caption(
         "A filled field is the saved file's value, not proof a new note stated it. "
         "Missing fields stay blank. The file on disk is not changed."
     )
-    if st.button(button_label, type="primary"):
-        path = dict(choices)[picked]
+    row = next(item for item in visible if item["label"] == picked)
+    if st.session_state.get("selected_gold_path") != row["path"]:
         try:
-            _select_existing_profile(path, picked)
+            _open_saved_profile(row)
         except (OSError, ValueError, json.JSONDecodeError) as exc:
-            st.error(f"That profile was not loaded: {exc}")
+            st.error(f"That profile was not opened: {exc}")
         else:
             st.rerun()
 
@@ -886,6 +1087,17 @@ def _render_profile_start() -> None:
 
 
 def _render_workspace() -> None:
+    if st.session_state.get("visit_session") is None:
+        st.info("Sign in with the patient login or the provider login in the sidebar.")
+        return
+    visible = _visible_profiles()
+    if len(visible) == 1 and st.session_state.get("selected_gold_path") != visible[0]["path"]:
+        try:
+            _open_saved_profile(visible[0])
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            st.error(f"The saved profile was not opened: {exc}")
+        else:
+            st.rerun()
     saved = st.session_state.profile is not None
     editing = bool(st.session_state.get("intake_editing"))
     if not saved:
@@ -905,6 +1117,7 @@ def _render_workspace() -> None:
 
 def _render_matching_body() -> None:
     st.subheader("Matching")
+    _render_stored_studies()
     st.caption("Search radius lives on this page. It is not a patient fact and it is not filled from the note.")
     if "search_radius_miles" not in st.session_state:
         st.session_state.search_radius_miles = 100
@@ -970,96 +1183,41 @@ def _render_matching_body() -> None:
             )
         else:
             patient_coords = city_coords(profile.location_city, profile.location_state)
-            lat = patient_coords[0] if patient_coords else None
-            lon = patient_coords[1] if patient_coords else None
             coverage = corpus_status()
-            search_source = "loaded"
-            if coverage["statements"] > 0:
-                scope = scope_stored_trials(profile, int(radius), patient_coords)
-                allowed = {trial.nct_id for trial, _miles in scope["within"]}
-                embedded = nct_ids_with_statements(allowed)
-                unembedded = sorted(allowed - embedded)
-                distance_by_id = {
-                    trial.nct_id: miles for trial, miles in scope["within"] if miles is not None
-                }
-                ranker_note = ""
+            search_source = "corpus"
+            scope = scope_stored_trials(profile, int(radius), patient_coords)
+            allowed = {trial.nct_id for trial, _miles in scope["within"]}
+            embedded = nct_ids_with_statements(allowed)
+            unembedded = sorted(allowed - embedded)
+            distance_by_id = {
+                trial.nct_id: miles for trial, miles in scope["within"] if miles is not None
+            }
+            ranker_note = ""
+            ranked = []
+            if coverage["statements"] > 0 and allowed:
                 try:
                     with st.spinner("Reviewing studies that list this diagnosis and have a site inside the radius..."):
                         ranked = retrieve_for_profile(profile, allowed_nct_ids=allowed)
                 except (OSError, ValueError, RuntimeError, sqlite3.OperationalError) as exc:
                     ranked = []
                     ranker_note = f"The statement index did not complete: {exc}"
-                for rt in ranked:
-                    original = load_corpus_trial(rt.trial.nct_id)
-                    if original is not None:
-                        rt.trial = original
-                    rt.distance_miles = distance_by_id.get(rt.trial.nct_id)
-                st.session_state.trials = [item[0] for item in scope["within"]]
-                st.session_state.trials_source = (
-                    f"Local index, {len(scope['within'])} studies inside the diagnosis and radius set"
-                )
-                loaded = [None] * scope["loaded"]
-                same_type = scope["same_type"]
-                nearby = [trial for trial, _miles in scope["within"]]
-                farther = scope["farther"]
-                not_enrolling = scope["not_enrolling"]
-                closest = scope["closest"]
-                search_source = "corpus"
-            else:
-                condition = (profile.diagnosis or profile.cancer_type or "").strip()
-                try:
-                    loaded = ClinicalTrialsClient(mock=False).search_recruiting(
-                        condition,
-                        lat,
-                        lon,
-                        int(radius),
-                        page_size=_MAX_RESULTS,
-                    )
-                except (OSError, ValueError, RuntimeError) as exc:
-                    st.error(f"ClinicalTrials.gov did not return trials: {exc}")
-                    loaded = []
-                st.session_state.trials = loaded
-                same_type = [
-                    trial for trial in loaded if matches_cancer_type(profile.cancer_type, trial)
-                ]
-                nearby, farther, not_enrolling = [], [], []
-                closest = None
-                for trial in same_type:
-                    if patient_coords is None:
-                        nearby.append(trial)
-                        continue
-                    miles, _, _ = nearest_site(trial.locations, *patient_coords)
-                    if miles is None:
-                        not_enrolling.append(trial)
-                    elif miles > int(radius):
-                        farther.append((trial, miles))
-                        if closest is None or miles < closest[0]:
-                            closest = (miles, trial.nct_id)
-                    else:
-                        nearby.append(trial)
-                        if closest is None or miles < closest[0]:
-                            closest = (miles, trial.nct_id)
+            elif coverage["trials"] <= 0 and coverage["statements"] <= 0:
                 ranker_note = ""
-                try:
-                    with st.spinner("Indexing eligibility statements and reviewing them..."):
-                        indexed = index_trials(nearby or loaded)
-                        ranked = retrieve_for_profile(profile)
-                    st.session_state.trials_source = (
-                        f"ClinicalTrials.gov page, {indexed} statements indexed"
-                    )
-                except (OSError, ValueError, RuntimeError) as exc:
-                    ranked = []
-                    ranker_note = f"The statement index did not complete: {exc}"
-                by_id = {trial.nct_id: trial for trial in loaded}
-                for rt in ranked:
-                    original = by_id.get(rt.trial.nct_id)
-                    if original is not None:
-                        rt.trial = original
-                    rt.distance_miles = trial_distance_miles(
-                        rt.trial,
-                        profile.location_city or "",
-                        profile.location_state or "",
-                    )
+            for rt in ranked:
+                original = load_corpus_trial(rt.trial.nct_id)
+                if original is not None:
+                    rt.trial = original
+                rt.distance_miles = distance_by_id.get(rt.trial.nct_id)
+            st.session_state.trials = [item[0] for item in scope["within"]]
+            st.session_state.trials_source = (
+                f"Saved store, {len(scope['within'])} studies inside the diagnosis and radius set"
+            )
+            loaded = [None] * scope["loaded"]
+            same_type = scope["same_type"]
+            nearby = [trial for trial, _miles in scope["within"]]
+            farther = scope["farther"]
+            not_enrolling = scope["not_enrolling"]
+            closest = scope["closest"]
             st.session_state.search_summary = {
                 "location_known": patient_coords is not None,
                 "radius": int(radius),
@@ -1073,8 +1231,8 @@ def _render_matching_body() -> None:
                 "index_error": ranker_note,
                 "source": search_source,
                 "shown": len(ranked),
-                "diagnosis_excluded": int(scope["diagnosis_excluded"]) if coverage["statements"] > 0 else 0,
-                "unembedded": unembedded if coverage["statements"] > 0 else [],
+                "diagnosis_excluded": int(scope["diagnosis_excluded"]),
+                "unembedded": unembedded,
             }
             st.session_state.ranked = ranked
             st.session_state.selected_trials = []
@@ -1104,13 +1262,10 @@ def _render_matching_body() -> None:
         )
     if not ranked:
         if summary is None:
-            if corpus_status()["statements"] > 0:
-                st.info(
-                    "Click Find matching trials. The search uses stored studies that list this diagnosis "
-                    "and have an open U.S. site inside the radius."
-                )
-            else:
-                st.info("Load the vignette trials on this page, then click Find matching trials.")
+            st.info(
+                "Click Find matching trials. The search uses the saved store. "
+                "It does not download the corpus."
+            )
         else:
             st.warning(
                 match_empty_reason(
@@ -1312,35 +1467,15 @@ with st.sidebar:
         "Clear run removes the session profile, notes, and transcripts. "
         "A file already downloaded is unchanged."
     )
+    _signed_in_caption()
 
     st.markdown(
         '<div class="cth-section"><span class="cth-section-dot"></span>Data</div>',
         unsafe_allow_html=True,
     )
-    mock_mode = st.checkbox("Use synthetic offline trials", value=False)
-    if st.button("Load / refresh trial snapshot", use_container_width=True):
-        client = ClinicalTrialsClient(mock=mock_mode)
-        try:
-            with st.spinner("Loading trials..."):
-                st.session_state.trials = client.fetch_recruiting_oncology_trials(
-                    save_snapshot=not mock_mode
-                )
-                st.session_state.trials_source = "synthetic offline" if mock_mode else "ClinicalTrials.gov"
-        except (OSError, ValueError, RuntimeError) as exc:
-            st.error(f"Trials were not loaded: {exc}")
-        else:
-            st.success(f"{len(st.session_state.trials)} trials loaded.")
-    if st.button("Load the vignette trials", use_container_width=True):
-        try:
-            st.session_state.trials = ClinicalTrialsClient.load_vignette_trials()
-            st.success(
-                f"{len(st.session_state.trials)} vignette trials loaded "
-                "(saved ClinicalTrials.gov records)."
-            )
-        except (FileNotFoundError, ValueError, KeyError) as exc:
-            st.error(f"Could not load the vignette trials: {exc}")
-    if not st.session_state.trials:
-        st.info("Click 'Load / refresh trial snapshot' or 'Load the vignette trials' to begin.")
+    st.caption("Matching reads the saved store. This page does not start a corpus download.")
+    if not st.session_state.get("visit_session"):
+        _render_login_forms()
 
 if st.session_state.get("page") not in PAGE_OPTIONS:
     st.session_state.page = PAGE_OPTIONS[0]
@@ -1382,65 +1517,15 @@ elif page == PAGE_OPTIONS[1]:
                 '<div class="cth-section"><span class="cth-section-dot"></span>Voice Input</div>',
                 unsafe_allow_html=True,
             )
-            st.write("Voice Input supplies a question for this trial only.")
-            stt_html = """
-            <div style="border:1px solid var(--cth-border); border-radius:8px; padding:1rem; margin:0.5rem 0 1rem 0; background:var(--cth-card);">
-                <button id="startBtn" style="background:var(--cth-primary);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;">Start Listening</button>
-                <button id="stopBtn" style="background:var(--cth-danger);color:white;border:none;padding:0.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:700;display:none;">Stop</button>
-                <div id="transcript" style="margin-top:0.75rem; min-height:2rem; padding:0.5rem; background:var(--cth-surface); border-radius:6px;"></div>
-            </div>
-            <script>
-                const startBtn = document.getElementById('startBtn');
-                const stopBtn = document.getElementById('stopBtn');
-                const transcriptDiv = document.getElementById('transcript');
-                let recognition;
-                let finalTranscript = '';
-                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                    recognition = new SpeechRecognition();
-                    recognition.continuous = true;
-                    recognition.interimResults = true;
-                    recognition.lang = 'en-US';
-                    recognition.onresult = (event) => {
-                        let interim = '';
-                        for (let i = event.resultIndex; i < event.results.length; ++i) {
-                            if (event.results[i].isFinal) {
-                                finalTranscript += event.results[i][0].transcript;
-                            } else {
-                                interim += event.results[i][0].transcript;
-                            }
-                        }
-                        transcriptDiv.textContent = (finalTranscript + ' ' + interim).trim();
-                    };
-                    recognition.onend = () => {
-                        startBtn.style.display = 'inline-block';
-                        stopBtn.style.display = 'none';
-                        if (finalTranscript.trim() && window.Streamlit) {
-                            Streamlit.setComponentValue(finalTranscript.trim());
-                        }
-                    };
-                    startBtn.onclick = () => {
-                        finalTranscript = '';
-                        transcriptDiv.textContent = '';
-                        recognition.start();
-                        startBtn.style.display = 'none';
-                        stopBtn.style.display = 'inline-block';
-                    };
-                    stopBtn.onclick = () => recognition.stop();
-                } else {
-                    transcriptDiv.textContent = 'Speech recognition is not supported in this browser.';
-                    startBtn.style.display = 'none';
-                }
-            </script>
-            """
-            stt_result = components.html(stt_html, height=180)
+            st.write("Voice Input supplies a question for this trial only. A denied microphone leaves the typed question usable.")
+            stt_result = components.html(recognition_html(), height=180)
             if isinstance(stt_result, str) and stt_result.strip():
                 st.session_state.stt_question = stt_result.strip()
             st.write(f"Selected trial: {trial_id} — {getattr(trial, 'title', '')}")
             if st.session_state.get("discussion_trial_id") not in (None, trial_id):
                 st.session_state.discussion_answer = None
             question_key = f"discussion_question_{trial_id}"
-            spoken = st.session_state.get("stt_question") or ""
+            spoken = fill_question(st.session_state.get("stt_question") or "")
             if spoken:
                 st.session_state[question_key] = spoken
                 st.session_state.stt_question = ""
@@ -1449,32 +1534,23 @@ elif page == PAGE_OPTIONS[1]:
                 key=question_key,
                 placeholder="What does randomization mean in this study?",
             )
-            if st.button("Get answer", key="discussion_get_answer") and question.strip():
-                agent = QAAgent(llm_provider=_LLM)
-                history = ""
-                if st.session_state.profile is not None:
-                    history = str(st.session_state.profile.to_dict())
-                answer = agent.answer(
-                    question.strip(),
-                    [trial],
-                    history,
-                    user_role="patient",
-                )
-                st.session_state.discussion_answer = {
-                    "trial_id": trial_id,
-                    "answer": answer.answer,
-                    "source": answer.source_passage,
-                    "missing": answer.missing_info,
-                }
-                st.session_state.discussion_trial_id = trial_id
+            ask_text = st.button("Get answer", key="discussion_get_answer")
+            ask_voice = st.button("Ask spoken question", key="discussion_ask_voice")
+            if ask_text and question.strip():
+                _ask_kept_trial(question.strip(), trial, trial_id, "text")
+            if ask_voice and question.strip():
+                _ask_kept_trial(question.strip(), trial, trial_id, "voice")
             stored = st.session_state.get("discussion_answer")
             if (
                 isinstance(stored, dict)
                 and stored.get("trial_id") == trial_id
                 and st.session_state.get("discussion_trial_id") == trial_id
             ):
+                components.html(synthesis_html(stored.get("answer") or ""), height=0)
                 sac_ui.card(title="Answer", description=stored.get("answer") or "", color="primary")
-                if stored.get("source"):
+                for source in stored.get("sources") or []:
+                    st.caption(f"Source: {source[:200]}")
+                if stored.get("source") and not stored.get("sources"):
                     st.caption(f"Source: {stored['source'][:200]}")
                 if stored.get("missing"):
                     sac_ui.alert(

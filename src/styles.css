@@ -584,7 +584,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Make muted text lighter for dark mode readability */
 .cth-badge {
-    color: var(--cth-text) !important;
+    font-weight: 700;
 }
 
 /* Input placeholders */
@@ -623,7 +623,7 @@ section[data-testid="stSidebar"] label {
 }
 
 /* Force high contrast on all text not explicitly styled */
-p, span, div, li, td, th {
+p, div, li, td, th {
     /* Only apply if no explicit color set */
 }
 

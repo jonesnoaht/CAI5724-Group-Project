@@ -4,6 +4,8 @@ Source of the questions: Cameron G. Wilson, `cam.g.wilson@ufl.edu`, subject `CAI
 
 This file replaces `docs/Milestone4_Check-In.pdf` for submission. That PDF still says December 2 and names commits and a Streamlit app that are not in this checkout.
 
+The visit shell on branch `cth/visit` is in this worktree. Class app: `https://nixos-1.tail3ccf11.ts.net:8443/`. Class docs: `https://nixos-1.tail3ccf11.ts.net/`. Those addresses are the tailnet routes. This worktree is not the process those routes were serving when this note was revised.
+
 Verified checkout after integration: `https://github.com/jonesnoaht/CAI5724-Group-Project`, branch `main`. The Streamlit app, vignettes, and review UI were copied from `bionic/initial_frontend` and `salvage/ux-flow-review`. Those histories do not share a root with `main`, so they were not merged as one history. `src/close_to_home/core.py` stayed the longer kernel from `main`. Command: `uv run pytest -q`. Result: 137 passed, 14 subtests passed.
 
 ## 1. What is your in-class presentation date?
@@ -22,24 +24,24 @@ What is done, and tested, is the numeric honesty kernel, plain-text intake, and 
 
 ## 3. Overall, where does your AI system stand today? What is working? What isn't?
 
-Working, in this checkout only:
+Working, in this checkout:
 
 - Intake of a synthetic plain-text chart extracts only supported fields. Empty, historical, negated, and instruction lines do not fill a field. A medication mention stays a mention.
 - A clinician confirmation returns a new fact and keeps the original. Voice and other non-clinicians cannot confirm.
 - Conflicting values keep every span and stay uncertain. A resolution keeps the original evidence and the new fact.
 - A failed numeric cutoff stays not met. A missing field stays uncertain. Similarity leaves each finding visible. Patient-facing operations require a keep. An absent expanded-access list produces no suggestion.
+- The visit page has patient and provider logins. A patient sees only that patient's saved profile. A provider sees the saved profiles. There is no role selector that grants provider. Authored record details are labeled editable fields.
+- Find matching trials reads the saved store. The page lists stored studies in pages and opens an NCT lookup without a corpus download.
+- After one trial is kept, a typed question and a spoken question use the same answer path. Browser speech recognition fills the question. Browser speech synthesis speaks the answer and the page shows that text and its sources.
 - The package test rejects external I/O and an answer generator. These tests use synthetic fixtures only.
-- `uv run pytest -q` on 2026-11-22: 52 passed.
 
-Not working, and not present in this checkout:
+Partial, in this checkout:
 
-- A ClinicalTrials.gov client is in `src/clinicaltrials_client.py`. A fresh download was not run for this check-in. The vignette snapshot already in `data/vignettes/` is the local trial file.
-- No TrialGPT or mCODE files.
-- No language-model call for prose criteria, explanations, or question answering.
-- The Streamlit app is now in this checkout (`streamlit_app.py`), with provider and patient pages. It is not deployed. No public URL was verified from this machine.
-- Trial vignettes and a local trials snapshot file are in `data/vignettes/`. A fresh ClinicalTrials.gov download was not run for this check-in.
-- The honesty kernel remains the numeric gate. Frontend age checks go through `src/honesty_bridge.py`.
-- No end-to-end evaluation and no reported precision, recall, or F1.
+- A ClinicalTrials.gov client is in `src/clinicaltrials_client.py`. The visit page does not start a full corpus download. A fresh download was not run for this check-in.
+- No TrialGPT or mCODE files, and no reported precision, recall, or F1.
+- Prose criteria, the curator explanation store, and the named public dictionaries are partial.
+- FHIR, C-CDA, pill-bottle photos, visual page retrieval, and a full visit export are partial.
+- The class app address is `https://nixos-1.tail3ccf11.ts.net:8443/`. The class docs address is `https://nixos-1.tail3ccf11.ts.net/`. This worktree is not claimed to be the process behind those routes.
 
 ## 4. Describe any major challenges your team has faced.
 
@@ -69,7 +71,9 @@ The sequence changes in one place. Evaluation against TrialGPT or a live trial s
 
 The December 2 final-demo date moves to December 9 because the instructor moved the presentation. The November 20 public-demo target was missed. It is not silently marked done.
 
-Speech, the patient screen, and the expanded-access suggestion remain in the plan. They are not implemented in this checkout.
+Speech recognition and speech output on the kept trial are in the visit shell. They use the browser. A checked medical speech model is partial.
+
+The expanded-access suggestion on the page is partial. The honesty kernel can label a supplied public entry. The page does not invent one.
 
 ## 7. List each dataset you are using, including links to any public datasets.
 
@@ -98,16 +102,16 @@ What the passing tests use: synthetic sentences and numbers written in the test 
 
 ## 9. Describe your plan for the in-class interactive demo.
 
-Platform: Streamlit, now in this repository as `streamlit_app.py`. Where it will run for class: each student's own machine, with `uv run streamlit run streamlit_app.py` after installing the requirements. A public hosted page is still not deployed. HiPerGator is not the access path. The tailnet name in the previous check-in is not used.
+Platform: Streamlit, in this repository as `streamlit_app.py`. Classmates on the tailnet open `https://nixos-1.tail3ccf11.ts.net:8443/`. The docs site is `https://nixos-1.tail3ccf11.ts.net/`. A local start is `uv run streamlit run streamlit_app.py` after installing the requirements. HiPerGator is not the access path.
 
-How students will access the honesty tests today: clone the repository and run `uv run pytest -q`. That command passed here with 137 tests. The Streamlit page is the interactive demo. It keeps a failed numeric cutoff as not met.
+How students will access the honesty tests: clone the repository and run `uv run pytest -q`. The visit page keeps a failed numeric cutoff as not met. Patient and provider logins are different. Discussion of the one kept trial accepts typed text and browser speech on the same answer path.
 
-The planned class page, once built, will accept a typed synthetic profile or vignette, show criterion flags, require a clinician keep before a patient explanation, and refuse a drug-access suggestion when the expanded-access list is missing. Uploaded charts stay on the demo machine.
+The planned class page accepts a typed synthetic profile or an authored profile, shows criterion flags, requires a keep before a patient question, and leaves a drug-access suggestion blank when the expanded-access list is missing. Uploaded charts stay on the demo machine. FHIR, C-CDA, pill-bottle photos, and a full visit export are partial.
 
 ## 10. List any remaining uncertainties, questions, or unresolved challenges.
 
 - Whether a prose eligibility sentence can be labeled without turning a missing passage into "not met" or a similarity score into "met."
 - Whether the TrialGPT benchmark and a ClinicalTrials.gov snapshot can be downloaded and evaluated before December 9.
-- Which public page, if any, classmates can open without installing the repository. No URL works from this check-in.
+- Which public page classmates can open without installing the repository. The class addresses are `https://nixos-1.tail3ccf11.ts.net:8443/` for the app and `https://nixos-1.tail3ccf11.ts.net/` for these docs. Whether the live process is this worktree was not rechecked for this revision.
 - How the group will split the remaining download, evaluation, and demo work. This file does not assign a person to a step.
 - The previous check-in PDF must not be resubmitted. Its date, commits, and Streamlit claims do not match this checkout.
