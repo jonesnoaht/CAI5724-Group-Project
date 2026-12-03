@@ -96,7 +96,8 @@ def test_unknown_filter_is_rejected(tmp_path):
         list_studies(0, 10, {"everything": True}, db)
 
 
-def test_default_store_path_is_not_the_group_project_copy():
+def test_default_store_path_is_the_checkout_index():
     from src.eligibility_store import INDEX_PATH
 
-    assert "CAI5724-Group-Project" not in str(INDEX_PATH)
+    assert INDEX_PATH.name == "eligibility.sqlite"
+    assert INDEX_PATH.parent.name == ".trial_index"
