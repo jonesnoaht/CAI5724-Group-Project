@@ -1,6 +1,6 @@
 # Close to Home
 
-Close to Home is a course prescreening aid for a community oncology visit. A clinician saves a profile, ingests a note for that profile, scans the note for conflicting statements, and searches recruiting studies from the Matching page.
+Close to Home is a course prescreening aid for a community oncology visit. You sign in as a patient or as a provider, open a saved profile, ingest a note, scan the note for conflicting statements, and search recruiting studies from the Matching page.
 
 The running app is the checkout at `/home/noahtjones/CAI5724-Group-Project`. The page radio is **Patient workspace**, **Matching**, and **About & Safety**.
 
@@ -14,8 +14,8 @@ The running app is the checkout at `/home/noahtjones/CAI5724-Group-Project`. The
 
 ## What the visit does
 
-**Patient workspace** starts with **Profile start**. **Create a new profile** opens an intake form for age, sex, diagnosis, city, and state. **Select an existing profile** loads one of 15 authored files, `CTH-01` through `CTH-15`.
+Sign in comes first. A patient login opens only that patient's saved profile. A provider login lists every saved profile. There is no role selector.
 
-After a profile is saved, the workspace shows that profile and two tabs: **Records** and **Conflict review**. Matching is its own page. **Find matching trials** searches the local eligibility-statement store when that store has statements, and uses ClinicalTrials.gov when the store is empty.
+**Patient workspace** shows the signed-in profile as labeled fields, then the tabs **Records** and **Conflict review**. Matching is its own page. **Find matching trials** reads the local eligibility-statement store. The store currently holds the recruiting-cancer download, 18,907 studies.
 
-**Discuss selected trials** stays on the Matching page. It opens after one trial is kept.
+**Discuss selected trials** stays on the Matching page. It opens after one trial is kept. A typed question and a spoken question use the same Navigator answer path.

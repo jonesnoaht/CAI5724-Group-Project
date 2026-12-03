@@ -7,23 +7,25 @@ The screenshots in `docs/images/` are from an earlier Provider Dashboard.
 ## Before you start
 
 - Open the app with [Open the app](quickstart.md).
-- Stay on the page radio labeled **Page**.
+- Sign in with a testing login from that page.
 
 ## Steps
 
-1. Open **Patient workspace**.
+1. Sign in.
 
-   With no saved profile, the page shows **Profile start**. Choose **Create a new profile** or **Select an existing profile**.
+   **Sign in as patient** with `patient` opens record `CTH-01`. **Sign in as provider** with `provider` lists `CTH-01` and `CTH-02`.
 
-2. Save a profile.
+   Expected result: the page shows that profile as labeled fields, then the tabs **Records** and **Conflict review**.
 
-   **Create a new profile** asks for age, sex, diagnosis, city, and state, then **Review profile**, then **Save profile**. **Select an existing profile** lists the authored files and loads the one you choose with **Use this profile**.
+2. Read the saved fields.
 
-   Expected result: the page shows the saved profile, then the tabs **Records** and **Conflict review**.
+   Age, sex, diagnosis, city, state, and the other authored details are labeled fields. Edit a field and save. The next sign-in shows the saved value.
 
 3. Open **Records**.
 
-   An authored profile offers **View this profile's source record**. A profile you created on this visit offers an uploader for `.pdf`, `.txt`, `.docx`, and `.md`. A PDF shows the text layer and the OCR read.
+   Upload a `.pdf`, `.txt`, `.docx`, or `.md` note or test result for this profile. A PDF shows the text layer and the OCR read.
+
+   Expected result: the file remains on that profile after you sign out and sign in again.
 
 4. Open **Conflict review**.
 
@@ -31,10 +33,12 @@ The screenshots in `docs/images/` are from an earlier Provider Dashboard.
 
 5. Open **Matching**.
 
-   Set **Search radius (miles)**. The control starts at 100. When the authored file stored a radius from 10 to 3000, that value is the starting number. Choose **Find matching trials**.
+   Set **Search radius (miles)**. Choose **Find matching trials**. Keep one study with the button on its card.
 
-   Keep one study with the button on its card. **Discuss selected trials** then accepts a question for that study. **Start Listening** is on that pane after a study is kept.
+6. Discuss that study.
 
-6. Optional: choose **Clear run** in the sidebar.
+   Type a question, or choose **Start Listening** and then send the filled question. The page shows the answer and its sources. The spoken reply uses the same text.
 
-   Expected result: the session profile, notes, and transcripts are gone. A file already downloaded stays on disk.
+7. Optional: choose **Clear run** in the sidebar.
+
+   Expected result: the session profile, notes, and transcripts on this screen are cleared. The saved patient store and a file already downloaded stay on disk.

@@ -4,7 +4,7 @@
 
 | Label | What it shows |
 | --- | --- |
-| **Patient workspace** | Profile start, saved profile, **Records**, **Conflict review** |
+| **Patient workspace** | Signed-in profile, labeled fields, **Records**, **Conflict review** |
 | **Matching** | Search radius, **Find matching trials**, one kept study, **Discuss selected trials** |
 | **About & Safety** | Course description, the four modules, and the team list |
 

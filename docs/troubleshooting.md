@@ -20,7 +20,7 @@ A study inside the radius with no stored eligibility statements is named on the 
 
 ## The Records tab lists the wrong note
 
-Records shows the active profile's authored file, or an upload stored for this profile. Select that profile again from **Profile start** before you upload. An upload stores the note. It leaves the saved field values as they were.
+Records shows the signed-in profile's saved file, or an upload stored for this profile. Sign in as that patient again before you upload. An upload stays on that profile.
 
 ## Conflict review says Review pending
 
