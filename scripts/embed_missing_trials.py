@@ -1,95 +1,97 @@
-"""Embed recruiting studies that are stored but have no current statement vectors.
+"""Embed stored studies that have no current statement vectors.
 
+This does not download ClinicalTrials.gov and does not start a harvest.
 Stops when Navigator reports a spent budget. Does not call the catalog complete.
 """
 
 from __future__ import annotations
 
-import sqlite3
+import argparse
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.eligibility_store import (
-    INDEX_PATH,
-    SPLITTER_VERSION,
-    corpus_status,
-    index_trials,
-    load_corpus_trial,
-    scope_stored_trials,
-)
-from src.geo import city_coords
-from src.loaded_profiles import list_gold_profile_choices, profile_from_gold_file
-from src.navigator_client import install_pinned_dns
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Embed stored recruiting-cancer studies that have no current statement vectors. "
+            "This does not download ClinicalTrials.gov and does not start a whole-corpus download. "
+            "Store selection: --store. "
+            "Resume: --resume continues the remaining unembedded studies. "
+            "Bounded batch limit: --max-batches (default 1) and --batch-size. "
+            "Status: --status prints embed progress and does not embed or download."
+        )
+    )
+    parser.add_argument("--store", help="Select the SQLite eligibility store.")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume embedding studies that are stored but not yet embedded.",
+    )
+    parser.add_argument(
+        "--max-batches",
+        type=int,
+        default=1,
+        help="Bounded batch limit for this invocation. Default 1.",
+    )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=25,
+        help="Studies per batch. Combined with --max-batches, this bounds the invocation.",
+    )
+    parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Print embed status and exit. Does not download.",
+    )
+    return parser
 
 
-def missing_ids() -> list[str]:
-    with sqlite3.connect(INDEX_PATH) as conn:
-        rows = conn.execute(
-            """
-            SELECT c.nct_id
-            FROM corpus_trials c
-            WHERE NOT EXISTS (
-                SELECT 1 FROM trial_split_version v
-                WHERE v.nct_id = c.nct_id AND v.splitter_version = ?
-            )
-            ORDER BY c.nct_id
-            """,
-            (SPLITTER_VERSION,),
-        ).fetchall()
-    return [row[0] for row in rows]
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    from src.eligibility_store import corpus_status, studies_missing_embeddings
 
+    path = args.store
+    missing = studies_missing_embeddings(path)
+    if args.status:
+        status = corpus_status(path)
+        status["missing"] = len(missing)
+        status["store"] = str(path or "")
+        print(json.dumps(status, indent=2, default=str))
+        return 0
+    if args.max_batches < 1 or args.batch_size < 1:
+        print("batch limits must be at least 1", flush=True)
+        return 2
 
-def priority_ids(missing: set[str]) -> list[str]:
-    """Course profiles first: a title or condition that names the saved diagnosis."""
-    if not missing:
-        return []
-    with sqlite3.connect(INDEX_PATH) as conn:
-        rows = conn.execute(
-            """
-            SELECT nct_id FROM corpus_trials
-            WHERE nct_id IN ({})
-              AND (
-                lower(condition) LIKE '%non-small cell%'
-                OR lower(condition) LIKE '%nsclc%'
-                OR lower(title) LIKE '%non-small cell%'
-                OR lower(title) LIKE '%nsclc%'
-                OR lower(condition) LIKE '%lung adenocarcinoma%'
-                OR lower(title) LIKE '%lung adenocarcinoma%'
-              )
-            """.format(",".join("?" for _ in missing)),
-            tuple(missing),
-        ).fetchall()
-    return [row[0] for row in rows]
+    from src.eligibility_store import index_trials, load_corpus_trial
+    from src.navigator_client import install_pinned_dns
 
-
-def main() -> int:
     install_pinned_dns()
-    missing = missing_ids()
-    first = priority_ids(set(missing))
-    rest = [nct_id for nct_id in missing if nct_id not in set(first)]
-    order = first + rest
-    print(f"missing={len(missing)} priority={len(first)}", flush=True)
+    limit = args.max_batches * args.batch_size
+    print(f"missing={len(missing)} bounded={limit}", flush=True)
     done = 0
-    for nct_id in order:
-        trial = load_corpus_trial(nct_id)
+    for nct_id in missing[:limit]:
+        trial = load_corpus_trial(nct_id, path)
         if trial is None:
             continue
         try:
-            index_trials([trial])
+            index_trials([trial], index_path=path)
         except (OSError, RuntimeError) as exc:
             message = str(exc)
             print(f"trial_embed_failed {nct_id} {message}", flush=True)
-            if "budget_exceeded" in message:
-                print("EMBED_STOPPED budget", corpus_status(), flush=True)
+            if "budget_exceeded" in message or "Budget has been exceeded" in message:
+                print("EMBED_STOPPED budget", corpus_status(path), flush=True)
                 return 3
             continue
         done += 1
         if done % 25 == 0:
-            print(f"embedded_this_run={done}", corpus_status(), flush=True)
-    print("EMBED_PASS", corpus_status(), flush=True)
+            print(f"embedded_this_run={done}", corpus_status(path), flush=True)
+    print("EMBED_PASS", corpus_status(path), flush=True)
     return 0
 
 
