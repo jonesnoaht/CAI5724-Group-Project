@@ -35,6 +35,14 @@ The screenshots in `docs/images/` are from an earlier Provider Dashboard.
 
    Set **Search radius (miles)**. Choose **Find matching trials**. Keep one study with the button on its card.
 
+   The selected trial shows a decision trace, an evidence key, and **Selected-trial readings**. Those readings are the similarity margin to the next displayed card, an allowlisted preview of the diagnosis used in matching and the saved NCT id, separate met / not_met / uncertain counts, and the stored site-distance comparison when this search already recorded it. **Search readings** shows the in-scope distance distribution and the store fingerprint when this search stored them. A missing stored value is named as a gap. The displayed cards are not used as the full in-scope set.
+
+   **Provider review budget** is a nonnegative integer. The page shows how many uncertain flags exceed that budget. The flags stay visible.
+
+   **Session review note** keeps a criterion identity and an intended follow-up for this profile and trial in the current session. **Keep session review note** stores that pair. Signing out drops it. The saved profile and the discussion stay unchanged.
+
+   A criterion badge shows the status and the first 60 characters, and it expands to the complete saved wording.
+
 6. Discuss that study.
 
    Type a question, or choose **Start Listening** and then send the filled question. The page shows the answer and its sources. The spoken reply uses the same text.

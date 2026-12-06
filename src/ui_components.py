@@ -8,6 +8,8 @@ All functions accept the same core props regardless of backend.
 
 from __future__ import annotations
 
+import hashlib
+import html
 from typing import Optional
 
 try:
@@ -272,17 +274,136 @@ def stat_card(
 # ---------------------------------------------------------------------------
 # Helper: criterion badge with status color
 # ---------------------------------------------------------------------------
-def criterion_badge(status: str, text: str) -> None:
-    """Render a criterion flag badge colored by status."""
-    status_map = {
-        "met": "success",
-        "not_met": "danger",
-        "uncertian": "warning",
-        "uncertain": "warning",
+# Page handoff when `text` is not the unsliced saved criterion. Existing
+# positional callers stay valid; this keyword is how the page passes the
+# complete original wording beside the 60-character flag.
+FULL_SAVED_TEXT_ARGUMENT = "full_saved_text"
+CRITERION_PREVIEW_CHARS = 60
+
+_CRITERION_STATUS_COLOR = {
+    "met": "success",
+    "not_met": "danger",
+    "uncertian": "warning",
+    "uncertain": "warning",
+}
+_CRITERION_STATUS_ICON = {
+    "met": "✅",
+    "not_met": "❌",
+    "uncertian": "⚠️",
+    "uncertain": "⚠️",
+}
+
+
+def _criterion_flag_label(status: str) -> str:
+    icon = _CRITERION_STATUS_ICON.get(status, "")
+    if icon:
+        return f"{icon} {status.replace('_', ' ').title()}"
+    return status
+
+
+def _criterion_identity(
+    status: str,
+    saved: str,
+    trial_id: Optional[str],
+    criterion_id: Optional[str],
+) -> str:
+    """Identity is the trial, the criterion, and the full wording — not the preview."""
+    trial = "" if trial_id is None else str(trial_id)
+    named = "" if criterion_id is None else str(criterion_id)
+    return "\x1f".join((trial, status, named, saved))
+
+
+def criterion_badge_parts(
+    status: str,
+    text: str,
+    *,
+    full_saved_text: Optional[str] = None,
+    trial_id: Optional[str] = None,
+    criterion_id: Optional[str] = None,
+) -> dict:
+    """Pair the existing flag with the complete saved wording.
+
+    The flag preview is ``text[:60]``, unchanged. ``full_saved_text`` is the
+    selected trial's original criterion text. When the caller omits it, ``text``
+    is used verbatim and is complete only if the caller did not pre-slice it.
+    Qualifiers and exceptions are not rewritten or split.
+    """
+    preview = text[:CRITERION_PREVIEW_CHARS]
+    saved = text if full_saved_text is None else full_saved_text
+    flag_label = _criterion_flag_label(status)
+    identity = _criterion_identity(status, saved, trial_id, criterion_id)
+    return {
+        "status": status,
+        "flag_label": flag_label,
+        "preview": preview,
+        "badge_text": f"{flag_label}: {preview}",
+        "color": _CRITERION_STATUS_COLOR.get(status, "primary"),
+        "full_saved_text": saved,
+        "flag_truncated": len(text) > CRITERION_PREVIEW_CHARS,
+        "wording_hidden_by_flag": saved != preview,
+        "trial_id": trial_id,
+        "criterion_id": criterion_id,
+        "identity": identity,
+        "identity_token": hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16],
     }
-    color = status_map.get(status, "primary")
-    icon = {"met": "✅", "not_met": "❌", "uncertian": "⚠️", "uncertain": "⚠️"}.get(
-        status, ""
+
+
+def criterion_badge_html(parts: dict) -> str:
+    """Flag pill and expandable saved wording on one row."""
+    color_map = {
+        "primary": "var(--cth-primary)",
+        "success": "var(--cth-success)",
+        "warning": "var(--cth-warning)",
+        "danger": "var(--cth-danger)",
+        "muted": "var(--cth-muted)",
+    }
+    color = parts["color"]
+    background = color_map.get(color, "var(--cth-primary)")
+    foreground = "white" if color in ("primary", "success", "danger") else "var(--cth-text)"
+    flag = html.escape(parts["badge_text"], quote=True)
+    saved = html.escape(parts["full_saved_text"], quote=True)
+    status = html.escape(str(parts["status"]), quote=True)
+    trial = html.escape("" if parts["trial_id"] is None else str(parts["trial_id"]), quote=True)
+    token = html.escape(parts["identity_token"], quote=True)
+    return (
+        '<div class="cth-criterion-row" '
+        f'data-criterion-identity="{token}" '
+        f'data-flag-status="{status}" '
+        f'data-trial-id="{trial}" '
+        'style="display:flex;align-items:flex-start;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.35rem;">'
+        '<span style="display:inline-flex;align-items:center;gap:0.4rem;'
+        "padding:0.35rem 0.9rem;border-radius:999px;font-size:0.75rem;font-weight:700;"
+        f'background:{background};color:{foreground};border:none;">{flag}</span>'
+        '<details class="cth-criterion-saved" style="flex:1;min-width:12rem;">'
+        "<summary>Complete saved wording</summary>"
+        '<p class="cth-criterion-saved-text" '
+        f'style="white-space:pre-wrap;margin:0.35rem 0 0;">{saved}</p>'
+        "</details></div>"
     )
-    label = f"{icon} {status.replace('_', ' ').title()}" if icon else status
-    badge(f"{label}: {text[:60]}", color=color)
+
+
+def criterion_badge(
+    status: str,
+    text: str,
+    *,
+    full_saved_text: Optional[str] = None,
+    trial_id: Optional[str] = None,
+    criterion_id: Optional[str] = None,
+) -> None:
+    """Render a criterion flag and the complete saved wording beside it.
+
+    ``criterion_badge(status, text)`` still works. The flag remains the status
+    label plus a 60-character preview. Pass ``full_saved_text`` when ``text``
+    is not the unsliced saved criterion. Pass ``trial_id`` and ``criterion_id``
+    so a repeated short label does not keep the previous trial's wording.
+    """
+    import streamlit as st
+
+    parts = criterion_badge_parts(
+        status,
+        text,
+        full_saved_text=full_saved_text,
+        trial_id=trial_id,
+        criterion_id=criterion_id,
+    )
+    st.markdown(criterion_badge_html(parts), unsafe_allow_html=True)

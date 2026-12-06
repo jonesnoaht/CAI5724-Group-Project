@@ -192,6 +192,35 @@ def test_store_adapter_uses_existing_index_when_names_are_absent():
     assert get_study("NCT1", store=Store()).nct_id == "NCT1"
 
 
+def test_store_adapter_normalizes_a_list_page_into_a_dict():
+    class Trial:
+        def __init__(self, nct_id):
+            self.nct_id = nct_id
+            self.title = nct_id
+            self.condition = ""
+
+    class Store:
+        def list_studies(self, *, limit, offset):
+            return [Trial("NCT1")]
+
+        def indexed_nct_ids(self):
+            return {"NCT1", "NCT2"}
+
+    page = list_studies(limit=1, offset=0, store=Store())
+    assert page["studies"][0]["nct_id"] == "NCT1"
+    assert page["total"] == 2
+    assert page["limit"] == 1
+    assert page["offset"] == 0
+
+
+def test_page_radio_keeps_a_stable_key():
+    # index= must not be an argument: Streamlit mixes it into an unkeyed radio id.
+    start = APP.index('st.radio(\n    "Page",')
+    call = APP[start : APP.index(")", start)]
+    assert 'key="visit_page"' in call
+    assert "index=" not in call
+
+
 def test_page_does_not_start_a_corpus_download_or_dump_json():
     assert "fetch_recruiting_oncology_trials" not in APP
     assert "Load the vignette trials" not in APP

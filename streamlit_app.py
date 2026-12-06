@@ -7,6 +7,7 @@ on that page, not a modal and not a separate page.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import sqlite3
@@ -19,7 +20,9 @@ import folium
 from streamlit_folium import st_folium
 
 from src.eligibility_store import (
+    INDEX_PATH,
     corpus_status,
+    lists_saved_diagnosis,
     load_corpus_trial,
     nct_ids_with_statements,
     retrieve_for_profile,
@@ -30,6 +33,7 @@ from src.patient_schema import PatientProfile, missing_required
 from src.intake import IntakeExtractor
 from src.ranking import matches_cancer_type
 from src.geo import city_coords, nearest_site
+from src.honesty_bridge import age_cutoff_status
 from src import ui_components as sac_ui
 from src.conflict_review_bridge import submit_conflict_review
 from src.plain_text_profile import apply_plain_text_mentions, conflict_groups_from_text
@@ -46,8 +50,15 @@ from src.visit_ia import (
     authored_search_radius,
     conflict_tab_needs_attention,
     conflict_tab_status,
+    criterion_agreement_tally,
     discussion_allowed,
+    decision_trace_lines,
+    evidence_coverage_lines,
+    evidence_key_lines,
+    field_source_comparison,
     match_empty_reason,
+    matching_input_changes,
+    matching_input_receipt,
     missing_matching_inputs,
     ranking_ready,
     source_modal_may_mutate,
@@ -313,6 +324,8 @@ def _init_state() -> None:
     st.session_state.setdefault("visit_session", None)
     st.session_state.setdefault("stored_offset", 0)
     st.session_state.setdefault("record_edits", {})
+    st.session_state.setdefault("session_review_notes", {})
+    st.session_state.setdefault("provider_review_budget", 0)
 
 
 def _catalog() -> list[dict]:
@@ -576,6 +589,10 @@ def _clear_run() -> None:
     st.session_state.pdf_dual_read = None
     _clear_record_state()
     _reset_match_state()
+    st.session_state.session_review_notes = {}
+    for key in list(st.session_state.keys()):
+        if str(key).startswith(("review_criterion_", "review_followup_")):
+            del st.session_state[key]
 
 
 def _render_pdf_dual_read(reads: dict | None) -> None:
@@ -650,6 +667,60 @@ def _select_existing_profile(path: Path, label: str) -> None:
         notes,
         vignette_path=str(vignette_path) if vignette_path.is_file() else "",
     )
+
+
+def _render_decision_trace(kept, profile, radius) -> None:
+    """Show the four decisions that kept the one selected trial."""
+    trial = kept.trial
+    summary = st.session_state.get("search_summary") or {}
+    ranked = st.session_state.ranked or []
+    position = next(
+        (
+            index
+            for index, item in enumerate(ranked, start=1)
+            if getattr(getattr(item, "trial", None), "nct_id", None) == trial.nct_id
+        ),
+        None,
+    )
+    patient = None
+    if profile and profile.location_city and profile.location_state:
+        patient = city_coords(profile.location_city, profile.location_state)
+    site_name = ""
+    site_open = False
+    miles = getattr(kept, "distance_miles", None)
+    if patient is not None:
+        found_miles, loc, _coords = nearest_site(trial.locations or [], *patient)
+        if loc is not None:
+            site_open = True
+            site_name = ", ".join(
+                part
+                for part in (loc.get("facility"), loc.get("city"), loc.get("state"))
+                if part
+            )
+            if miles is None:
+                miles = found_miles
+    if not site_name:
+        site_name = site_label(trial, profile)
+        site_open = site_name not in ("", "?")
+    lines = decision_trace_lines(
+        nct_id=trial.nct_id,
+        diagnosis=profile.diagnosis or "",
+        diagnosis_listed=lists_saved_diagnosis(profile, trial),
+        title=trial.title or "",
+        condition=trial.condition or "",
+        site_name="" if site_name == "?" else site_name,
+        site_open_us=site_open and site_name not in ("", "?"),
+        distance_miles=miles,
+        radius_miles=int(radius) if radius is not None else summary.get("radius"),
+        similarity=getattr(kept, "score", None),
+        rank_position=position,
+        ranked_count=len(ranked) or None,
+        in_scope_count=summary.get("within_radius"),
+    )
+    st.subheader("Decision trace")
+    st.caption("These are the steps this search used for the one selected trial.")
+    for line in lines:
+        st.write(line)
 
 
 def _keep_one_trial(ranked_trial) -> None:
@@ -836,6 +907,45 @@ def _render_saved_summary(profile: PatientProfile) -> None:
         _start_new_profile()
         st.rerun()
     _render_existing_profile_picker(button_label="Use this profile instead")
+    _render_saved_versus_note(profile)
+
+
+def _render_saved_versus_note(profile: PatientProfile) -> None:
+    """Show the saved profile beside the unconfirmed note read. Matching stays on the saved profile."""
+    st.subheader("Saved profile and note read")
+    st.caption(
+        "Matching uses the saved profile. "
+        "The note read is unconfirmed and does not replace those values."
+    )
+    extract = st.session_state.get("unconfirmed_extract")
+    if extract is None:
+        st.info("No unconfirmed note read is stored for this profile.")
+        return
+    saved = {
+        "age": profile.age,
+        "sex": profile.sex or "",
+        "diagnosis": profile.diagnosis or "",
+        "location_city": profile.location_city or "",
+        "location_state": profile.location_state or "",
+    }
+    read = {
+        "age": extract.age,
+        "sex": extract.sex or "",
+        "diagnosis": extract.diagnosis or "",
+        "location_city": extract.location_city or "",
+        "location_state": extract.location_state or "",
+    }
+    header = st.columns(4)
+    header[0].write("Field")
+    header[1].write("Saved profile")
+    header[2].write("Unconfirmed note read")
+    header[3].write("Mark")
+    for row in field_source_comparison(saved, read):
+        cols = st.columns(4)
+        cols[0].write(row["field"])
+        cols[1].write(_shown(row["saved"]) or "not stated")
+        cols[2].write(_shown(row["read"]) or "not stated")
+        cols[3].write(row["mark"])
 
 
 def _render_unconfirmed_read() -> None:
@@ -1132,6 +1242,441 @@ def _render_workspace() -> None:
         _render_conflict_tab()
 
 
+def _store_fingerprint(path: Path) -> str:
+    """SHA-256 of the saved store file. Computed once, at search time."""
+    if not path.is_file():
+        return ""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _coverage_snapshot(profile, radius: int) -> dict:
+    profile_id = Path(st.session_state.get("selected_gold_path") or "").stem
+    if not profile_id:
+        profile_id = st.session_state.get("selected_profile_label") or ""
+    return {
+        "profile_id": profile_id,
+        "store_fingerprint": _store_fingerprint(INDEX_PATH),
+        "checks": [
+            "diagnosis listed in the title or condition",
+            "open U.S. site inside the search radius, in miles",
+            "statement similarity order inside that set",
+        ],
+        "radius_miles": int(radius),
+        "diagnosis": profile.diagnosis or "",
+    }
+
+
+ALLOWLISTED_PREVIEW_FIELDS = (
+    "diagnosis_used_in_matching",
+    "nct_id",
+)
+_EXPECTED_CRITERION_STATUSES = ("met", "not_met", "uncertain")
+
+
+def _is_sha256(value) -> bool:
+    if not isinstance(value, str) or len(value) != 64:
+        return False
+    return all(character in "0123456789abcdef" for character in value)
+
+
+def _nonnegative_int(value, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{label} must be a nonnegative integer")
+    return value
+
+
+def similarity_margin_reading(selected_score, following_score) -> dict:
+    """Selected similarity minus the next displayed candidate, in similarity units."""
+    if following_score is None:
+        return {
+            "available": False,
+            "margin": None,
+            "label": "Similarity margin unavailable: no following displayed candidate.",
+        }
+    if selected_score is None:
+        return {
+            "available": False,
+            "margin": None,
+            "label": "Similarity margin unavailable: the selected similarity is not stored.",
+        }
+    margin = float(selected_score) - float(following_score)
+    return {
+        "available": True,
+        "margin": margin,
+        "label": (
+            f"Similarity margin: {margin} similarity units "
+            "(selected similarity minus the next displayed candidate)."
+        ),
+    }
+
+
+def following_displayed_similarity(displayed: list, selected_nct_id: str):
+    """Score of the next card in display order. Not the next-highest score."""
+    for index, (nct_id, _score) in enumerate(displayed):
+        if nct_id == selected_nct_id:
+            if index + 1 >= len(displayed):
+                return None
+            return displayed[index + 1][1]
+    return None
+
+
+def review_budget_excess(uncertain_count: int, budget: int) -> dict:
+    """Nonnegative provider review budget and the excess of uncertain criteria over it."""
+    budget_n = _nonnegative_int(budget, "provider review budget")
+    uncertain_n = _nonnegative_int(uncertain_count, "uncertain criteria count")
+    excess = uncertain_n - budget_n
+    if excess < 0:
+        excess = 0
+    return {
+        "budget": budget_n,
+        "uncertain": uncertain_n,
+        "excess": excess,
+        "label": (
+            f"Provider review budget: {budget_n}. "
+            f"Uncertain criteria: {uncertain_n}. "
+            f"Excess over budget: {excess}. "
+            "All criterion evidence stays visible."
+        ),
+    }
+
+
+def allowlisted_match_preview(*, diagnosis: str | None, nct_id: str | None, narrative: str = "") -> dict:
+    """Preview from diagnosis already used in matching and saved NCT identity.
+
+    The allowlist is those two fields. Unrestricted narrative is not copied.
+    """
+    del narrative
+    diagnosis_text = diagnosis or ""
+    saved_nct = nct_id or ""
+    allowlist = list(ALLOWLISTED_PREVIEW_FIELDS)
+    if not diagnosis_text or not saved_nct:
+        return {
+            "available": False,
+            "allowlist": allowlist,
+            "gap": (
+                "Allowlisted preview gap: diagnosis already used in matching or saved NCT identity is missing. "
+                "Unrestricted narrative is not copied in its place."
+            ),
+        }
+    return {
+        "available": True,
+        "allowlist": allowlist,
+        "diagnosis_used_in_matching": diagnosis_text,
+        "nct_id": saved_nct,
+        "label": (
+            f"Allowlist: {', '.join(ALLOWLISTED_PREVIEW_FIELDS)}. "
+            f"Diagnosis used in matching: {diagnosis_text}. "
+            f"Saved NCT identity: {saved_nct}."
+        ),
+    }
+
+
+def in_scope_distance_distribution(summary: dict | None) -> dict:
+    """One nearest open U.S. site per in-scope study, from the search summary only."""
+    gap = (
+        "Distance distribution gap: the full in-scope population is not on this search summary. "
+        "The displayed cards are not that population."
+    )
+    if not isinstance(summary, dict) or "in_scope_site_miles" not in summary:
+        return {"available": False, "gap": gap}
+    rows = summary.get("in_scope_site_miles")
+    if not isinstance(rows, list) or any(not isinstance(row, dict) or "miles" not in row for row in rows):
+        return {"available": False, "gap": gap}
+    parts = []
+    for row in rows:
+        miles = row.get("miles")
+        miles_text = "unavailable" if miles is None else repr(miles)
+        parts.append(f"{row.get('nct_id') or 'unknown study'} {miles_text}")
+    mile_text = ", ".join(parts) if parts else "none"
+    return {
+        "available": True,
+        "study_count": len(rows),
+        "miles": [row.get("miles") for row in rows],
+        "label": (
+            f"In-scope study count: {len(rows)}. "
+            f"Miles, one nearest open U.S. site per study: {mile_text}. "
+            "This population is the in-scope set stored on the search summary, not the displayed cards."
+        ),
+    }
+
+
+def stored_run_fingerprint_binding(summary: dict | None) -> dict:
+    """Bind the SHA-256 already stored on this search receipt. Do not hash a later file."""
+    coverage = {}
+    if isinstance(summary, dict) and isinstance(summary.get("coverage"), dict):
+        coverage = summary["coverage"]
+    fingerprint = coverage.get("store_fingerprint") or ""
+    if _is_sha256(fingerprint):
+        return {
+            "available": True,
+            "sha256": fingerprint,
+            "label": (
+                "This selected run is bound to the store fingerprint already stored on this search receipt: "
+                f"{fingerprint}. "
+                "This is not a new hash of a later store file."
+            ),
+        }
+    return {
+        "available": False,
+        "gap": (
+            "Store fingerprint binding gap: this search receipt does not already store a SHA-256. "
+            "A later file is not hashed and claimed as this result."
+        ),
+    }
+
+
+def receipt_radius(summary: dict | None):
+    """Radius stored on the search receipt. A later widget value is not a substitute."""
+    if not isinstance(summary, dict):
+        return None
+    radius = summary.get("radius")
+    inputs = summary.get("inputs") if isinstance(summary.get("inputs"), dict) else {}
+    input_radius = inputs.get("radius_miles") if isinstance(inputs, dict) else None
+    if radius is not None and input_radius is not None and radius != input_radius:
+        return None
+    if radius is not None:
+        return radius
+    return input_radius
+
+
+def selected_site_radius_comparison(summary: dict | None, miles) -> dict:
+    """Unrounded stored miles, receipt radius, and the visit's existing <= comparison."""
+    gap = (
+        "Radius comparison gap: the selected site's unrounded miles or the radius used by this search "
+        "is not stored. A different distance is not computed in its place."
+    )
+    radius = receipt_radius(summary)
+    if miles is None or radius is None:
+        return {"available": False, "gap": gap}
+    inside = float(miles) <= float(radius)
+    relation = "<=" if inside else ">"
+    word = "inside" if inside else "outside"
+    return {
+        "available": True,
+        "miles": miles,
+        "radius": radius,
+        "inside": inside,
+        "label": (
+            f"Selected site unrounded miles: {miles}. "
+            f"Radius: {radius} miles. "
+            f"Comparison already used by the visit: {miles} {relation} {radius} ({word})."
+        ),
+    }
+
+
+def criterion_status_counts(statuses) -> dict:
+    """Separate met, not_met, and uncertain counts, plus unexpected status names."""
+    counts = {name: 0 for name in _EXPECTED_CRITERION_STATUSES}
+    unexpected: dict[str, int] = {}
+    for status in statuses or []:
+        if status in counts:
+            counts[status] += 1
+        else:
+            name = status if isinstance(status, str) else repr(status)
+            unexpected[name] = unexpected.get(name, 0) + 1
+    unexpected_text = ", ".join(f"{name} ({count})" for name, count in sorted(unexpected.items())) or "none"
+    return {
+        "met": counts["met"],
+        "not_met": counts["not_met"],
+        "uncertain": counts["uncertain"],
+        "unexpected": unexpected,
+        "label": (
+            f"met: {counts['met']}. "
+            f"not_met: {counts['not_met']}. "
+            f"uncertain: {counts['uncertain']}. "
+            f"Unexpected status names: {unexpected_text}."
+        ),
+    }
+
+
+def session_review_note(
+    *,
+    profile_id: str,
+    trial_id: str,
+    criterion_identity: str,
+    intended_follow_up: str,
+) -> dict:
+    """Session-only note. Not written into the authored profile or the discussion."""
+    profile_key = (profile_id or "").strip()
+    trial_key = (trial_id or "").strip()
+    if not profile_key or not trial_key:
+        return {
+            "available": False,
+            "session_only": True,
+            "gap": (
+                "Session review note gap: a profile id and a trial id are both required. "
+                "This note is not written into the authored profile or the discussion."
+            ),
+        }
+    return {
+        "available": True,
+        "session_only": True,
+        "profile_id": profile_key,
+        "trial_id": trial_key,
+        "criterion_identity": criterion_identity or "",
+        "intended_follow_up": intended_follow_up or "",
+        "label": "Session-only. This note is not written into the authored profile or the discussion.",
+    }
+
+
+def store_session_review_note(notes: dict, note: dict) -> dict:
+    """Key a session note by profile id and trial id. Does not write a file."""
+    if not note.get("available"):
+        return notes
+    profile_id = note["profile_id"]
+    trial_id = note["trial_id"]
+    bucket = notes.setdefault(profile_id, {})
+    bucket[trial_id] = {
+        "criterion_identity": note.get("criterion_identity") or "",
+        "intended_follow_up": note.get("intended_follow_up") or "",
+        "session_only": True,
+    }
+    return notes
+
+
+def _flag_statuses(ranked) -> list:
+    statuses = []
+    for item in ranked or []:
+        for flag in getattr(item, "criteria", []) or []:
+            statuses.append(getattr(flag, "status", None))
+    return statuses
+
+
+def _coerce_budget(raw) -> int:
+    if isinstance(raw, bool):
+        return 0
+    if isinstance(raw, int) and raw >= 0:
+        return raw
+    if isinstance(raw, float) and raw.is_integer() and raw >= 0:
+        return int(raw)
+    return 0
+
+
+def _write_reading(reading: dict) -> None:
+    text = reading.get("label") or reading.get("gap") or ""
+    if text:
+        st.write(text)
+
+
+def _render_search_readings(summary: dict, ranked) -> None:
+    """Readings grounded in this search summary and the displayed flags."""
+    st.subheader("Search readings")
+    _write_reading(in_scope_distance_distribution(summary))
+    _write_reading(stored_run_fingerprint_binding(summary))
+    counts = criterion_status_counts(_flag_statuses(ranked))
+    st.write("Displayed criterion flags. " + counts["label"])
+    budget = _coerce_budget(st.session_state.get("provider_review_budget", 0))
+    st.number_input(
+        "Provider review budget",
+        min_value=0,
+        step=1,
+        key="provider_review_budget",
+        help="Nonnegative integer. The excess is uncertain criteria over this budget. Criterion evidence stays visible.",
+    )
+    budget = _coerce_budget(st.session_state.get("provider_review_budget", 0))
+    _write_reading(review_budget_excess(counts["uncertain"], budget))
+    st.caption("All criterion evidence stays visible. This budget does not hide flags.")
+
+
+def _render_selected_readings(kept, summary, ranked) -> None:
+    """Readings for the one selected trial. Shipped decision trace and evidence key stay above this."""
+    st.subheader("Selected-trial readings")
+    selected_id = getattr(getattr(kept, "trial", None), "nct_id", "") or ""
+    displayed = [
+        (
+            getattr(getattr(item, "trial", None), "nct_id", None),
+            getattr(item, "score", None),
+        )
+        for item in ranked or []
+    ]
+    following = following_displayed_similarity(displayed, selected_id)
+    _write_reading(similarity_margin_reading(getattr(kept, "score", None), following))
+    inputs: dict = {}
+    if isinstance(summary, dict):
+        raw_inputs = summary.get("inputs")
+        if isinstance(raw_inputs, dict):
+            inputs = raw_inputs
+    preview = allowlisted_match_preview(
+        diagnosis=inputs.get("diagnosis") or "",
+        nct_id=selected_id,
+    )
+    st.write("Allowlist: " + ", ".join(preview["allowlist"]))
+    _write_reading(preview)
+    _write_reading(selected_site_radius_comparison(summary, getattr(kept, "distance_miles", None)))
+    _write_reading(stored_run_fingerprint_binding(summary))
+    selected_counts = criterion_status_counts(_flag_statuses([kept]))
+    st.write("Selected trial criterion flags. " + selected_counts["label"])
+    budget = _coerce_budget(st.session_state.get("provider_review_budget", 0))
+    selected_excess = review_budget_excess(selected_counts["uncertain"], budget)
+    st.write("Selected trial. " + selected_excess["label"])
+    _render_session_review_note(summary, selected_id, kept)
+
+
+def _render_session_review_note(summary, trial_id: str, kept) -> None:
+    """Session-state note only. Does not write the authored profile or the discussion."""
+    st.subheader("Session review note")
+    coverage: dict = {}
+    if isinstance(summary, dict):
+        raw_coverage = summary.get("coverage")
+        if isinstance(raw_coverage, dict):
+            coverage = raw_coverage
+    profile_id = str(coverage.get("profile_id") or "")
+    if not profile_id or not trial_id:
+        _write_reading(
+            session_review_note(
+                profile_id=profile_id,
+                trial_id=trial_id,
+                criterion_identity="",
+                intended_follow_up="",
+            )
+        )
+        return
+    options = [
+        flag.criterion_text
+        for flag in (getattr(kept, "criteria", []) or [])
+        if getattr(flag, "criterion_text", "")
+    ]
+    key_suffix = f"{profile_id}_{trial_id}"
+    if options:
+        criterion_identity = st.selectbox(
+            "Criterion identity",
+            options,
+            key=f"review_criterion_{key_suffix}",
+        )
+    else:
+        criterion_identity = st.text_input(
+            "Criterion identity",
+            key=f"review_criterion_{key_suffix}",
+        )
+    intended_follow_up = st.text_input(
+        "Intended follow-up",
+        key=f"review_followup_{key_suffix}",
+    )
+    notes = st.session_state.setdefault("session_review_notes", {})
+    if st.button("Keep session review note", key=f"review_keep_{key_suffix}"):
+        note = session_review_note(
+            profile_id=profile_id,
+            trial_id=trial_id,
+            criterion_identity=criterion_identity,
+            intended_follow_up=intended_follow_up,
+        )
+        store_session_review_note(notes, note)
+    stored = (notes.get(profile_id) or {}).get(trial_id)
+    if stored:
+        st.write(
+            f"Session-only note for profile {profile_id}, trial {trial_id}. "
+            f"Criterion identity: {stored.get('criterion_identity') or ''}. "
+            f"Intended follow-up: {stored.get('intended_follow_up') or ''}."
+        )
+        st.caption("Session-only. This note is not written into the authored profile or the discussion.")
+    else:
+        st.caption("Session-only. This note is not written into the authored profile or the discussion.")
+
+
 def _render_matching_body() -> None:
     st.subheader("Matching")
     _render_stored_studies()
@@ -1235,12 +1780,18 @@ def _render_matching_body() -> None:
             farther = scope["farther"]
             not_enrolling = scope["not_enrolling"]
             closest = scope["closest"]
+            with st.spinner("Fingerprinting the saved store for this result..."):
+                coverage_receipt = _coverage_snapshot(profile, int(radius))
             st.session_state.search_summary = {
                 "location_known": patient_coords is not None,
                 "radius": int(radius),
                 "loaded": len(loaded),
                 "same_type": len(same_type),
                 "within_radius": len(nearby),
+                "in_scope_site_miles": [
+                    {"nct_id": trial.nct_id, "miles": miles}
+                    for trial, miles in scope["within"]
+                ],
                 "closest_id": closest[1] if closest else None,
                 "closest_miles": closest[0] if closest else None,
                 "farther": sorted((miles, trial.nct_id) for trial, miles in farther),
@@ -1250,6 +1801,15 @@ def _render_matching_body() -> None:
                 "shown": len(ranked),
                 "diagnosis_excluded": int(scope["diagnosis_excluded"]),
                 "unembedded": unembedded,
+                "inputs": {
+                    "age": profile.age,
+                    "sex": profile.sex or "",
+                    "diagnosis": profile.diagnosis or "",
+                    "location_city": profile.location_city or "",
+                    "location_state": profile.location_state or "",
+                    "radius_miles": int(radius),
+                },
+                "coverage": coverage_receipt,
             }
             st.session_state.ranked = ranked
             st.session_state.selected_trials = []
@@ -1257,6 +1817,29 @@ def _render_matching_body() -> None:
 
     ranked = st.session_state.ranked
     summary = st.session_state.get("search_summary")
+    if summary and summary.get("inputs"):
+        st.subheader("Search inputs")
+        st.caption(
+            "These are the values this search used. "
+            "A later edit of the workspace does not change this receipt."
+        )
+        for line in matching_input_receipt(summary["inputs"]):
+            st.write(line)
+        live = {
+            "age": profile.age,
+            "sex": profile.sex or "",
+            "diagnosis": profile.diagnosis or "",
+            "location_city": profile.location_city or "",
+            "location_state": profile.location_state or "",
+            "radius_miles": int(radius),
+        }
+        changed = matching_input_changes(summary["inputs"], live)
+        if changed:
+            st.info(
+                "The workspace now differs from this search in: "
+                + ", ".join(changed)
+                + ". The matches below still come from this receipt."
+            )
     if summary and summary.get("index_error"):
         st.error(summary["index_error"])
     if summary and not summary["location_known"]:
@@ -1277,6 +1860,8 @@ def _render_matching_body() -> None:
             f"Not shown: {len(hidden)} studies list this diagnosis but have no open U.S. site. "
             f"Examples: {shown_ids}{extra}."
         )
+    if summary:
+        _render_search_readings(summary, ranked or [])
     if not ranked:
         if summary is None:
             st.info(
@@ -1331,6 +1916,16 @@ def _render_matching_body() -> None:
     trial_map = create_trial_map(profile, ranked, int(radius))
     st_folium(trial_map, width=700, height=450, key="trial_map")
     st.divider()
+    coverage = (summary or {}).get("coverage") or {}
+    if coverage:
+        st.subheader("Evidence coverage")
+        st.caption("This result was examined for this profile, this store, and these checks.")
+        for line in evidence_coverage_lines(
+            profile_id=coverage.get("profile_id") or "",
+            store_fingerprint=coverage.get("store_fingerprint") or "",
+            checks=list(coverage.get("checks") or []),
+        ):
+            st.write(line)
     st.subheader(f"Top {len(ranked)} matches")
     if summary and summary.get("unembedded"):
         missing = summary["unembedded"]
@@ -1389,10 +1984,73 @@ def _render_matching_body() -> None:
     if len(st.session_state.selected_trials) == 1:
         kept = st.session_state.selected_trials[0]
         st.success(f"One trial selected: {kept.trial.nct_id}. Discuss it in the pane below.")
+        _render_decision_trace(kept, profile, radius)
+        _render_evidence_key(kept, profile, radius)
+        _render_selected_readings(kept, summary, ranked)
     if st.session_state.selected_trials and st.button("Clear selected trial"):
         st.session_state.selected_trials = []
         _clear_discussion()
         st.rerun()
+
+
+def _criterion_agreement_line(kept, profile) -> str:
+    pairs = []
+    for flag in getattr(kept, "criteria", []) or []:
+        independent = age_cutoff_status(profile.age, flag.criterion_text or "")
+        pairs.append((flag.status, None if independent is None else independent[0]))
+    tally = criterion_agreement_tally(pairs)
+    return (
+        "Independently checked criteria that agree with the displayed flags: "
+        f"{tally['fraction']} "
+        f"(agree={tally['agree']}, checked={tally['checked']}). "
+        "The check is the age cutoff. Similarity stays wording closeness."
+    )
+
+
+def _render_evidence_key(kept, profile, radius) -> None:
+    """Label saved facts, computed decisions, and discussion text as different outputs."""
+    trial = kept.trial
+    stored = st.session_state.get("discussion_answer")
+    discussion = None
+    if (
+        isinstance(stored, dict)
+        and stored.get("trial_id") == trial.nct_id
+        and st.session_state.get("discussion_trial_id") == trial.nct_id
+        and (stored.get("answer") or "")
+    ):
+        discussion = stored.get("answer") or ""
+    miles = getattr(kept, "distance_miles", None)
+    distance = f"{miles:.1f} miles" if miles is not None else "not stored"
+    facts = [
+        f"NCT id: {trial.nct_id}",
+        f"Title: {trial.title or 'not stored'}",
+        f"Condition: {trial.condition or 'not stored'}",
+        f"Phase: {trial.phase or 'not stored'}",
+        f"Sponsor: {trial.sponsor or 'not stored'}",
+    ]
+    decisions = [
+        (
+            "Saved diagnosis is listed in the title or condition."
+            if lists_saved_diagnosis(profile, trial)
+            else "Saved diagnosis is not listed in the title or condition."
+        ),
+        f"Nearest open U.S. site distance: {distance}. Search radius: {int(radius)} miles.",
+        f"Similarity {getattr(kept, 'score', 0):.2f} is wording closeness.",
+        _criterion_agreement_line(kept, profile),
+        (
+            "Criterion flags: "
+            + ", ".join(
+                f"{status} {sum(1 for flag in kept.criteria if flag.status == status)}"
+                for status in ("met", "not_met", "uncertain")
+            )
+        ),
+    ]
+    st.subheader("Evidence key")
+    st.caption("These three groups are different kinds of output for this selected trial.")
+    for name, lines in evidence_key_lines(facts=facts, decisions=decisions, discussion=discussion):
+        st.write(f"**{name}**")
+        for line in lines:
+            st.write(line)
 
 
 def _render_about() -> None:
@@ -1496,11 +2154,16 @@ with st.sidebar:
 
 if st.session_state.get("page") not in PAGE_OPTIONS:
     st.session_state.page = PAGE_OPTIONS[0]
+# Unkeyed st.radio folds `index` into the element id. Index follows the current
+# page, so the next run mints a new widget and the click is dropped. A stable
+# key keeps one id across page changes.
+if st.session_state.get("visit_page") not in PAGE_OPTIONS:
+    st.session_state.visit_page = st.session_state.page
 page = st.radio(
     "Page",
     PAGE_OPTIONS,
-    index=PAGE_OPTIONS.index(st.session_state.page),
     horizontal=True,
+    key="visit_page",
 )
 st.session_state.page = page
 

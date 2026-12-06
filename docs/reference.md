@@ -41,6 +41,26 @@ A pan-tumor label such as Solid Tumors is a different diagnosis from the saved o
 
 The keep button on a card replaces the selection with that one study. **Discuss selected trials** and **Start Listening** use that study. **Get answer** sends the question to the configured provider for that study only.
 
+## Selected-trial readings
+
+These sit under the decision trace and the evidence key for the one kept study.
+
+| Reading | What it shows |
+| --- | --- |
+| Similarity margin | Selected similarity minus the next displayed card, in similarity units. Unavailable when no following card exists. |
+| Allowlisted preview | Diagnosis already used in matching, and the saved NCT id. The allowlist is those two fields. |
+| Criterion counts | Separate `met`, `not_met`, and `uncertain` counts, plus any unexpected status name. |
+| Site comparison | Unrounded miles and the radius from this search, when that search stored them. |
+| Review budget | Uncertain flags minus the nonnegative **Provider review budget**. Flags stay visible. |
+| Session review note | Criterion identity and intended follow-up for this profile and trial, kept in the session. |
+| Criterion badge | Status plus the first 60 characters, with the complete saved wording in the expansion. |
+
+**Search readings** uses the same search summary. The distance distribution is one nearest open U.S. site per in-scope study. The fingerprint is the SHA-256 already bound to that run. A later file is not hashed and then labeled as the file that produced an earlier result.
+
+## Evaluation notebook
+
+`notebooks/evaluation.ipynb` keeps the earlier steps and adds one section for each offline check in `src/eval_checks/`. A check with a missing authored reference returns `gap`. A zero denominator returns `undefined`. Concepts 21 and 31 compare supplied vectors with cosine arithmetic. The notebook cells that would embed the store stay present and unexecuted.
+
 ## Sidebar
 
 | Control | Effect |

@@ -6,7 +6,7 @@ This is a cut of what to build. A task stays in the plan when it serves one comm
 
 ## Checkout status
 
-The visit shell on this branch is the page at `streamlit_app.py`. Class addresses: app `https://nixos-1.tail3ccf11.ts.net:8443/`, docs `https://nixos-1.tail3ccf11.ts.net/`. The live process is a separate checkout until that process is replaced.
+The visit shell on this branch is the page at `streamlit_app.py`. Class addresses: app `https://nixos-1.tail3ccf11.ts.net:8443/`, docs `https://nixos-1.tail3ccf11.ts.net/`. The phone process runs this checkout.
 
 Implemented in this checkout:
 
@@ -16,6 +16,7 @@ Implemented in this checkout:
 - Matching against the saved eligibility store, a paginated list of stored studies, and an NCT lookup. The page does not start a corpus download.
 - Discussion of the one kept trial by typed text and by browser speech. Speech recognition fills the editable question. Both paths call `answer_kept_trial`. The answer is spoken with browser speech synthesis and shown with the same text and sources. Voice cannot edit records, flags, or the kept selection. A denied microphone leaves the typed question usable.
 - Clear run drops the session profile, notes, and transcripts. A file already downloaded is unchanged.
+- Selected-trial readings on the kept study: similarity margin, allowlisted diagnosis and NCT preview, separate criterion counts, stored site comparison, review budget, and a session review note. The evaluation notebook records the offline checks and names a missing authored reference as a gap.
 
 Partial in this checkout:
 

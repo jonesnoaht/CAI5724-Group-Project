@@ -29,10 +29,38 @@ def _summary(trial, nct_id: str) -> dict:
     }
 
 
+def _total(store, fallback: int) -> int:
+    indexed = getattr(store, "indexed_nct_ids", None)
+    if callable(indexed):
+        try:
+            return len(indexed())
+        except Exception:
+            pass
+    return fallback
+
+
+def _study_id(study) -> str:
+    if isinstance(study, dict):
+        return str(study.get("nct_id") or "")
+    return str(getattr(study, "nct_id", "") or "")
+
+
 def list_studies(*, limit: int, offset: int, store=None) -> dict:
     store = store or _default_store()
     if hasattr(store, "list_studies"):
-        return store.list_studies(limit=limit, offset=offset)
+        result = store.list_studies(limit=limit, offset=offset)
+        if isinstance(result, dict):
+            return result
+        # Real eligibility_store.list_studies returns the page as a list of
+        # trials; normalize it into the {studies, total, limit, offset} page
+        # dict the caller reads with .get("total") / .get("studies").
+        studies = [_summary(study, _study_id(study)) for study in (result or [])]
+        return {
+            "studies": studies,
+            "total": _total(store, len(studies)),
+            "limit": limit,
+            "offset": offset,
+        }
     ids = sorted(store.indexed_nct_ids())
     page = ids[offset : offset + limit]
     studies = [_summary(store.load_corpus_trial(nct_id), nct_id) for nct_id in page]

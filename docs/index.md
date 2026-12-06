@@ -19,3 +19,5 @@ Sign in comes first. A patient login opens only that patient's saved profile. A 
 **Patient workspace** shows the signed-in profile as labeled fields, then the tabs **Records** and **Conflict review**. Matching is its own page. **Find matching trials** reads the local eligibility-statement store. The store currently holds the recruiting-cancer download, 18,907 studies.
 
 **Discuss selected trials** stays on the Matching page. It opens after one trial is kept. A typed question and a spoken question use the same Navigator answer path.
+
+The kept trial also shows the decision trace, the evidence key, and the selected-trial readings. The written account of those readings is [Visit readings report](visit-readings-report.md).
