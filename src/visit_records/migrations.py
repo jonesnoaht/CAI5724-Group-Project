@@ -79,6 +79,19 @@ MIGRATIONS: tuple[tuple[int, str], ...] = (
         CREATE INDEX attachments_patient ON attachments(patient_id);
         """,
     ),
+    (
+        2,
+        """
+        CREATE TABLE saved_trials (
+            patient_id TEXT NOT NULL,
+            nct_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            saved_by TEXT NOT NULL,
+            saved_at TEXT NOT NULL,
+            PRIMARY KEY (patient_id, nct_id)
+        );
+        """,
+    ),
 )
 
 

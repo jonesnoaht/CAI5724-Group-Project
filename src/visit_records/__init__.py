@@ -24,6 +24,8 @@ from .api import (
     save_discussion_state,
     save_match_state,
     save_profile,
+    save_kept_trial,
+    list_saved_trials,
     set_clock,
 )
 
@@ -51,5 +53,7 @@ __all__ = [
     "save_discussion_state",
     "save_match_state",
     "save_profile",
+    "save_kept_trial",
+    "list_saved_trials",
     "set_clock",
 ]

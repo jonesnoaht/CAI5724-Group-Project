@@ -140,6 +140,18 @@ def save_discussion_state(principal, patient_id, revision, state: dict) -> None:
     )
 
 
+def save_kept_trial(principal, patient_id: str, trial) -> dict:
+    from .saved_trials import save_kept_trial as _save
+
+    return _save(_store_path(), principal, patient_id, trial)
+
+
+def list_saved_trials(principal, patient_id: str) -> list[dict]:
+    from .saved_trials import list_saved_trials as _list
+
+    return _list(_store_path(), principal, patient_id)
+
+
 def dependent_state(principal, patient_id) -> dict:
     return repository.dependent_state(_store_path(), principal, patient_id)
 

@@ -71,6 +71,7 @@ from src.visit_ia import (
     front_door_receipt,
     fhir_patient_read,
 )
+from src.visit_records.api import AccessDenied, list_saved_trials, save_kept_trial
 from src.visit_voice import (
     accept_login,
     authenticate,
@@ -1309,10 +1310,40 @@ def _render_profile_start() -> None:
     _render_intake_wizard()
 
 
+def _open_patient_id() -> str:
+    session = st.session_state.get("visit_session")
+    if session is not None and getattr(session, "role", "") == "patient":
+        return getattr(session, "patient_id", "") or ""
+    return Path(st.session_state.get("selected_gold_path") or "").stem
+
+
+def _render_saved_trials_for_login() -> None:
+    """Trials saved for the signed-in patient. Another patient's list is not shown."""
+    session = st.session_state.get("visit_session")
+    if session is None or getattr(session, "role", "") != "patient":
+        return
+    patient_id = getattr(session, "patient_id", "") or ""
+    st.subheader("Saved trials")
+    if not patient_id:
+        st.info("No trials have been saved for this patient.")
+        return
+    try:
+        rows = list_saved_trials(session, patient_id)
+    except AccessDenied:
+        st.info("No trials have been saved for this patient.")
+        return
+    if not rows:
+        st.info("No trials have been saved for this patient.")
+        return
+    for row in rows:
+        st.write(f"{row['nct_id']} — {row['title']}")
+
+
 def _render_workspace() -> None:
     if st.session_state.get("visit_session") is None:
         st.info("Sign in with the patient login or the provider login in the sidebar.")
         return
+    _render_saved_trials_for_login()
     visible = _visible_profiles()
     first = visible[0] if visible else {}
     first_path = first.get("path") or ""
@@ -2198,6 +2229,20 @@ def _render_matching_body() -> None:
     if len(st.session_state.selected_trials) == 1:
         kept = st.session_state.selected_trials[0]
         st.success(f"One trial selected: {kept.trial.nct_id}. Discuss it in the pane below.")
+        session = st.session_state.get("visit_session")
+        patient_id = _open_patient_id()
+        if (
+            session is not None
+            and getattr(session, "role", "") == "provider"
+            and patient_id
+            and st.button("Save this trial for this patient", key="save_kept_trial_for_patient")
+        ):
+            try:
+                save_kept_trial(session, patient_id, kept.trial)
+            except (AccessDenied, ValueError) as exc:
+                st.error(str(exc))
+            else:
+                st.info(f"Saved {kept.trial.nct_id} for {patient_id}.")
         _render_decision_trace(kept, profile, radius)
         _render_evidence_key(kept, profile, radius)
         _render_selected_readings(kept, summary, ranked)
