@@ -1,5 +1,7 @@
 """Visit information-architecture contract for the Close to Home rebuild."""
 
+import pytest
+
 from src.patient_schema import PatientProfile, missing_required
 from src.visit_ia import (
     PAGE_OPTIONS,
@@ -269,3 +271,126 @@ def test_criterion_agreement_skips_an_unchecked_flag():
     assert result["checked"] == 2
     assert result["fraction"] == "1/2"
     assert criterion_agreement_tally([("met", None)])["fraction"] == "undefined"
+
+
+def test_visit_export_names_a_missing_section():
+    from src.visit_ia import visit_export_text
+
+    text = visit_export_text([
+        ("Saved profile", ["diagnosis: recorded"]),
+        ("Kept trial", []),
+    ])
+    assert "diagnosis: recorded" in text
+    assert "Kept trial\nnot stored" in text
+    assert "already downloaded" in text
+
+
+def test_criterion_review_keeps_the_original_status():
+    from src.visit_ia import record_criterion_review
+
+    recorded = record_criterion_review(
+        status="not_met",
+        text="Age >= 18 years.",
+        reviewer="Dr Synthetic",
+        reason="The chart age is below the cutoff.",
+    )
+    assert recorded["original_status"] == "not_met"
+    assert recorded["original_text"] == "Age >= 18 years."
+    assert recorded["reviewer"] == "Dr Synthetic"
+    with pytest.raises(ValueError):
+        record_criterion_review(
+            status="not_met",
+            text="Age >= 18 years.",
+            reviewer="Dr Synthetic",
+            reason=" ",
+        )
+
+
+def test_note_question_returns_only_a_captured_sentence():
+    from src.visit_ia import note_span_answer
+
+    note = "The patient is 62 years old. Creatinine was 1.4 mg/dL."
+    found = note_span_answer(note, "What was the creatinine?", {})
+    assert "1.4 mg/dL" in found["answer"]
+    missing = note_span_answer(note, "What was the biopsy result?", {})
+    assert missing["answer"] == "That sentence was not captured."
+    saved = note_span_answer(
+        "Age is 70 years.",
+        "What is the age?",
+        {"age": "62"},
+    )
+    assert saved["answer"].startswith("Saved age: 62.")
+    assert "70" in saved["answer"]
+
+
+def test_confirmed_summary_does_not_copy_the_note():
+    from src.visit_ia import confirmed_visit_summary
+
+    lines = confirmed_visit_summary(
+        {"diagnosis": "lung adenocarcinoma", "age": "62"},
+        "A study of lung adenocarcinoma",
+        "",
+    )
+    text = "\n".join(lines)
+    assert "lung adenocarcinoma" in text
+    assert "age: 62" in text
+    assert "Kept trial summary: not stored" in text
+    assert "historical mention" not in text
+    assert "biopsy" not in text
+
+
+def test_captioned_replay_uses_the_checked_answer():
+    from src.visit_ia import captioned_replay
+
+    replay = captioned_replay("Randomization assigns participants by chance.")
+    assert replay["status"] == "ok"
+    assert replay["captions"] == replay["spoken"]
+    assert captioned_replay("  ")["status"] == "gap"
+
+
+def test_cutoff_sentences_stay_in_separate_groups():
+    from src.visit_ia import eligibility_word_groups
+
+    groups = eligibility_word_groups([
+        "Histologically confirmed disease is required.",
+        "Histologically confirmed disease must be documented.",
+        "Age >= 18 years.",
+        "Age >= 65 years.",
+    ])
+    numbered = [group for group in groups if any(char.isdigit() for text in group for char in text)]
+    assert len(numbered) == 2
+    assert all(len(group) == 1 for group in numbered)
+    shared = [group for group in groups if len(group) > 1]
+    assert shared and "Histologically" in shared[0][0]
+
+
+def test_front_door_does_not_answer_or_transcribe():
+    from src.visit_ia import front_door_receipt
+
+    receipt = front_door_receipt(
+        typed="Clinic note text",
+        chart_name="note.pdf",
+        photo_name="bottle.jpg",
+    )
+    assert receipt["typed"] == "Clinic note text"
+    assert receipt["chart_name"] == "note.pdf"
+    assert receipt["photo_name"] == "bottle.jpg"
+    assert receipt["photo_transcribed"] is False
+    assert receipt["answers_patient"] is False
+
+
+def test_fhir_patient_read_uses_structured_fields_only():
+    import json
+    from pathlib import Path
+    from src.visit_ia import fhir_patient_read
+
+    payload = json.loads(
+        Path("data/external-synthetic/cancer-patient-jenny-m.json").read_text(encoding="utf-8")
+    )
+    read = fhir_patient_read(payload)
+    assert read["saved"] is False
+    assert read["fields"]["name"] == "Jenny M"
+    assert read["fields"]["gender"] == "female"
+    assert read["fields"]["birthDate"] == "1965-01-01"
+    assert "Generated Narrative" not in read["fields"]["name"]
+    assert fhir_patient_read({"resourceType": "Observation"})["status"] == "gap"

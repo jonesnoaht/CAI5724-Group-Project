@@ -34,7 +34,7 @@ def test_page_labels_stay():
 def test_login_discussion_and_store_are_wired():
     assert "authenticate(" in APP
     assert "list_patients(" in APP
-    assert "answer_kept_trial(" in APP
+    assert "discuss_kept_trial(" in APP
     assert "list_studies(" in APP
     assert "get_study(" in APP
     assert "save_profile(" in APP

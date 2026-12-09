@@ -62,18 +62,26 @@ from src.visit_ia import (
     missing_matching_inputs,
     ranking_ready,
     source_modal_may_mutate,
+    visit_export_text,
+    record_criterion_review,
+    note_span_answer,
+    confirmed_visit_summary,
+    captioned_replay,
+    eligibility_word_groups,
+    front_door_receipt,
+    fhir_patient_read,
 )
 from src.visit_voice import (
     accept_login,
-    answer_kept_trial,
     authenticate,
+    discuss_kept_trial,
     fill_question,
     flatten_record,
     get_profile,
     get_study,
     list_patients,
     list_studies,
-    recognition_html,
+    listen_widget,
     save_attachment,
     save_profile,
     synthesis_html,
@@ -401,25 +409,51 @@ def _signed_in_caption() -> None:
         st.rerun()
 
 
-def _ask_kept_trial(question: str, trial, trial_id: str, via: str) -> None:
-    """Text and voice use answer_kept_trial. Voice does not edit records, flags, or the keep."""
-    result = answer_kept_trial(
-        question=question,
-        trial_id=trial_id,
-        trial=trial,
-        profile=st.session_state.profile,
-        via=via,
+def _confirmed_facts(profile) -> list[dict]:
+    facts = []
+    for name in ("age", "sex", "diagnosis", "location_city", "location_state"):
+        value = getattr(profile, name, None)
+        if value is None or value == "":
+            continue
+        facts.append({"name": name, "value": str(value), "source_id": f"saved-{name}"})
+    return facts
+
+
+def _criterion_rows(chosen) -> list[dict]:
+    rows = []
+    for index, flag in enumerate(getattr(chosen, "criteria", []) or [], start=1):
+        text = getattr(flag, "criterion_text", "") or ""
+        if not text:
+            continue
+        rows.append({
+            "source_id": getattr(flag, "criterion_id", "") or f"criterion-{index}",
+            "statement": text,
+            "status": getattr(flag, "status", ""),
+        })
+    return rows
+
+
+def _ask_kept_trial(question: str, trial, trial_id: str, via: str, chosen) -> None:
+    """Text and voice use the Navigator kept-trial call. Voice does not edit records."""
+    session = st.session_state.get("visit_session")
+    patient_id = Path(st.session_state.get("selected_gold_path") or "").stem or (
+        getattr(session, "patient_id", None) or ""
     )
-    sources = result.get("sources") or []
-    if isinstance(sources, str):
-        sources = [sources]
-    st.session_state.discussion_answer = {
-        "trial_id": trial_id,
-        "answer": result.get("answer") or "",
-        "source": " ".join(str(item) for item in sources if item),
-        "sources": [str(item) for item in sources if item],
-        "missing": bool(result.get("missing")),
-    }
+    try:
+        result = discuss_kept_trial(
+            session=session,
+            patient_id=patient_id,
+            trial_id=trial_id,
+            question=question,
+            trial=trial,
+            criteria=_criterion_rows(chosen),
+            confirmed_facts=_confirmed_facts(st.session_state.profile),
+            via=via,
+        )
+    except PermissionError as exc:
+        st.error(str(exc))
+        return
+    st.session_state.discussion_answer = result
     st.session_state.discussion_trial_id = trial_id
 
 
@@ -578,6 +612,41 @@ def _reset_match_state() -> None:
     st.session_state.search_summary = None
     st.session_state.selected_trials = []
     _clear_discussion()
+
+
+def _visit_export_bytes() -> bytes:
+    profile = st.session_state.get("profile")
+    profile_rows = []
+    if profile is not None:
+        for name in ("age", "sex", "diagnosis", "location_city", "location_state"):
+            value = getattr(profile, name, None)
+            if value not in (None, ""):
+                profile_rows.append(f"{name}: {value}")
+    summary = st.session_state.get("search_summary") or {}
+    receipt = []
+    inputs = summary.get("inputs") if isinstance(summary, dict) else None
+    if isinstance(inputs, dict):
+        receipt = [f"{key}: {value}" for key, value in inputs.items()]
+    chosen = (st.session_state.get("selected_trials") or [None])[0]
+    trial = getattr(chosen, "trial", None)
+    kept = []
+    if trial is not None:
+        kept = [
+            f"nct_id: {getattr(trial, 'nct_id', '') or 'not stored'}",
+            f"title: {getattr(trial, 'title', '') or 'not stored'}",
+        ]
+    stored = st.session_state.get("discussion_answer") or {}
+    answer = []
+    if isinstance(stored, dict) and stored.get("answer"):
+        answer = [stored.get("answer") or ""]
+        answer.extend(f"Source: {item}" for item in stored.get("sources") or [])
+    text = visit_export_text([
+        ("Saved profile", profile_rows),
+        ("Search receipt", receipt),
+        ("Kept trial", kept),
+        ("Discussion answer", answer),
+    ])
+    return text.encode("utf-8")
 
 
 def _clear_run() -> None:
@@ -1022,6 +1091,33 @@ def _view_source_record() -> None:
     )
 
 
+def _render_note_question() -> None:
+    """Clinician question over the captured note. It does not wait for a kept trial."""
+    st.subheader("Ask the stored note")
+    st.caption(
+        "This reads captured note sentences only. "
+        "A saved profile value wins when the question names that field. "
+        "A patient-facing trial question stays on Matching after one trial is kept."
+    )
+    question = st.text_input("Question about the stored note", key="note_question")
+    if st.button("Read the stored note", key="note_question_ask"):
+        profile = st.session_state.get("profile")
+        saved = {}
+        if profile is not None:
+            for name in ("age", "sex", "diagnosis", "location_city", "location_state"):
+                value = getattr(profile, name, None)
+                if value not in (None, ""):
+                    saved[name] = str(value)
+        st.session_state.note_question_result = note_span_answer(
+            st.session_state.get("uploaded_notes_text") or "",
+            question,
+            saved,
+        )
+    result = st.session_state.get("note_question_result")
+    if isinstance(result, dict) and result.get("answer"):
+        st.write(result["answer"])
+
+
 def _render_records_tab() -> None:
     gold = _active_gold_path()
     label = st.session_state.get("selected_profile_label") or ""
@@ -1034,6 +1130,7 @@ def _render_records_tab() -> None:
         if st.button("View this profile's source record", key="view_source_record"):
             _view_source_record()
         _render_record_fields(source_record_for_gold_file(gold), editable=True)
+        _render_note_question()
         return
     st.caption(
         "This profile has no authored vignette. "
@@ -1069,6 +1166,7 @@ def _render_records_tab() -> None:
         st.write(f"A note is stored for this profile ({len(note)} characters).")
     else:
         st.write("No record has been ingested for this profile.")
+    _render_note_question()
     _render_unconfirmed_read()
     if note:
         if st.button("View source record", key="view_uploaded_source"):
@@ -1235,11 +1333,62 @@ def _render_workspace() -> None:
         _render_intake_wizard()
     else:
         _render_saved_summary(st.session_state.profile)
+    _render_front_door()
     records_tab, conflict_tab = st.tabs(list(WORKSPACE_TABS))
     with records_tab:
         _render_records_tab()
     with conflict_tab:
         _render_conflict_tab()
+
+
+def _render_front_door() -> None:
+    """Typed text, a chart file, and a photo stay separate. No patient answer."""
+    st.subheader("Visit entry")
+    st.caption(
+        "One entry can hold a typed note, a chart file, and a photo. "
+        "Each input stays in its own slot. This entry does not answer a patient question. "
+        "A photo is not transcribed."
+    )
+    typed = st.text_area("Typed note for this entry", key="front_door_typed")
+    chart = st.file_uploader(
+        "Chart file for this entry",
+        type=["pdf", "txt", "docx", "md"],
+        key="front_door_chart",
+    )
+    photo = st.file_uploader(
+        "Photo for this entry",
+        type=["png", "jpg", "jpeg"],
+        key="front_door_photo",
+    )
+    if st.button("Keep these entry inputs separate", key="front_door_keep"):
+        receipt = front_door_receipt(
+            typed=typed,
+            chart_name=getattr(chart, "name", "") or "",
+            photo_name=getattr(photo, "name", "") or "",
+        )
+        st.session_state.front_door = receipt
+    receipt = st.session_state.get("front_door")
+    if isinstance(receipt, dict):
+        st.write(f"Typed note: {receipt.get('typed') or 'not stored'}")
+        st.write(f"Chart file: {receipt.get('chart_name') or 'not stored'}")
+        st.write(f"Photo: {receipt.get('photo_name') or 'not stored'}")
+        st.write("Photo transcribed: no.")
+        st.write("Patient answer from this entry: no.")
+    fhir_file = st.file_uploader("FHIR Patient JSON", type=["json"], key="fhir_patient_upload")
+    if st.button("Read FHIR Patient", key="fhir_patient_read_button") and fhir_file is not None:
+        try:
+            payload = json.loads(fhir_file.getvalue().decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            st.session_state.fhir_patient_read = {"status": "gap", "fields": {}, "saved": False}
+        else:
+            st.session_state.fhir_patient_read = fhir_patient_read(payload)
+    fhir_read = st.session_state.get("fhir_patient_read")
+    if isinstance(fhir_read, dict) and fhir_read.get("status") == "ok":
+        for name, value in (fhir_read.get("fields") or {}).items():
+            st.write(f"FHIR {name}: {value or 'not stored'}")
+        st.caption("Unconfirmed FHIR Patient read. The saved profile was not changed.")
+    elif isinstance(fhir_read, dict) and fhir_read.get("status") == "gap":
+        st.caption("That file is not a FHIR Patient resource. The saved profile was not changed.")
 
 
 def _store_fingerprint(path: Path) -> str:
@@ -1610,10 +1759,72 @@ def _render_selected_readings(kept, summary, ranked) -> None:
     _write_reading(stored_run_fingerprint_binding(summary))
     selected_counts = criterion_status_counts(_flag_statuses([kept]))
     st.write("Selected trial criterion flags. " + selected_counts["label"])
+    _render_confirmed_summary(kept)
+    _render_criterion_review(kept, selected_id)
     budget = _coerce_budget(st.session_state.get("provider_review_budget", 0))
     selected_excess = review_budget_excess(selected_counts["uncertain"], budget)
     st.write("Selected trial. " + selected_excess["label"])
     _render_session_review_note(summary, selected_id, kept)
+
+
+def _render_confirmed_summary(kept) -> None:
+    """Saved profile and kept-trial text only. The ingested note is not copied in."""
+    profile = st.session_state.get("profile")
+    saved = {}
+    if profile is not None:
+        for name in ("age", "sex", "diagnosis", "location_city", "location_state"):
+            value = getattr(profile, name, None)
+            if value not in (None, ""):
+                saved[name] = str(value)
+    trial = getattr(kept, "trial", None)
+    lines = confirmed_visit_summary(
+        saved,
+        getattr(trial, "title", "") or "",
+        getattr(trial, "brief_summary", "") or "",
+    )
+    st.subheader("Confirmed summary")
+    for line in lines:
+        st.write(line)
+    st.caption("This summary uses the saved profile and the kept trial. It does not copy the ingested note.")
+
+
+def _render_criterion_review(kept, trial_id: str) -> None:
+    """A clinician reason sits beside the original flag. The flag status stays."""
+    flags = list(getattr(kept, "criteria", []) or [])
+    if not flags:
+        st.caption("No criterion flag is stored for a review.")
+        return
+    st.subheader("Criterion review")
+    options = [flag.criterion_text for flag in flags if flag.criterion_text]
+    if not options:
+        st.caption("No criterion wording is stored for a review.")
+        return
+    key = f"criterion_review_{trial_id}"
+    choice = st.selectbox("Criterion to review", options, key=f"{key}_choice")
+    reviewer = st.text_input("Reviewer identity", key=f"{key}_reviewer")
+    reason = st.text_input("Review reason", key=f"{key}_reason")
+    reviews = st.session_state.setdefault("criterion_reviews", {})
+    if st.button("Record criterion review", key=f"{key}_save"):
+        flag = next(item for item in flags if item.criterion_text == choice)
+        try:
+            recorded = record_criterion_review(
+                status=flag.status,
+                text=flag.criterion_text,
+                reviewer=reviewer,
+                reason=reason,
+            )
+        except (PermissionError, ValueError) as exc:
+            st.error(str(exc))
+        else:
+            reviews.setdefault(trial_id, {})[choice] = recorded
+    stored = (reviews.get(trial_id) or {}).get(choice)
+    if stored:
+        st.write(
+            f"Original flag: {stored['original_status']}. "
+            f"Reviewer: {stored['reviewer']}. "
+            f"Reason: {stored['reason']}."
+        )
+        st.caption("The displayed flag status is unchanged.")
 
 
 def _render_session_review_note(summary, trial_id: str, kept) -> None:
@@ -1735,8 +1946,6 @@ def _render_matching_body() -> None:
             "This radius started from the authored file's search setting. "
             "It is not a fact from the note. You can change it."
         )
-    source = st.session_state.get("trials_source") or "none"
-    st.write(f"Trials loaded: {len(st.session_state.trials or [])}. Source: {source}.")
     if st.button("Find matching trials", type="primary", use_container_width=True):
         if not ranking_ready(profile):
             st.error(
@@ -1814,6 +2023,9 @@ def _render_matching_body() -> None:
             st.session_state.ranked = ranked
             st.session_state.selected_trials = []
             _clear_discussion()
+
+    source = st.session_state.get("trials_source") or "none"
+    st.write(f"Trials loaded: {len(st.session_state.trials or [])}. Source: {source}.")
 
     ranked = st.session_state.ranked
     summary = st.session_state.get("search_summary")
@@ -1981,6 +2193,8 @@ def _render_matching_body() -> None:
                     _keep_one_trial(rt)
                 st.markdown("</div>", unsafe_allow_html=True)
 
+    _render_word_groups(ranked)
+
     if len(st.session_state.selected_trials) == 1:
         kept = st.session_state.selected_trials[0]
         st.success(f"One trial selected: {kept.trial.nct_id}. Discuss it in the pane below.")
@@ -1991,6 +2205,24 @@ def _render_matching_body() -> None:
         st.session_state.selected_trials = []
         _clear_discussion()
         st.rerun()
+
+
+def _render_word_groups(ranked) -> None:
+    """Curator grouping of displayed criterion wording. It does not change the cards."""
+    statements = []
+    for item in ranked or []:
+        for flag in getattr(item, "criteria", []) or []:
+            text = getattr(flag, "criterion_text", "") or ""
+            if text:
+                statements.append(text)
+    groups = eligibility_word_groups(statements)
+    st.subheader("Eligibility wording groups")
+    st.caption("Similar sentences are grouped for review. A numbered cutoff stays alone. This grouping does not change the match.")
+    if not groups:
+        st.write("No criterion wording is stored for this result.")
+        return
+    for index, group in enumerate(groups, start=1):
+        st.write(f"Group {index}: " + " | ".join(group))
 
 
 def _criterion_agreement_line(kept, profile) -> str:
@@ -2135,6 +2367,13 @@ with st.sidebar:
         st.session_state.theme = "dark" if st.session_state.theme == "light" else "light"
         st.rerun()
 
+    st.download_button(
+        "Download this visit reading",
+        data=_visit_export_bytes(),
+        file_name="close-to-home-visit.txt",
+        mime="text/plain",
+        use_container_width=True,
+    )
     if st.button("Clear run", use_container_width=True):
         _clear_run()
         st.rerun()
@@ -2173,17 +2412,11 @@ elif page == PAGE_OPTIONS[1]:
     _render_matching_body()
     # PAGE — PATIENT VIEW
     st.subheader("Discuss selected trials")
-    if _LLM == "mock":
-        st.caption(
-            "The trial list comes from ClinicalTrials.gov. "
-            "Explanations on this pane use the offline rules because the configured provider is mock. "
-            "That is not a live clinical model."
-        )
-    else:
-        st.caption(
-            "Questions stay on the one selected trial. "
-            "This pane does not write intake, resolve a conflict, rerank, or change the selection."
-        )
+    st.caption(
+        "A typed question and a spoken question use the same Navigator answer. "
+        "The spoken reply uses that answer text. "
+        "This pane does not write intake, resolve a conflict, rerank, or change the selection."
+    )
     if not st.session_state.selected_trials:
         st.info("Select one trial on this page before asking a question.")
     else:
@@ -2198,9 +2431,9 @@ elif page == PAGE_OPTIONS[1]:
                 unsafe_allow_html=True,
             )
             st.write("Voice Input supplies a question for this trial only. A denied microphone leaves the typed question usable.")
-            stt_result = components.html(recognition_html(), height=180)
-            if isinstance(stt_result, str) and stt_result.strip():
-                st.session_state.stt_question = stt_result.strip()
+            spoken_now = listen_widget()
+            if spoken_now:
+                st.session_state.stt_question = spoken_now
             st.write(f"Selected trial: {trial_id} — {getattr(trial, 'title', '')}")
             if st.session_state.get("discussion_trial_id") not in (None, trial_id):
                 st.session_state.discussion_answer = None
@@ -2217,21 +2450,32 @@ elif page == PAGE_OPTIONS[1]:
             ask_text = st.button("Get answer", key="discussion_get_answer")
             ask_voice = st.button("Ask spoken question", key="discussion_ask_voice")
             if ask_text and question.strip():
-                _ask_kept_trial(question.strip(), trial, trial_id, "text")
+                _ask_kept_trial(question.strip(), trial, trial_id, "text", chosen)
             if ask_voice and question.strip():
-                _ask_kept_trial(question.strip(), trial, trial_id, "voice")
+                _ask_kept_trial(question.strip(), trial, trial_id, "voice", chosen)
+                st.session_state.pending_speech = True
             stored = st.session_state.get("discussion_answer")
             if (
                 isinstance(stored, dict)
                 and stored.get("trial_id") == trial_id
                 and st.session_state.get("discussion_trial_id") == trial_id
             ):
-                components.html(synthesis_html(stored.get("answer") or ""), height=0)
-                sac_ui.card(title="Answer", description=stored.get("answer") or "", color="primary")
+                replay = captioned_replay(stored.get("answer") or "")
+                if st.button("Replay with captions", key=f"replay_{trial_id}"):
+                    st.session_state.pending_speech = True
+                    replay = captioned_replay(stored.get("answer") or "")
+                if st.session_state.get("pending_speech") and replay["spoken"]:
+                    components.html(synthesis_html(replay["spoken"]), height=0)
+                    st.session_state.pending_speech = False
+                sac_ui.card(title="Answer", description=replay["captions"] or stored.get("answer") or "", color="primary")
+                if replay["captions"]:
+                    st.write("Captions: " + replay["captions"])
+                elif replay["status"] == "gap":
+                    st.caption("No checked answer is stored to replay.")
                 for source in stored.get("sources") or []:
                     st.caption(f"Source: {source[:200]}")
-                if stored.get("source") and not stored.get("sources"):
-                    st.caption(f"Source: {stored['source'][:200]}")
+                if stored.get("failed"):
+                    st.caption("Navigator did not return an answer. Retry the question.")
                 if stored.get("missing"):
                     sac_ui.alert(
                         "Missing information",

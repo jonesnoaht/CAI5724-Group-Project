@@ -237,7 +237,7 @@ def test_page_does_not_start_a_corpus_download_or_dump_json():
     gate = region.index("if not st.session_state.selected_trials")
     voice = region.index("Voice Input")
     assert gate < voice
-    assert "answer_kept_trial" in APP
+    assert "discuss_kept_trial" in APP
 
 
 def test_dark_block_text_clears_each_actual_background():
@@ -262,3 +262,50 @@ def test_visit_voice_modules_parse():
     assert package.is_dir()
     for path in package.glob("*.py"):
         ast.parse(path.read_text(encoding="utf-8"))
+
+
+def test_listen_component_returns_the_transcript_to_the_page():
+    html = (ROOT / "src" / "visit_voice" / "listen_component" / "index.html").read_text()
+    assert "Start Listening" in html
+    assert "streamlit:setComponentValue" in html
+    assert "Microphone denied" in html
+
+
+def test_discuss_kept_trial_uses_the_navigator_signature(monkeypatch):
+    seen = {}
+
+    def fake(principal, patient_id, trial_id, question, kept_trial, criteria, confirmed_facts, **kwargs):
+        seen["patient_id"] = patient_id
+        seen["trial_id"] = trial_id
+        seen["kept"] = kept_trial["kept"]
+        seen["kept_by"] = kept_trial["kept_by"]
+        seen["via_not_in_api"] = "via" not in kwargs
+        from types import SimpleNamespace
+        return SimpleNamespace(
+            answer="Randomization assigns participants by chance.",
+            citations=[],
+            missing_info=False,
+            evidence_limited=False,
+            failed=False,
+            retryable=False,
+        )
+
+    monkeypatch.setattr("src.visit_discussion.api.answer_kept_trial", fake)
+    from types import SimpleNamespace
+    from src.visit_voice.discuss import discuss_kept_trial
+
+    result = discuss_kept_trial(
+        session=SimpleNamespace(username="provider", role="provider", patient_id=None),
+        patient_id="CTH-01",
+        trial_id="NCT10000001",
+        question="What does randomization mean in this study?",
+        trial=SimpleNamespace(title="Chance assignment", brief_summary="", eligibility_criteria="Age >= 18."),
+        criteria=[{"source_id": "criterion-1", "statement": "Age >= 18."}],
+        confirmed_facts=[{"name": "age", "value": "62", "source_id": "saved-age"}],
+        via="voice",
+    )
+    assert seen["kept"] is True
+    assert seen["kept_by"] == "provider"
+    assert result["via"] == "voice"
+    assert result["answer"].startswith("Randomization")
+    assert result["failed"] is False

@@ -322,3 +322,191 @@ def criterion_agreement_tally(pairs: list[tuple[str, str | None]]) -> dict:
     else:
         fraction = f"{agree}/{checked_n}"
     return {"agree": agree, "checked": checked_n, "fraction": fraction}
+
+
+def visit_export_text(sections: list[tuple[str, list[str]]]) -> str:
+    """Readable text of the current visit. Missing sections stay named."""
+    lines = ["Close to Home visit reading"]
+    for title, rows in sections:
+        lines.append("")
+        lines.append(title)
+        if rows:
+            lines.extend(rows)
+        else:
+            lines.append("not stored")
+    lines.append("")
+    lines.append("Clear run does not change a file already downloaded.")
+    return "\n".join(lines) + "\n"
+
+
+def note_span_answer(note: str, question: str, saved: dict[str, str]) -> dict:
+    """Answer a clinician note question from captured sentences only."""
+    import re
+
+    captured = (note or "").strip()
+    asked = (question or "").strip()
+    if not captured:
+        return {
+            "status": "gap",
+            "answer": "No captured note is stored.",
+            "sentences": [],
+        }
+    if not asked:
+        return {
+            "status": "gap",
+            "answer": "A question is required.",
+            "sentences": [],
+        }
+    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", captured) if part.strip()]
+    words = {word.lower() for word in re.findall(r"[A-Za-z]{4,}", asked)}
+    hits = [
+        sentence
+        for sentence in sentences
+        if any(word in sentence.lower() for word in words)
+    ]
+    saved_lines = []
+    named_fields = []
+    for field, value in saved.items():
+        text = str(value or "").strip()
+        if not text or field.lower() not in asked.lower():
+            continue
+        named_fields.append((field, text))
+        saved_lines.append(f"Saved {field}: {text}.")
+    if named_fields:
+        hits = [
+            sentence
+            for sentence in sentences
+            if any(field.lower() in sentence.lower() for field, _text in named_fields)
+            and any(text.lower() not in sentence.lower() for _field, text in named_fields)
+        ]
+    if saved_lines and not hits:
+        return {
+            "status": "ok",
+            "answer": " ".join(saved_lines) + " No disagreeing captured sentence was found.",
+            "sentences": [],
+        }
+    if not hits:
+        return {
+            "status": "ok",
+            "answer": "That sentence was not captured.",
+            "sentences": [],
+        }
+    prefix = ""
+    if saved_lines:
+        prefix = " ".join(saved_lines) + " The captured note disagrees: "
+    return {
+        "status": "ok",
+        "answer": prefix + " ".join(hits),
+        "sentences": hits,
+    }
+
+
+def confirmed_visit_summary(saved: dict[str, str], trial_title: str, trial_summary: str) -> list[str]:
+    """Summarize the saved profile and the kept trial. The note is not a source."""
+    lines = []
+    for name in ("age", "sex", "diagnosis", "location_city", "location_state"):
+        value = str(saved.get(name) or "").strip()
+        lines.append(f"{name}: {value or 'not stored'}")
+    lines.append(f"Kept trial title: {trial_title.strip() or 'not stored'}")
+    lines.append(f"Kept trial summary: {trial_summary.strip() or 'not stored'}")
+    return lines
+
+
+def captioned_replay(answer: str) -> dict:
+    """Replay an already checked answer. Captions and speech use that same text."""
+    text = (answer or "").strip()
+    if not text:
+        return {"status": "gap", "captions": "", "spoken": ""}
+    return {"status": "ok", "captions": text, "spoken": text}
+
+
+def eligibility_word_groups(statements: list[str]) -> list[list[str]]:
+    """Group similar eligibility wording. A numbered cutoff stays in its own group."""
+    import re
+
+    unique: list[str] = []
+    seen: set[str] = set()
+    for text in statements:
+        cleaned = (text or "").strip()
+        if not cleaned or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        unique.append(cleaned)
+    groups: list[list[str]] = []
+    for text in unique:
+        if re.search(r"\d", text):
+            groups.append([text])
+            continue
+        words = {word.lower() for word in re.findall(r"[A-Za-z]{5,}", text)}
+        placed = False
+        for group in groups:
+            if re.search(r"\d", group[0]):
+                continue
+            other = {word.lower() for word in re.findall(r"[A-Za-z]{5,}", group[0])}
+            if words and words & other:
+                group.append(text)
+                placed = True
+                break
+        if not placed:
+            groups.append([text])
+    return groups
+
+
+def front_door_receipt(*, typed: str, chart_name: str, photo_name: str) -> dict:
+    """One entry, three separate inputs. This entry does not answer the patient."""
+    return {
+        "typed": (typed or "").strip(),
+        "chart_name": (chart_name or "").strip(),
+        "photo_name": (photo_name or "").strip(),
+        "photo_transcribed": False,
+        "answers_patient": False,
+    }
+
+
+def fhir_patient_read(payload: dict) -> dict:
+    """Read stated Patient fields. The narrative HTML is not a source."""
+    if not isinstance(payload, dict) or payload.get("resourceType") != "Patient":
+        return {"status": "gap", "fields": {}, "saved": False}
+    names = payload.get("name") or []
+    given = ""
+    family = ""
+    if isinstance(names, list) and names and isinstance(names[0], dict):
+        given_list = names[0].get("given") or []
+        given = " ".join(str(part) for part in given_list if part)
+        family = str(names[0].get("family") or "")
+    addresses = payload.get("address") or []
+    city = ""
+    if isinstance(addresses, list) and addresses and isinstance(addresses[0], dict):
+        city = str(addresses[0].get("city") or "")
+    fields = {
+        "name": " ".join(part for part in (given, family) if part),
+        "gender": str(payload.get("gender") or ""),
+        "birthDate": str(payload.get("birthDate") or ""),
+        "city": city,
+    }
+    return {"status": "ok", "fields": fields, "saved": False}
+
+
+def record_criterion_review(*, status: str, text: str, reviewer: str, reason: str) -> dict:
+    """Keep the displayed finding and store the reviewer's reason beside it."""
+    from src.close_to_home.core import Criterion, Finding, review
+
+    finding = Finding(
+        criterion=Criterion(
+            identifier=(text or "criterion")[:80],
+            kind="stated",
+            threshold=None,
+            unit=None,
+            source=None,
+        ),
+        fact=None,
+        status=status,
+        reason=text,
+    )
+    recorded = review(finding, actor="clinician", reviewer=reviewer, reason=reason)
+    return {
+        "original_status": recorded.original.status,
+        "original_text": recorded.original.reason,
+        "reviewer": recorded.reviewer,
+        "reason": recorded.reason,
+    }

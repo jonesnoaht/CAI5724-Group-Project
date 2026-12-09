@@ -7,6 +7,7 @@ The running app is the checkout at `/home/noahtjones/CAI5724-Group-Project`. The
 ## Start here
 
 - [Open the running app](quickstart.md)
+- [User manual](user-manual.md)
 - [Walk the current visit](provider-walkthrough.md)
 - [Save a profile and ingest a note](intake.md)
 - [Scan a note for conflicts](honesty.md)

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <button type="button" id="cth-listen">Start Listening</button>
+  <button type="button" id="cth-stop" hidden>Stop</button>
+  <p id="cth-mic-note"></p>
+  <div id="cth-transcript"></div>
+  <script>
+    function post(type, extra) {
+      window.parent.postMessage(Object.assign({
+        isStreamlitMessage: true,
+        type: type
+      }, extra), "*");
+    }
+    post("streamlit:componentReady", {apiVersion: 1});
+    post("streamlit:setFrameHeight", {height: 160});
+    const note = document.getElementById("cth-mic-note");
+    const transcript = document.getElementById("cth-transcript");
+    const start = document.getElementById("cth-listen");
+    const stop = document.getElementById("cth-stop");
+    function denied(message) {
+      note.textContent = message + " Microphone denied. Type the question in the field below.";
+      start.hidden = true;
+    }
+    const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Ctor) {
+      denied("Speech recognition is not available in this browser.");
+    } else {
+      const recognition = new Ctor();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.onerror = function (event) {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          denied("Microphone denied.");
+        }
+      };
+      recognition.onresult = function (event) {
+        let text = "";
+        for (let i = 0; i < event.results.length; i++) {
+          text += event.results[i][0].transcript;
+        }
+        text = text.trim();
+        transcript.textContent = text;
+        post("streamlit:setComponentValue", {value: text, dataType: "json"});
+      };
+      start.onclick = function () {
+        recognition.start();
+        start.hidden = true;
+        stop.hidden = false;
+      };
+      stop.onclick = function () { recognition.stop(); };
+    }
+  </script>
+</body>
+</html>

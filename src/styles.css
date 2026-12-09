@@ -500,10 +500,9 @@ section[data-testid="stSidebar"] .stButton > button:hover span {
     background: var(--cth-card) !important;
 }
 
-/* Download button */
+/* Download button. The label lives in an inner element, not on <button>. */
 .stDownloadButton > button {
     background: var(--cth-primary) !important;
-    color: white !important;
     border: none !important;
     border-radius: 10px !important;
 }
@@ -632,4 +631,78 @@ div[data-testid="stMarkdownContainer"],
 div[data-testid="stTextContainer"],
 div[data-testid="stCaptionContainer"] {
     color: var(--cth-text) !important;
+}
+
+/*
+ * Button labels. Light theme text and the primary fill are the same navy,
+ * and Streamlit puts the label in an inner element. A color on <button>
+ * alone does not reach that label, so "Download this visit reading"
+ * disappears. White on the dark fill is the higher-contrast pair in both
+ * themes. Labels wrap so a long caption is not clipped.
+ */
+.stButton > button,
+.stDownloadButton > button,
+.stFormSubmitButton > button,
+.stLinkButton > a,
+section[data-testid="stSidebar"] .stButton > button,
+section[data-testid="stSidebar"] .stDownloadButton > button,
+section[data-testid="stSidebar"] .stFormSubmitButton > button {
+    background: var(--cth-primary) !important;
+    border-color: var(--cth-primary) !important;
+    white-space: normal !important;
+    height: auto !important;
+    min-height: 2.75rem;
+    overflow: visible !important;
+    line-height: 1.35 !important;
+}
+.stButton > button:hover,
+.stDownloadButton > button:hover,
+.stFormSubmitButton > button:hover,
+.stLinkButton > a:hover,
+section[data-testid="stSidebar"] .stButton > button:hover,
+section[data-testid="stSidebar"] .stDownloadButton > button:hover,
+section[data-testid="stSidebar"] .stFormSubmitButton > button:hover {
+    background: var(--cth-primary-dark) !important;
+    border-color: var(--cth-primary-dark) !important;
+}
+.stButton > button,
+.stButton > button *,
+.stButton > button p,
+.stButton > button span,
+.stButton > button div,
+.stDownloadButton > button,
+.stDownloadButton > button *,
+.stDownloadButton > button p,
+.stDownloadButton > button span,
+.stDownloadButton > button div,
+.stFormSubmitButton > button,
+.stFormSubmitButton > button *,
+.stFormSubmitButton > button p,
+.stFormSubmitButton > button span,
+.stFormSubmitButton > button div,
+.stLinkButton > a,
+.stLinkButton > a *,
+section[data-testid="stSidebar"] .stButton > button,
+section[data-testid="stSidebar"] .stButton > button *,
+section[data-testid="stSidebar"] .stDownloadButton > button,
+section[data-testid="stSidebar"] .stDownloadButton > button *,
+section[data-testid="stSidebar"] .stFormSubmitButton > button,
+section[data-testid="stSidebar"] .stFormSubmitButton > button *,
+button[data-testid^="stBaseButton"],
+button[data-testid^="stBaseButton"] * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    fill: #ffffff !important;
+}
+.stButton > button p,
+.stDownloadButton > button p,
+.stFormSubmitButton > button p,
+.stLinkButton > a p,
+button[data-testid^="stBaseButton"] p {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.35 !important;
 }

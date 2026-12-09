@@ -97,3 +97,23 @@ def synthesis_html(text: str) -> str:
 
 def blocked_actions() -> tuple[str, ...]:
     return _BLOCKED
+
+
+_LISTEN = None
+
+
+def listen_widget() -> str:
+    """Return the browser transcript. An empty string means no transcript yet."""
+    global _LISTEN
+    if _LISTEN is None:
+        import streamlit.components.v1 as components
+        from pathlib import Path
+
+        _LISTEN = components.declare_component(
+            "cth_listen",
+            path=str(Path(__file__).resolve().parent / "listen_component"),
+        )
+    value = _LISTEN(default="")
+    if isinstance(value, str):
+        return value.strip()
+    return ""
