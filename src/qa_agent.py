@@ -3,21 +3,25 @@
 Answers patient and provider questions about:
 - selected trials,
 - the patient's supplied history and records,
-- comparable studies.
+- terms in an optional dictionary.
 
 Guardrails:
 - Patient answers never add trials the clinician did not select.
-- Every answer cites the passage it relies on.
+- Every answer cites the passage it relies on, in full.
 - The system says plainly when information is missing.
 - Clinical decisions are routed back to the care team.
+- This function does not write the chart and does not read other patients' files.
 
 AI task: Question Answering (agentic LLM harness engineering).
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import asdict, dataclass, is_dataclass
 from typing import Optional
+
+from .datasets import lookup_term
 
 
 @dataclass
@@ -29,13 +33,71 @@ class QAAnswer:
     missing_info: bool  # True if the answer had to say "I don't know"
 
 
-class QAAgent:
-    """Agent loop with a small set of tools for grounded Q&A.
+_TRIAL_FIELDS = (
+    "nct_id",
+    "title",
+    "condition",
+    "brief_summary",
+    "eligibility_criteria",
+    "phase",
+    "sponsor",
+    "locations",
+    "contacts",
+    "url",
+)
 
-    Tools available:
-      1. lookup_trial(nct_id) — retrieve a trial record by NCT number
-      2. search_comparable(query) — find comparable studies via ClinicalTrials.gov API
-      3. retrieve_history(patient_history) — search the patient's supplied records
+_PATIENT_FIELDS = (
+    "profile",
+    "notes",
+    "form_values",
+    "explanations",
+    "pdf_text_layer",
+    "pdf_ocr",
+)
+
+# Question glue, not searchable content. Length is not a filter: "age" and
+# "egfr" must still be searched.
+_STOPWORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
+    "to", "of", "in", "on", "for", "and", "or", "but", "if", "as", "at",
+    "by", "with", "from", "about", "into", "over", "after", "before",
+    "what", "which", "who", "whom", "whose", "why", "how", "when", "where",
+    "does", "do", "did", "can", "could", "would", "should", "may", "might",
+    "will", "shall", "this", "that", "these", "those", "it", "its", "i",
+    "me", "my", "we", "our", "you", "your", "they", "their", "them",
+    "please", "tell", "explain", "mean", "means", "meaning", "there",
+    "here", "not", "no", "yes", "any", "some", "than", "then", "also",
+    "just", "only", "have", "has", "had", "having", "show", "options",
+}
+
+_UNSELECTED_TRIAL_PHRASES = (
+    "other trial",
+    "another study",
+    "different trial",
+    "all trials",
+)
+
+_PATIENT_REFUSAL = (
+    "I can only share information about the trials your care team has selected for you. "
+    "Please ask your clinician about other options."
+)
+
+_MISSING = (
+    "I don't have enough information to answer that from the materials you've provided. "
+    "Please ask your care team, or share the specific trial or record you'd like me to look at."
+)
+
+_CARE_TEAM_NOTE = (
+    "This quotes only the supplied record. Please speak with your care team "
+    "if you need a clinical decision."
+)
+
+
+class QAAgent:
+    """Grounded Q&A over the kept trial, supplied patient texts, and an optional dictionary.
+
+    Both provider settings use the same offline reader. There is no network
+    lookup and no chart write.
     """
 
     def __init__(self, llm_provider: str = "mock"):
@@ -45,95 +107,271 @@ class QAAgent:
         self,
         question: str,
         selected_trials: list,
-        patient_history: str,
-        user_role: str = "patient",  # "patient" or "clinician"
+        patient_history: str | dict | None = "",
+        user_role: str = "patient",
+        dictionary: dict[str, str] | None = None,
     ) -> QAAnswer:
-        """Answer a question, grounded only in supplied text.
+        """Answer a question from supplied text only.
 
-        user_role matters: patients can only ask about clinician-selected
-        trials; clinicians can ask about the full matching results.
-
-        The agent loop:
-          1. Parse the question to determine what information is needed.
-          2. Select the appropriate tool(s).
-          3. Retrieve the relevant passage(s).
-          4. Synthesize an answer citing the source passage.
-          5. Apply role-based guardrails.
-          6. If information is missing, say so plainly.
+        user_role matters: patients cannot request trials the care team did
+        not keep. dictionary, when given, is term -> stored definition.
+        Definitions are never invented.
         """
         if self.llm_provider == "mock":
             return self._mock_answer(
-                question, selected_trials, patient_history, user_role
+                question, selected_trials, patient_history, user_role, dictionary
             )
-
-        # Real agent loop would go here (tool use: lookup NCT, search comparable,
-        # retrieve patient-history passages).
         return self._mock_answer(
-            question, selected_trials, patient_history, user_role
+            question, selected_trials, patient_history, user_role, dictionary
         )
 
-    # ------------------------------------------------------------------
-    # Tools (mock implementations for offline development)
-    # ------------------------------------------------------------------
     def _mock_answer(
         self,
         question: str,
         selected_trials: list,
-        patient_history: str,
+        patient_history: str | dict | None,
         user_role: str,
+        dictionary: dict[str, str] | None = None,
     ) -> QAAnswer:
-        q_lower = question.lower()
-        missing = False
-        grounded = False
-        source = ""
-        nct_id = None
+        q_lower = (question or "").lower()
 
-        # 1. Try to match against selected trials
-        for t in selected_trials:
-            text = (t.title + " " + t.condition + " " + t.eligibility_criteria).lower()
-            if t.nct_id.lower() in q_lower or any(
-                w in text for w in q_lower.split() if len(w) > 4
-            ):
-                grounded = True
-                source = f"From trial {t.nct_id} ({t.title}): {t.brief_summary[:200]}..."
-                nct_id = t.nct_id
-                break
-
-        # 2. Patient-history questions
-        if not grounded and patient_history:
-            if any(w in q_lower for w in ["diagnosis", "cancer", "stage", "age"]):
-                grounded = True
-                source = f"From the patient history you supplied: {patient_history[:200]}..."
-
-        # 3. Role-based guardrail: patients cannot request unselected trials
         if user_role == "patient" and any(
-            w in q_lower for w in ["other trial", "another study", "different trial", "all trials"]
+            phrase in q_lower for phrase in _UNSELECTED_TRIAL_PHRASES
         ):
             return QAAnswer(
-                answer="I can only share information about the trials your care team has selected for you. "
-                       "Please ask your clinician about other options.",
+                answer=_PATIENT_REFUSAL,
                 source_passage="",
                 source_nct_id=None,
                 grounded=False,
                 missing_info=False,
             )
 
-        if not grounded:
-            missing = True
-            answer = (
-                "I don't have enough information to answer that from the materials you've provided. "
-                "Please ask your care team, or share the specific trial or record you'd like me to look at."
-            )
-        else:
-            answer = (
-                f"Based on the available information: {source}\n\n"
-                "If you'd like more detail, please speak with your care team."
-            )
+        named = _named_field_passage(question, patient_history)
+        if named:
+            return _cite(named, None)
 
-        return QAAnswer(
-            answer=answer,
-            source_passage=source,
-            source_nct_id=nct_id,
-            grounded=grounded,
-            missing_info=missing,
-        )
+        defined = _dictionary_passage(question, dictionary)
+        if defined:
+            return _cite(defined, None)
+
+        hit = _best_passage(question, selected_trials, patient_history)
+        if hit is None:
+            return QAAnswer(
+                answer=_MISSING,
+                source_passage="",
+                source_nct_id=None,
+                grounded=False,
+                missing_info=True,
+            )
+        passage, nct_id = hit
+        return _cite(passage, nct_id)
+
+
+def _cite(passage: str, nct_id: Optional[str]) -> QAAnswer:
+    return QAAnswer(
+        answer=f"{passage}\n\n{_CARE_TEAM_NOTE}",
+        source_passage=passage,
+        source_nct_id=nct_id,
+        grounded=True,
+        missing_info=False,
+    )
+
+
+def _field(trial, name: str):
+    if isinstance(trial, dict):
+        return trial.get(name)
+    return getattr(trial, name, None)
+
+
+def _as_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (int, float, bool)):
+        return str(value)
+    if is_dataclass(value) and not isinstance(value, type):
+        return _as_text(asdict(value))
+    if isinstance(value, dict):
+        return " ".join(f"{key}: {_as_text(child)}" for key, child in value.items())
+    if isinstance(value, (list, tuple)):
+        return " ".join(_as_text(child) for child in value)
+    if hasattr(value, "__dict__"):
+        return _as_text(vars(value))
+    return str(value)
+
+
+def _contains_term(text_lower: str, term_lower: str) -> bool:
+    parts = [part for part in term_lower.split() if part]
+    if not parts:
+        return False
+    pattern = (
+        r"(?<![a-z0-9])"
+        + r"\s+".join(re.escape(part) for part in parts)
+        + r"(?![a-z0-9])"
+    )
+    return re.search(pattern, text_lower) is not None
+
+
+def _content_words(question: str) -> list[str]:
+    tokens = re.findall(r"[a-z0-9]+(?:[-'][a-z0-9]+)*", (question or "").lower())
+    words: list[str] = []
+    seen: set[str] = set()
+    for token in tokens:
+        if token in _STOPWORDS or token in seen:
+            continue
+        seen.add(token)
+        words.append(token)
+    return words
+
+
+def _score(words: list[str], text: str) -> int:
+    lowered = text.lower()
+    return sum(1 for word in words if _contains_term(lowered, word))
+
+
+def _trial_passages(trial) -> list[tuple[Optional[str], str]]:
+    nct = _field(trial, "nct_id")
+    nct_id = str(nct) if nct else None
+    passages: list[tuple[Optional[str], str]] = []
+    for name in _TRIAL_FIELDS:
+        value = _field(trial, name)
+        if isinstance(value, str):
+            text = value
+        else:
+            text = _as_text(value)
+        if text.strip():
+            passages.append((nct_id, text if isinstance(value, str) else text))
+    return passages
+
+
+def _history_items(patient_history) -> list[tuple[str, object]]:
+    """Spec fields first, then any other keys the caller actually supplied.
+
+    Extra keys are still this patient's supplied records. They are not read
+    from vignette files.
+    """
+    if not isinstance(patient_history, dict):
+        return []
+    items: list[tuple[str, object]] = []
+    seen: set[str] = set()
+    for key in _PATIENT_FIELDS:
+        if key in patient_history:
+            items.append((key, patient_history[key]))
+            seen.add(key)
+    for key, value in patient_history.items():
+        if key not in seen:
+            items.append((str(key), value))
+    return items
+
+
+def _patient_passages(patient_history) -> list[str]:
+    if patient_history is None:
+        return []
+    if isinstance(patient_history, str):
+        return [patient_history] if patient_history.strip() else []
+    if not isinstance(patient_history, dict):
+        text = _as_text(patient_history)
+        return [text] if text.strip() else []
+    passages: list[str] = []
+    for _key, value in _history_items(patient_history):
+        for _name, text in _iter_saved_fields(value, ""):
+            if text.strip():
+                passages.append(text)
+    return passages
+
+
+def _name_needles(name: str) -> list[str]:
+    raw = str(name).strip()
+    if not raw:
+        return []
+    needles = [raw]
+    if "_" in raw:
+        needles.append(raw.replace("_", " "))
+    return needles
+
+
+def _iter_saved_fields(value, name: str, depth: int = 0) -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    if isinstance(value, str):
+        if value.strip():
+            found.append((name, value))
+        return found
+    text = _as_text(value)
+    if name and text.strip():
+        found.append((name, text))
+    if depth >= 3:
+        return found
+    if is_dataclass(value) and not isinstance(value, type):
+        value = asdict(value)
+    if isinstance(value, dict):
+        for key, child in value.items():
+            found.extend(_iter_saved_fields(child, str(key), depth + 1))
+    return found
+
+
+def _named_field_passage(question: str, patient_history) -> Optional[str]:
+    if not isinstance(patient_history, dict):
+        return None
+    q_lower = (question or "").lower()
+    candidates: list[tuple[str, str]] = []
+    for key, value in _history_items(patient_history):
+        for name, text in _iter_saved_fields(value, key):
+            for needle in _name_needles(name):
+                if needle.lower() in _STOPWORDS:
+                    continue
+                candidates.append((needle, text))
+    candidates.sort(key=lambda item: len(item[0]), reverse=True)
+    for needle, text in candidates:
+        if _contains_term(q_lower, needle.lower()):
+            return text
+    return None
+
+
+def _dictionary_passage(question: str, dictionary: dict[str, str] | None) -> Optional[str]:
+    if not dictionary:
+        return None
+    q_lower = (question or "").lower()
+    terms = sorted(
+        (term for term in dictionary if str(term).strip()),
+        key=lambda term: len(str(term).strip()),
+        reverse=True,
+    )
+    for term in terms:
+        needle = str(term).strip()
+        if not _contains_term(q_lower, needle.lower()):
+            continue
+        stored = dictionary[term]
+        if not isinstance(stored, str):
+            continue
+        resolved = lookup_term(dictionary, needle)
+        # Helper only. A miss or a different term's definition is not a license
+        # to invent; the stored string for the matched key is the citation.
+        if resolved != stored:
+            resolved = stored
+        return f"{needle}: {resolved}"
+    return None
+
+
+def _best_passage(
+    question: str,
+    selected_trials: list | None,
+    patient_history,
+) -> Optional[tuple[str, Optional[str]]]:
+    words = _content_words(question)
+    if not words:
+        return None
+    best_score = 0
+    best: Optional[tuple[str, Optional[str]]] = None
+    for trial in selected_trials or []:
+        for nct_id, text in _trial_passages(trial):
+            score = _score(words, text)
+            if score > best_score:
+                best_score = score
+                best = (text, nct_id)
+    for text in _patient_passages(patient_history):
+        score = _score(words, text)
+        if score > best_score:
+            best_score = score
+            best = (text, None)
+    return best

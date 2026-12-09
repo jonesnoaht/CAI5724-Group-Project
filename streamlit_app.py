@@ -1170,11 +1170,71 @@ elif st.session_state.page == "Patient View":
         placeholder="e.g. What does randomization mean in this study?",
         value=default_q,
     )
+
+    def _patient_question_context(profile, trial):
+        """This patient's session records, plus a local dictionary file if one exists.
+
+        Does not open other patients' vignette files and does not download terms.
+        """
+        form_values = st.session_state.get("form_values") or {}
+        history = {
+            "uploaded_notes_text": st.session_state.get("uploaded_notes_text") or "",
+            "form_values": dict(form_values) if isinstance(form_values, dict) else form_values,
+        }
+        if profile is not None:
+            history["profile"] = profile.to_dict()
+
+        explanations = st.session_state.get("explanations") or {}
+        explanation = explanations.get(getattr(trial, "nct_id", None))
+        explanation_parts = []
+        if isinstance(explanation, str) and explanation.strip():
+            explanation_parts.append(explanation)
+        elif explanation is not None:
+            for attr in ("patient_version", "clinician_version"):
+                value = (
+                    explanation.get(attr)
+                    if isinstance(explanation, dict)
+                    else getattr(explanation, attr, None)
+                )
+                if isinstance(value, str) and value.strip():
+                    explanation_parts.append(value)
+        if explanation_parts:
+            history["explanation"] = "\n\n".join(explanation_parts)
+
+        pdf_reads = {}
+        for key, value in st.session_state.items():
+            if not isinstance(key, str) or not isinstance(value, str) or not value.strip():
+                continue
+            lowered = key.lower()
+            if "confirmation" in lowered:
+                continue
+            if any(token in lowered for token in ("text_layer", "text-layer", "ocr", "pdf_text")):
+                pdf_reads[key] = value
+        if pdf_reads:
+            history["pdf_reads"] = pdf_reads
+
+        dictionary = None
+        from src.datasets import load_nci_dictionary
+
+        root = Path(__file__).resolve().parent
+        for name in ("nci_dictionary.json", "nci_dictionary.csv", "cancer_terms.json"):
+            path = root / "data" / name
+            if path.is_file():
+                dictionary = load_nci_dictionary(path)
+                break
+        return history, dictionary
+
     if st.button("Get answer") and q:
         agent = QAAgent(llm_provider=CONFIG["llm"]["provider"])
-        selected = [t]
-        history = profile.to_dict() if profile else ""
-        ans = agent.answer(q, selected, str(history), user_role="patient")
+        history, dictionary = _patient_question_context(profile, t)
+        # t is the kept TrialRecord. Pass the object, not a reduced copy.
+        ans = agent.answer(
+            q,
+            [t],
+            history,
+            user_role="patient",
+            dictionary=dictionary,
+        )
         sac_ui.card(
             title="Answer",
             description=ans.answer,
