@@ -72,7 +72,13 @@ from src.visit_ia import (
     front_door_receipt,
     fhir_patient_read,
 )
-from src.visit_records.api import AccessDenied, list_saved_trials, save_kept_trial
+from src.visit_records.api import (
+    AccessDenied,
+    list_attachments as list_stored_attachments,
+    list_saved_trials,
+    save_attachment as store_attachment,
+    save_kept_trial,
+)
 from src.visit_voice import (
     accept_login,
     authenticate,
@@ -1514,14 +1520,99 @@ def _render_discussion_pane() -> None:
                 st.caption("The previous answer belonged to a different trial and is not shown.")
 # PAGE — ABOUT
 
+def _render_patient_own_records(session) -> None:
+    """This login's saved fields and uploads. Other patients are not listed."""
+    patient_id = getattr(session, "patient_id", "") or ""
+    st.subheader("My records")
+    st.caption(
+        "These fields and uploads belong to this login. "
+        "Other patients' records are not listed."
+    )
+    profile = st.session_state.get("profile")
+    if profile is not None:
+        st.write(
+            f"Age: {_shown(profile.age) or 'not provided'} · "
+            f"Sex: {profile.sex or 'not provided'} · "
+            f"Diagnosis: {profile.diagnosis or 'not provided'} · "
+            f"City: {profile.location_city or 'not provided'} · "
+            f"State: {profile.location_state or 'not provided'}"
+        )
+    gold = _active_gold_path()
+    if gold is not None:
+        _render_record_fields(source_record_for_gold_file(gold), editable=False)
+    uploaded = st.file_uploader(
+        "Upload a referral letter, clinic note, or summary",
+        type=["pdf", "txt", "md"],
+        help="The file is stored for this login. Uploading does not fill the saved profile.",
+        key="patient_record_upload",
+    )
+    if uploaded is not None and patient_id:
+        token = f"{uploaded.name}:{getattr(uploaded, 'size', 0)}"
+        if st.session_state.get("patient_upload_token") != token:
+            kind = {
+                ".pdf": "application/pdf",
+                ".txt": "text/plain",
+                ".md": "text/markdown",
+            }.get(Path(uploaded.name).suffix.lower())
+            if kind is None:
+                st.error("This store accepts a PDF or a text note.")
+            else:
+                try:
+                    store_attachment(session, patient_id, uploaded.name, kind, uploaded.getvalue())
+                except (AccessDenied, ValueError) as exc:
+                    st.error(str(exc))
+                else:
+                    note_text = ""
+                    if kind == "application/pdf":
+                        reads = compare_pdf_bytes(uploaded.getvalue())
+                        st.session_state.pdf_dual_read = reads
+                        note_text = reads["text_layer"]
+                    else:
+                        note_text = uploaded.getvalue().decode("utf-8", errors="replace")
+                    _store_ingested_note(note_text, vignette_path="")
+                    st.session_state.patient_upload_token = token
+                    st.rerun()
+    if not patient_id:
+        st.info("This login has no patient record.")
+        return
+    try:
+        files = list_stored_attachments(session, patient_id)
+    except AccessDenied:
+        st.info("This login cannot open those records.")
+        return
+    if not files:
+        st.write("No uploaded record is stored for this login.")
+        return
+    st.subheader("Stored uploads")
+    for item in files:
+        name = item.get("original_name") or "uploaded record"
+        size = item.get("byte_size")
+        size_text = f"{size} bytes" if size is not None else "size not stored"
+        st.write(f"{name} — {size_text}")
+
+
 def _render_workspace() -> None:
     if st.session_state.get("visit_session") is None:
         st.info("Sign in with the patient login or the provider login in the sidebar.")
         return
     session = st.session_state.get("visit_session")
     if getattr(session, "role", "") == "patient":
-        _use_assigned_for_discussion(_render_saved_trials_for_login())
-        _render_discussion_pane()
+        visible = _visible_profiles()
+        first = visible[0] if visible else {}
+        first_path = first.get("path") or ""
+        if len(visible) == 1 and first_path and st.session_state.get("selected_gold_path") != first_path:
+            try:
+                _open_saved_profile(visible[0])
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                st.error(f"The saved profile was not opened: {exc}")
+            else:
+                st.rerun()
+        trials_tab, records_tab = st.tabs(["Assigned trials", "My records"])
+        with trials_tab:
+            _use_assigned_for_discussion(_render_saved_trials_for_login())
+            _render_discussion_pane()
+        with records_tab:
+            _render_patient_own_records(session)
         return
     _render_saved_trials_for_login()
     visible = _visible_profiles()
