@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close to Home — visit UI mock</title>
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --navy-2: #2C3E66;
+    --navy-tint: #EEF1F7;
+    --coral: #9E3B2F;        /* white text on this: about 6.7:1 */
+    --coral-dark: #7F2E24;
+    --coral-tint: #F8EEEB;
+    --ink: #1A1F2B;
+    --muted: #4A5368;        /* on white: above 7:1 */
+    --line: #CBD2E0;
+    --paper: #FFFFFF;
+    --page: #F6F7FA;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--page);
+  }
+  h1, h2, h3 { line-height: 1.25; margin: 0 0 .5rem; color: var(--navy); }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.125rem; }
+  p { margin: 0 0 .75rem; }
+  .small { font-size: 1rem; color: var(--muted); }
+
+  /* Header and screen switch */
+  header.top {
+    background: var(--navy);
+    color: #fff;
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  header.top .brand { font-weight: 700; font-size: 1.25rem; color: #fff; }
+  header.top .who { font-size: 1rem; color: #DDE3EF; }
+  nav.screens { display: flex; gap: .5rem; flex-wrap: wrap; }
+  nav.screens button {
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: .55rem 1.1rem;
+    border-radius: 6px;
+    border: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+  nav.screens button[aria-pressed="true"] { background: #fff; color: var(--navy); }
+  nav.screens button:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid #F2B8AE;
+    outline-offset: 2px;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 1.5rem; }
+  section.screen[hidden] { display: none; }
+
+  .role-strip {
+    border-left: 6px solid var(--navy);
+    background: var(--navy-tint);
+    padding: .6rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+  }
+  .role-strip strong { color: var(--navy); }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .grid-match { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.25rem; align-items: start; }
+  @media (max-width: 860px) { .grid-2, .grid-match { grid-template-columns: 1fr; } }
+
+  dl.fields { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0; }
+  dl.fields dt { font-weight: 600; color: var(--navy); }
+  dl.fields dd { margin: 0; }
+  .not-stored { color: var(--muted); font-style: italic; }
+
+  /* Buttons */
+  .btn {
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: .6rem 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid var(--navy);
+    background: var(--paper);
+    color: var(--navy);
+  }
+  .btn.primary { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .btn.primary:hover { background: var(--coral-dark); border-color: var(--coral-dark); }
+  .btn.navy { background: var(--navy); color: #fff; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+
+  /* Saved trials */
+  ul.saved { list-style: none; padding: 0; margin: 0; }
+  ul.saved li {
+    padding: .75rem 1rem;
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--coral);
+    border-radius: 6px;
+    margin-bottom: .5rem;
+    background: var(--paper);
+  }
+  .nct { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 700; color: var(--navy); }
+  .empty {
+    padding: 1rem;
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    background: var(--navy-tint);
+  }
+  .toggle-line { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; font-size: 1rem; }
+
+  /* Kept trial */
+  .kept-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+    border-bottom: 2px solid var(--coral); padding-bottom: .5rem; margin-bottom: .75rem;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: .1rem .6rem;
+    border-radius: 4px;
+    background: var(--coral-tint);
+    color: var(--coral-dark);
+    border: 1px solid #E3C4BD;
+  }
+  .criteria { list-style: none; padding: 0; margin: .5rem 0 0; }
+  .criteria li { padding: .5rem 0; border-top: 1px solid var(--line); }
+  .status {
+    display: inline-block; min-width: 6.5rem; font-weight: 700; font-size: 1rem;
+  }
+  .status.met { color: #1F5E3A; }
+  .status.not_met { color: var(--coral-dark); }
+  .status.uncertain { color: var(--navy-2); }
+  details summary { cursor: pointer; color: var(--navy); font-weight: 600; }
+  .notice {
+    padding: .6rem 1rem; border-radius: 6px; margin: .75rem 0;
+    background: var(--navy-tint); border-left: 6px solid var(--navy);
+  }
+  .notice.saved { background: var(--coral-tint); border-left-color: var(--coral); }
+
+  /* Question pane */
+  .pane { position: sticky; top: 1rem; }
+  .sources { margin: .5rem 0 1rem; padding: 0; list-style: none; }
+  .sources li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-top: 1px solid var(--line); }
+  .sources li:first-child { border-top: none; }
+  .src-state { font-weight: 600; }
+  .src-state.on { color: #1F5E3A; }
+  .src-state.off { color: var(--muted); }
+  label.block { display: block; font-weight: 600; color: var(--navy); margin-bottom: .35rem; }
+  form label { display: block; font-weight: 600; color: var(--navy); margin: .75rem 0 .3rem; }
+  form input {
+    width: 100%; font: inherit; font-size: 1.0625rem;
+    padding: .6rem; border: 1px solid var(--line); border-radius: 6px;
+  }
+  textarea {
+    width: 100%; min-height: 5rem; font: inherit; font-size: 1.0625rem;
+    padding: .6rem; border: 1px solid var(--line); border-radius: 6px;
+  }
+  .answer { margin-top: 1rem; padding: 1rem; background: var(--navy-tint); border-radius: 6px; }
+  .answer .cite { font-size: 1rem; color: var(--muted); }
+
+  footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <div class="brand">Close to Home</div>
+    <div class="who" id="who">Not signed in</div>
+  </div>
+  <nav class="screens" aria-label="Screens">
+    <button type="button" data-screen="signin" aria-pressed="true">Sign in</button>
+    <button type="button" data-screen="workspace" aria-pressed="false">Patient workspace</button>
+    <button type="button" data-screen="matching" aria-pressed="false">Matching</button>
+    <button type="button" data-screen="about" aria-pressed="false">About</button>
+  </nav>
+</header>
+
+<main>
+
+  <section class="screen" id="screen-signin" aria-labelledby="h-signin">
+    <h1 id="h-signin">Sign in</h1>
+    <p>Sign in with a patient login or a provider login. There is no role selector.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Patient login</h2>
+        <form id="patient-login">
+          <label for="patient-username">Patient username</label>
+          <input id="patient-username" name="patient-username" type="text" autocomplete="username" value="patient-p0001">
+          <label for="patient-secret">Patient secret</label>
+          <input id="patient-secret" name="patient-secret" type="password" autocomplete="current-password" value="example-secret">
+          <div class="btn-row">
+            <button type="submit" class="btn primary">Sign in as patient</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Provider login</h2>
+        <form id="provider-login">
+          <label for="provider-username">Provider username</label>
+          <input id="provider-username" name="provider-username" type="text" autocomplete="username" value="provider-demo">
+          <label for="provider-secret">Provider secret</label>
+          <input id="provider-secret" name="provider-secret" type="password" autocomplete="current-password" value="example-secret">
+          <div class="btn-row">
+            <button type="submit" class="btn navy">Sign in as provider</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <p class="small">A rejected login stays on this page and says the login was not accepted. Speech cannot sign anyone in.</p>
+  </section>
+
+  <!-- 1. Patient workspace (patient login) -->
+  <section class="screen" id="screen-workspace" aria-labelledby="h-workspace" hidden>
+    <div class="role-strip"><strong>Patient login.</strong> This page shows only this patient's saved profile and saved trials.</div>
+    <h1 id="h-workspace">Patient workspace</h1>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Saved profile</h2>
+        <dl class="fields">
+          <dt>Age</dt><dd>58</dd>
+          <dt>Sex</dt><dd>Female</dd>
+          <dt>Diagnosis</dt><dd>Breast cancer</dd>
+          <dt>City</dt><dd>Gainesville</dd>
+          <dt>State</dt><dd>FL</dd>
+          <dt>Creatinine</dt><dd class="not-stored">not stored</dd>
+        </dl>
+        <p class="small" style="margin-top:.75rem">A field the saved profile left empty stays empty.</p>
+      </div>
+
+      <div class="card">
+        <h2>Saved trials</h2>
+        <div class="toggle-line">
+          <input type="checkbox" id="empty-toggle">
+          <label for="empty-toggle">Preview the empty state</label>
+        </div>
+        <div id="saved-list">
+          <ul class="saved">
+            <li><span class="nct">NCT00000001</span> — Kept study</li>
+          </ul>
+          <p class="small" style="margin-top:.5rem">Saved by a provider during a visit. Only trials saved for this patient appear here.</p>
+        </div>
+        <div id="saved-empty" class="empty" hidden>No trials have been saved for this patient.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Notes on this profile</h2>
+      <ul class="saved">
+        <li>visit-note-2026-11-14.pdf <span class="small">— stored on this profile</span></li>
+      </ul>
+      <p class="small" style="margin-top:.5rem">Notes stay on this profile after you sign out and sign in again.</p>
+    </div>
+  </section>
+
+  <!-- 2. Matching (provider, one kept trial) -->
+  <section class="screen" id="screen-matching" aria-labelledby="h-matching" hidden>
+    <div class="role-strip"><strong>Provider login.</strong> Open profile: Patient P-0001. One trial is kept.</div>
+    <h1 id="h-matching">Matching</h1>
+
+    <div class="grid-match">
+      <div>
+        <div class="card">
+          <div class="kept-head">
+            <div>
+              <span class="tag">Kept trial</span>
+              <h2 style="margin-top:.4rem"><span class="nct">NCT00000001</span></h2>
+              <div>Kept study</div>
+            </div>
+            <button type="button" class="btn" disabled>Selected: NCT00000001</button>
+          </div>
+
+          <dl class="fields">
+            <dt>Condition</dt><dd>Breast cancer</dd>
+            <dt>Phase</dt><dd>Not specified</dd>
+            <dt>Sponsor</dt><dd>Not specified</dd>
+            <dt>Nearest site</dt><dd>Gainesville, FL</dd>
+            <dt>Distance</dt><dd>4 miles, inside the 50-mile radius</dd>
+            <dt>Similarity</dt><dd>0.71. This is not a chance of qualifying.</dd>
+          </dl>
+
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="save-trial">Save this trial for this patient</button>
+            <button type="button" class="btn" id="clear-trial">Clear selected trial</button>
+          </div>
+          <div id="save-msg" class="notice saved" hidden>Saved NCT00000001 for Patient P-0001.</div>
+          <div id="clear-msg" class="notice" hidden>This mock keeps the trial in place. In the app, clearing removes the selection.</div>
+        </div>
+
+        <div class="card">
+          <h3>Criterion flags</h3>
+          <p class="small">Counts: met 1, not met 1, uncertain 1. Each flag opens to the full saved wording.</p>
+          <ul class="criteria">
+            <li>
+              <span class="status not_met">not met</span>
+              <details style="display:inline">
+                <summary>Example criterion wording, first 60 characters</summary>
+                <p>Full saved criterion wording from the trial record appears here.</p>
+              </details>
+            </li>
+            <li>
+              <span class="status uncertain">uncertain</span>
+              <details style="display:inline">
+                <summary>Example criterion wording, first 60 characters</summary>
+                <p>Full saved criterion wording from the trial record appears here.</p>
+              </details>
+            </li>
+            <li>
+              <span class="status met">met</span>
+              <details style="display:inline">
+                <summary>Example criterion wording, first 60 characters</summary>
+                <p>Full saved criterion wording from the trial record appears here.</p>
+              </details>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Decision trace</h3>
+          <ol style="margin:0; padding-left:1.25rem">
+            <li>The saved diagnosis is listed in the trial title or condition.</li>
+            <li>The trial has an open U.S. site.</li>
+            <li>The nearest site is inside the search radius.</li>
+            <li>Similarity placed this trial in the displayed order.</li>
+          </ol>
+        </div>
+      </div>
+
+      <aside class="card pane" aria-labelledby="h-ask">
+        <h2 id="h-ask">Ask about this selected trial</h2>
+        <p class="small">Answers come from these sources only.</p>
+        <ul class="sources">
+          <li><span>Kept-trial record (NCT00000001)</span><span class="src-state on">in use</span></li>
+          <li><span>This patient's saved profile</span><span class="src-state on">in use</span></li>
+          <li><span>This patient's notes</span><span class="src-state on">in use</span></li>
+          <li><span>Medical dictionary</span><span class="src-state off">file not found</span></li>
+        </ul>
+        <p class="small">No medical dictionary file is stored, so no term definitions are shown.</p>
+
+        <label class="block" for="question">Your question</label>
+        <textarea id="question">Where is the nearest site for this study?</textarea>
+        <div class="btn-row">
+          <button type="button" class="btn navy" id="get-answer">Get answer</button>
+          <button type="button" class="btn">Start Listening</button>
+          <button type="button" class="btn">Ask spoken question</button>
+        </div>
+
+        <div class="answer" id="answer" hidden>
+          <p>The nearest stored site for NCT00000001 is in Gainesville, FL, about 4 miles from the city on this patient's saved profile.</p>
+          <p class="cite">Sources: kept-trial record, site list; saved profile, city and state.</p>
+          <p class="cite">This answer does not say whether the patient qualifies. The study team decides enrollment.</p>
+          <button type="button" class="btn">Replay with captions</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. About -->
+  <section class="screen" id="screen-about" aria-labelledby="h-about" hidden>
+    <h1 id="h-about">About</h1>
+    <div class="card" style="max-width: 46rem">
+      <p>Close to Home helps a provider and patient look at clinical trials near the patient during a visit.</p>
+      <p>The provider searches stored trials for the patient's saved diagnosis within a set distance, keeps one trial, and can save it for that patient. The patient then sees that trial in their own workspace.</p>
+      <p>Questions about the kept trial are answered from the trial record, this patient's profile and notes, and a medical dictionary when that file is stored. Answers do not say whether someone qualifies. The study team decides that.</p>
+      <p class="small">Course project for CAI5724. Not medical advice.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>Design mock. Data on this page is example data.</footer>
+
+<script>
+  (function () {
+    var who = {
+      signin: "Not signed in",
+      workspace: "Signed in as patient: Patient P-0001",
+      matching: "Signed in as provider: Provider Demo",
+      about: "Not signed in"
+    };
+    var buttons = document.querySelectorAll("nav.screens button");
+    function show(name) {
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.screen === name));
+      });
+      document.querySelectorAll("section.screen").forEach(function (s) {
+        s.hidden = s.id !== "screen-" + name;
+      });
+      document.getElementById("who").textContent = who[name];
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () { show(b.dataset.screen); });
+    });
+
+    document.getElementById("empty-toggle").addEventListener("change", function (e) {
+      document.getElementById("saved-list").hidden = e.target.checked;
+      document.getElementById("saved-empty").hidden = !e.target.checked;
+    });
+    document.getElementById("save-trial").addEventListener("click", function () {
+      document.getElementById("save-msg").hidden = false;
+    });
+    document.getElementById("clear-trial").addEventListener("click", function () {
+      document.getElementById("clear-msg").hidden = false;
+    });
+    document.getElementById("get-answer").addEventListener("click", function () {
+      document.getElementById("answer").hidden = false;
+    });
+    document.getElementById("patient-login").addEventListener("submit", function (e) {
+      e.preventDefault();
+      show("workspace");
+    });
+    document.getElementById("provider-login").addEventListener("submit", function (e) {
+      e.preventDefault();
+      show("matching");
+    });
+  })();
+</script>
+</body>
+</html>

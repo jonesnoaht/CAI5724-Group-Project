@@ -103,19 +103,19 @@ except ImportError:  # pragma: no cover
 
 THEMES = {
     "light": {
-        "bg": "#ffffff",
-        "card": "#f8f9fa",
+        "bg": "#F6F7FA",
+        "card": "#ffffff",
         "text": "#1a2a4a",
-        "muted": "#5a6b8c",
-        "primary": "#1a2a4a",
-        "primary-dark": "#0f1a2a",
-        "accent": "#ff6b5d",
+        "muted": "#4A5368",
+        "primary": "#9E3B2F",
+        "primary-dark": "#7F2E24",
+        "accent": "#9E3B2F",
         "ribbon": "#b91c1c",
-        "border": "#d4d8e0",
-        "success": "#2d6a4f",
+        "border": "#CBD2E0",
+        "success": "#1F5E3A",
         "warning": "#ff6b5d",
         "danger": "#8e1b1b",
-        "surface": "#f0f2f5",
+        "surface": "#EEF1F7",
         "gradient": "none",
     },
     "dark": {
@@ -145,7 +145,7 @@ st.set_page_config(
     page_title="Close to Home — Clinical Trial Matching",
     page_icon="CT",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 st.caption(
     "Course prescreening aid. A failed numeric cutoff stays not met. "
@@ -367,34 +367,41 @@ def _open_saved_profile(row: dict) -> None:
 
 
 def _render_login_forms() -> None:
-    """Two logins. Neither form is a role selector that grants provider."""
-    st.markdown("**Patient login**")
-    with st.form("patient_login"):
-        patient_name = st.text_input("Patient username", key="patient_username")
-        patient_secret = st.text_input("Patient secret", type="password", key="patient_secret")
-        patient_submit = st.form_submit_button("Sign in as patient")
-    if patient_submit:
-        session = accept_login(authenticate(patient_name, patient_secret), "patient")
-        if session is None:
-            st.error("That patient login was not accepted.")
-        else:
-            st.session_state.visit_session = session
-            visible = list_patients(session, _catalog())
-            if len(visible) == 1:
-                _open_saved_profile(visible[0])
-            st.rerun()
-    st.markdown("**Provider login**")
-    with st.form("provider_login"):
-        provider_name = st.text_input("Provider username", key="provider_username")
-        provider_secret = st.text_input("Provider secret", type="password", key="provider_secret")
-        provider_submit = st.form_submit_button("Sign in as provider")
-    if provider_submit:
-        session = accept_login(authenticate(provider_name, provider_secret), "provider")
-        if session is None:
-            st.error("That provider login was not accepted.")
-        else:
-            st.session_state.visit_session = session
-            st.rerun()
+    """Two logins on the main page. Neither form is a role selector."""
+    st.markdown("### Sign in")
+    st.markdown(
+        "Sign in with a patient login or a provider login. There is no role selector."
+    )
+    patient_col, provider_col = st.columns(2)
+    with patient_col:
+        st.markdown("**Patient login**")
+        with st.form("patient_login"):
+            patient_name = st.text_input("Patient username", key="patient_username")
+            patient_secret = st.text_input("Patient secret", type="password", key="patient_secret")
+            patient_submit = st.form_submit_button("Sign in as patient")
+        if patient_submit:
+            session = accept_login(authenticate(patient_name, patient_secret), "patient")
+            if session is None:
+                st.error("That patient login was not accepted.")
+            else:
+                st.session_state.visit_session = session
+                visible = list_patients(session, _catalog())
+                if len(visible) == 1:
+                    _open_saved_profile(visible[0])
+                st.rerun()
+    with provider_col:
+        st.markdown("**Provider login**")
+        with st.form("provider_login"):
+            provider_name = st.text_input("Provider username", key="provider_username")
+            provider_secret = st.text_input("Provider secret", type="password", key="provider_secret")
+            provider_submit = st.form_submit_button("Sign in as provider")
+        if provider_submit:
+            session = accept_login(authenticate(provider_name, provider_secret), "provider")
+            if session is None:
+                st.error("That provider login was not accepted.")
+            else:
+                st.session_state.visit_session = session
+                st.rerun()
 
 
 def _signed_in_caption() -> None:
@@ -2433,8 +2440,6 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.caption("Matching reads the saved store. This page does not start a corpus download.")
-    if not st.session_state.get("visit_session"):
-        _render_login_forms()
 
 if st.session_state.get("page") not in PAGE_OPTIONS:
     st.session_state.page = PAGE_OPTIONS[0]
@@ -2443,6 +2448,16 @@ if st.session_state.get("page") not in PAGE_OPTIONS:
 # key keeps one id across page changes.
 if st.session_state.get("visit_page") not in PAGE_OPTIONS:
     st.session_state.visit_page = st.session_state.page
+_session = st.session_state.get("visit_session")
+if _session is None:
+    _who = "Not signed in"
+else:
+    _who = f"Signed in as {_session.role}: {_session.username}"
+st.markdown(
+    f'<div class="cth-brand"><div class="cth-brand-name">Close to Home</div>'
+    f'<div class="cth-brand-who">{_who}</div></div>',
+    unsafe_allow_html=True,
+)
 page = st.radio(
     "Page",
     PAGE_OPTIONS,
@@ -2450,6 +2465,8 @@ page = st.radio(
     key="visit_page",
 )
 st.session_state.page = page
+if not st.session_state.get("visit_session"):
+    _render_login_forms()
 
 if page == PAGE_OPTIONS[0]:
     _render_workspace()

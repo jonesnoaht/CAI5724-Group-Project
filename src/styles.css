@@ -706,3 +706,36 @@ button[data-testid^="stBaseButton"] p {
     text-overflow: clip !important;
     line-height: 1.35 !important;
 }
+
+.cth-brand {
+    background: #1B2A4A;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 0 0 0.75rem;
+}
+.cth-brand-name {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+.cth-brand-who {
+    color: #DDE3EF !important;
+    -webkit-text-fill-color: #DDE3EF !important;
+    font-size: 1rem;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label {
+    background: #1B2A4A !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 2px solid #1B2A4A !important;
+    border-radius: 6px !important;
+    padding: 0.45rem 0.9rem !important;
+    font-weight: 600 !important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
+    background: #ffffff !important;
+    color: #1B2A4A !important;
+    -webkit-text-fill-color: #1B2A4A !important;
+}
