@@ -57,3 +57,5 @@ data/vignettes/*_patient*.json
 
 # macOS
 __MACOSX
+# MkDocs build output
+site/
