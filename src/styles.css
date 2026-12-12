@@ -39,7 +39,8 @@
     color: var(--cth-text);
 }
 
-/* Streamlit header stays visible so the sidebar control remains on a narrow screen. */
+/* Streamlit header stays visible so the sidebar control remains on a narrow window. */
+footer {visibility: hidden;}
 
 /* ---------- High contrast text enforcement (both modes) ---------- */
 .stMarkdown, .stText, .stCaption, .stAlert, .stInfo, .stSuccess, .stWarning, .stError,
@@ -59,7 +60,8 @@ h1, h2, h3, h4, h5, h6, p, li, td, th {
     background: var(--cth-primary) !important;
 }
 
-/* Badges - high contrast text */
+/* Badge color comes from the role class. A forced theme-text color paints
+   met, not-met, and uncertain labels with the page text color. */
 .cth-badge {
     font-weight: 700 !important;
 }
