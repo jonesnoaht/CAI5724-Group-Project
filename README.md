@@ -50,6 +50,42 @@ python -m src.clinicaltrials_client --fetch-sample
 streamlit run streamlit_app.py
 ```
 
+## Public demo
+
+> [!NOTE]
+> **For the coding agent deploying this demo**
+>
+> Publish only `public_demo.py`. It uses 15 fictional patients and 33 trial records. The order and criterion labels are the project's reference examples, independent of the live ranker. Answers use saved fields, straight-line distances and reference counts. There are no accounts, uploads, patient writes or live model calls in this entry point.
+>
+> 1. Use a separate, clean checkout and an unprivileged account with no access to the private patient store, service secrets, or NaviGator keys. Run the following from the repository root in the network namespace of the intended Tailscale node (`nixos-1` in the class setup). Use Python 3.13 and uv.
+>
+>    ```bash
+>    uv sync --locked
+>    uv run --locked pytest -q tests/test_public_demo.py
+>    uv run --locked streamlit run public_demo.py \
+>      --server.address=127.0.0.1 --server.port=8095 --server.headless=true \
+>      --server.fileWatcherType=none --client.toolbarMode=minimal \
+>      --client.showErrorDetails=none --browser.gatherUsageStats=false
+>    ```
+>
+> 2. Leave the server running. From a second terminal in the same namespace, check that the health response is `ok`, that the page shows **Public demo**, and that port 10000 is unused. Keep the private app on 8094 and the existing Serve routes on 443 and 8443 private. Never forward the repository directory, class docs or `streamlit_app.py`.
+>
+>    ```bash
+>    curl -fsS http://127.0.0.1:8095/_stcore/health
+>    tailscale serve status
+>    tailscale funnel status
+>    ```
+>
+> 3. When public access is authorized, confirm [Funnel prerequisites](https://tailscale.com/docs/features/tailscale-funnel) including MagicDNS, HTTPS and permission for this node. The following command makes the demo available to anyone on the internet until stopped.
+>
+>    ```bash
+>    tailscale funnel --https=10000 http://127.0.0.1:8095
+>    ```
+>
+> 4. Open the printed HTTPS URL on a phone with Tailscale off. Choose CTH-04 and **Discuss this trial**. Ask “Who sponsors this study?” twice, try Replay, deny microphone access and try typing. Switch cases and confirm the old answer clears. Visitors should see no private sign-in, uploads or patient records. Browser speech recognition may use a remote service. Use fictional details only.
+>
+> 5. End the foreground Funnel with Ctrl+C. To remove a remaining route, run `tailscale funnel --https=10000 off`. Check `tailscale funnel status` and verify the external URL has closed before stopping Streamlit. Leave all other routes intact. See the [Funnel command reference](https://tailscale.com/docs/reference/tailscale-cli/funnel).
+
 ## Git workflow (build locally, push to branch)
 ```bash
 git checkout -b bionic/dev-phase-1
@@ -79,7 +115,7 @@ The page has a patient login and a provider login. A patient sees only that pati
 
 Find matching trials uses the saved store. The Matching page includes a paginated list of stored studies and an NCT lookup. The page does not start a corpus download.
 
-Discussion of the one kept trial has a text question and a voice question. Speech recognition fills the editable question. Both paths use the same answer call. Browser speech synthesis speaks the answer, and the page shows that text and its sources. Voice cannot edit records, flags, or the kept selection. The text path still works if the microphone is denied.
+After selecting one trial, type a question or press **Start Listening**. Edit the transcript and press **Get answer**, or turn on **Automatically ask after speaking**. Replay and stop work in the browser. Phase, sponsor, ID, title and nearest-site questions use the selected record directly. Other supported questions use a question-specific evidence excerpt and a cited NaviGator answer. Checked answers are cached only in the current session. Voice cannot edit records, flags or the kept selection. Use fictional details only because a browser may send audio to its speech service.
 
 Partial in this checkout: FHIR and C-CDA intake, a private Qdrant index, prose-criterion labeling, the curator explanation store, pill-bottle photos, visual page retrieval, a full visit export, and TrialGPT or mCODE evaluation numbers.
 

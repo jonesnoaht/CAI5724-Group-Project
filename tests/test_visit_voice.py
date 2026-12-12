@@ -215,10 +215,15 @@ def test_store_adapter_normalizes_a_list_page_into_a_dict():
 
 def test_page_radio_keeps_a_stable_key():
     # index= must not be an argument: Streamlit mixes it into an unkeyed radio id.
-    start = APP.index('st.radio(\n    "Page",')
-    call = APP[start : APP.index(")", start)]
-    assert 'key="visit_page"' in call
-    assert "index=" not in call
+    radio = next(
+        node for node in ast.walk(ast.parse(APP))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "radio" and node.args
+        and isinstance(node.args[0], ast.Constant) and node.args[0].value == "Page"
+    )
+    kwargs = {arg.arg: arg.value for arg in radio.keywords}
+    assert ast.literal_eval(kwargs["key"]) == "visit_page"
+    assert "index" not in kwargs
 
 
 def test_page_does_not_start_a_corpus_download_or_dump_json():
@@ -309,3 +314,39 @@ def test_discuss_kept_trial_uses_the_navigator_signature(monkeypatch):
     assert result["via"] == "voice"
     assert result["answer"].startswith("Randomization")
     assert result["failed"] is False
+
+
+def test_private_questions_reset_on_logout_and_require_login(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    from src.clinicaltrials_client import TrialRecord
+    from src.demo_cases import load_cases
+    from src.ranking import RankedTrial
+    from src.visit_records import api
+
+    monkeypatch.setattr(api, "_configured", tmp_path / "demo.sqlite")
+    api.create_account("example", "example-login-1", "patient", patient_id="CTH-04")
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=15).run()
+    app.text_input(key="patient_username").set_value("example")
+    app.text_input(key="patient_secret").set_value("example-login-1")
+    next(button for button in app.button if button.label == "Sign in as patient").click().run()
+    token = app.session_state["visit_session"].token
+    app.radio(key="visit_page").set_value("Matching").run()
+    assert not any(element.key and element.key.startswith("listen_") for element in app.get("component_instance"))
+
+    # Supply the selected match without a corpus download or live ranking call.
+    example = load_cases()["CTH-04"]["examples"]["NCT06926868"]
+    app.session_state["selected_trials"] = [RankedTrial(TrialRecord(**example["trial"]), 0.5, 0.9)]
+    app.run()
+    mic = next(element.key for element in app.get("component_instance") if (element.key or "").startswith("listen_"))
+    next(toggle for toggle in app.toggle if "Automatically ask" in toggle.label).set_value(True).run()
+    app.session_state[mic] = {"id": "1", "text": "What phase is this study?"}
+    app.run()
+    assert app.session_state["discussion_answer"]["via"] == "voice"
+    assert "Phase 2 and Phase 3" in app.session_state["discussion_answer"]["answer"]
+    assert len(app.get("download_button")) == 1
+    app.button(key="sign_out").click().run()
+    assert not app.exception
+    assert app.session_state["discussion_answer"] is None
+    assert app.session_state["discussion_cache"] == {}
+    assert api.current_principal(token) is None

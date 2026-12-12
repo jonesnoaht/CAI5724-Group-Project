@@ -7,10 +7,13 @@ retryable error, never a locally written answer.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass
 
+from ..trial_facts import trial_fact
+from .evidence import eligibility_excerpt
 from ..navigator_client import (
     CHAT_MODEL,
     NAVIGATOR_PROVIDER,
@@ -65,25 +68,52 @@ def answer_kept_trial(
     *,
     model: str = CHAT_MODEL,
     provider: str = NAVIGATOR_PROVIDER,
+    answer_cache: dict[str, DiscussionAnswer] | None = None,
 ) -> DiscussionAnswer:
-    """Answer from Navigator using one owned, currently kept trial."""
+    """Check access on every request, including local lookups and cache hits."""
     assert_navigator_route(provider=provider, model=model, endpoint="/chat/completions")
     kept = _require_one_kept(principal, patient_id, trial_id, kept_trial)
-    citations = _citations(kept, trial_id, criteria, confirmed_facts)
-    if _unsupported(question, trial_id):
+    question = " ".join(_text(question).split())
+    if len(question) > 500 or _unsupported(question, trial_id):
+        return _limited(_citations(kept, trial_id, criteria, confirmed_facts, ""), trial_id)
+
+    facts = {_get(item, "name"): _get(item, "value") for item in _fact_items(confirmed_facts)}
+    fields = {key: _get(kept, key) for key in ("title", "phase", "sponsor", "locations")}
+    fact = trial_fact(question, {"nct_id": trial_id, **fields},
+                      facts.get("location_city"), facts.get("location_state"))
+    if fact is not None:
+        return _checked_answer(
+            {"supported": bool(fact.answer), "answer": fact.answer, "citation_ids": [trial_id]},
+            (Citation(trial_id, fact.source),), trial_id,
+        )
+
+    citations = _citations(kept, trial_id, criteria, confirmed_facts, question)
+    if not citations:
         return _limited(citations, trial_id)
+    messages = _messages(question, citations)
+    if answer_cache is not None:
+        # The caller owns this bounded session dictionary. Include all inputs, even
+        # fields excluded from the excerpt, so a revised record invalidates a hit.
+        payload = [patient_id, trial_id, _get(principal, "username", "principal_id"),
+                   _get(principal, "role"), model, messages, kept, criteria, confirmed_facts]
+        key = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
+        if key in answer_cache:
+            return answer_cache[key]
     try:
         content = chat_completion(
-            _messages(question, citations),
-            model=model,
-            provider=provider,
+            messages, model=model, provider=provider, timeout=15, attempts=2, max_tokens=320,
         )
     except NavigatorError as exc:
         return _failure(exc, trial_id)
     parsed = _parse_model(content)
     if parsed is None:
         return _failure(NavigatorError("Navigator chat was not usable", retryable=True), trial_id)
-    return _from_model(parsed, citations, trial_id)
+    result = _checked_answer(parsed, citations, trial_id)
+    if answer_cache is not None and result.grounded:
+        if len(answer_cache) >= 16:
+            answer_cache.pop(next(iter(answer_cache)))
+        answer_cache[key] = result
+    return result
 
 
 def _get(obj, *names, default=None):
@@ -165,22 +195,23 @@ def _kept_rows(kept_trial) -> list:
     return [kept_trial]
 
 
-def _citations(kept, trial_id: str, criteria, confirmed_facts) -> tuple[Citation, ...]:
+def _citations(kept, trial_id: str, criteria, confirmed_facts, question) -> tuple[Citation, ...]:
     rows: list[Citation] = []
-    trial_text = " ".join(
-        part
-        for part in (
-            _text(_get(kept, "title")),
-            _text(_get(kept, "summary", "brief_summary")),
-            _text(_get(kept, "eligibility_criteria", "eligibility")),
-        )
-        if part
-    )
-    if trial_text:
-        rows.append(Citation(trial_id, trial_text))
+    statements = [_item_text(item) for item in _items(criteria)]
+    eligibility = _text(_get(kept, "eligibility_criteria", "eligibility"))
+    overview = " ".join(part for part in (
+        _text(_get(kept, "title")), _text(_get(kept, "summary", "brief_summary")),
+    ) if part)
+    excerpt = eligibility_excerpt(eligibility, question, statements)
+    if overview:
+        rows.append(Citation(trial_id, overview))
+    if excerpt:
+        rows.append(Citation("eligibility", excerpt))
     for index, item in enumerate(_items(criteria), start=1):
         text = _item_text(item)
-        if not text:
+        # Don't re-add individual lines from the full record without their
+        # inclusion/exclusion headings. Keep independent reviewer evidence.
+        if not text or text in eligibility or text in overview:
             continue
         source_id = _text(_get(item, "source_id", "id")) or f"criterion-{index}"
         rows.append(Citation(source_id, text))
@@ -246,7 +277,9 @@ def _messages(question, citations: tuple[Citation, ...]) -> list[dict]:
             "role": "system",
             "content": (
                 "You answer a question about one kept clinical trial. "
-                "Use only the evidence in the user message. "
+                "Use only the evidence in the user message. Use at most three short sentences. "
+                "Eligibility excerpts may be incomplete. Never infer that a requirement "
+                "or exclusion is absent from a missing passage. Preserve exceptions. "
                 "Return only a JSON object with keys supported, answer, and citation_ids. "
                 "supported is true only when the evidence states the answer. "
                 "citation_ids must be source ids copied from the evidence. "
@@ -281,11 +314,11 @@ def _parse_model(content: str) -> dict | None:
     return row
 
 
-def _from_model(parsed: dict, citations: tuple[Citation, ...], trial_id: str) -> DiscussionAnswer:
+def _checked_answer(parsed: dict, citations: tuple[Citation, ...], trial_id: str) -> DiscussionAnswer:
     supported = parsed.get("supported") is True
-    answer = _text(parsed.get("answer"))
+    answer = _text(parsed.get("answer")) if isinstance(parsed.get("answer"), str) else ""
     raw_ids = parsed.get("citation_ids") or []
-    if not isinstance(raw_ids, (list, tuple)):
+    if not isinstance(raw_ids, (list, tuple)) or not all(isinstance(i, str) for i in raw_ids):
         raw_ids = []
     by_id = {item.source_id: item for item in citations}
     used = tuple(by_id[item] for item in raw_ids if item in by_id)

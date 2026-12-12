@@ -108,7 +108,7 @@ def _open(request, timeout):
     return urllib.request.urlopen(request, timeout=timeout)
 
 
-def _post(path: str, payload: dict, timeout: int) -> dict:
+def _post(path: str, payload: dict, timeout: int, *, attempts: int = 5) -> dict:
     model = payload.get("model")
     provider = payload.get("provider", NAVIGATOR_PROVIDER)
     if not isinstance(model, str):
@@ -128,7 +128,7 @@ def _post(path: str, payload: dict, timeout: int) -> dict:
         },
     )
     last_error: Exception | None = None
-    for attempt in range(5):
+    for attempt in range(1, attempts + 1):
         try:
             with _open(request, timeout) as response:
                 return json.loads(response.read().decode())
@@ -138,7 +138,7 @@ def _post(path: str, payload: dict, timeout: int) -> dict:
             if "budget_exceeded" in detail or "Budget has been exceeded" in detail:
                 raise NavigatorError("Navigator budget_exceeded", retryable=False, status=exc.code) from exc
             retryable = retryable_http_status(exc.code)
-            if not retryable or attempt == 4:
+            if not retryable or attempt == attempts:
                 raise NavigatorError(
                     f"Navigator {path} returned HTTP {exc.code}",
                     retryable=retryable,
@@ -146,9 +146,9 @@ def _post(path: str, payload: dict, timeout: int) -> dict:
                 ) from exc
         except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
             last_error = exc
-            if attempt == 4:
+            if attempt == attempts:
                 raise NavigatorError(f"Navigator {path} did not answer", retryable=True) from exc
-        time.sleep(min(8, 2 ** attempt))
+        time.sleep(min(8, 2 ** (attempt - 1)))
     raise NavigatorError(f"Navigator {path} did not answer", retryable=True) from last_error
 
 
@@ -184,6 +184,7 @@ def chat_completion(
     provider: str = NAVIGATOR_PROVIDER,
     timeout: int = 120,
     max_tokens: int = 700,
+    attempts: int = 5,
 ) -> str:
     """Chat completion on medgemma only. Other models are refused before the request."""
     assert_navigator_route(provider=provider, model=model, endpoint="/chat/completions")
@@ -197,6 +198,7 @@ def chat_completion(
             "messages": messages,
         },
         timeout=timeout,
+        attempts=attempts,
     )
     try:
         content = data["choices"][0]["message"].get("content") or ""

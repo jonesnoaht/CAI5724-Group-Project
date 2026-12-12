@@ -1,55 +1,124 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin: 0; font: 16px/1.4 system-ui, sans-serif; color: #1a2a4a; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; padding: 3px; }
+    button { font: inherit; font-weight: 550; border: 1px solid #9E3B2F; border-radius: 8px;
+             padding: 8px 14px; background: white; color: #7F2E24; cursor: pointer; }
+    button:hover { background: #fff0ec; }
+    button:focus-visible { outline: 3px solid #4784c7; }
+    #cth-listen { color: white; background: #9E3B2F; }
+    #cth-mic-note, #cth-transcript { margin: 4px; overflow-wrap: anywhere; }
+  </style>
+</head>
 <body>
-  <button type="button" id="cth-listen">Start Listening</button>
-  <button type="button" id="cth-stop" hidden>Stop</button>
-  <p id="cth-mic-note"></p>
-  <div id="cth-transcript"></div>
+  <div class="controls">
+    <button type="button" id="cth-listen">Start Listening</button>
+    <button type="button" id="cth-stop" hidden>Finish question</button>
+    <button type="button" id="cth-play" hidden>Replay answer</button>
+    <button type="button" id="cth-stop-audio" hidden>Stop audio</button>
+  </div>
+  <div id="cth-mic-note" role="status"></div>
+  <div id="cth-transcript" aria-live="polite"></div>
+  <script src="playback.js"></script>
   <script>
-    function post(type, extra) {
-      window.parent.postMessage(Object.assign({
-        isStreamlitMessage: true,
-        type: type
-      }, extra), "*");
+    function post(type, extra = {}) {
+      window.parent.postMessage({isStreamlitMessage: true, type, ...extra}, "*");
     }
-    post("streamlit:componentReady", {apiVersion: 1});
-    post("streamlit:setFrameHeight", {height: 160});
     const note = document.getElementById("cth-mic-note");
     const transcript = document.getElementById("cth-transcript");
     const start = document.getElementById("cth-listen");
     const stop = document.getElementById("cth-stop");
-    function denied(message) {
-      note.textContent = message + " Microphone denied. Type the question in the field below.";
-      start.hidden = true;
-    }
     const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const player = answerPlayer(note);
+    let active = null;
+    let maxLength = 500;
+    const errors = {
+      "not-allowed": "Microphone denied. Allow microphone access or type below.",
+      "service-not-allowed": "Speech recognition is blocked. Type your question below.",
+      "no-speech": "No speech detected. Try again or type below.",
+      "audio-capture": "No microphone available. Check your input device or type below.",
+      "network": "Recognition service unavailable. Try again or type below."
+    };
+
+    function idle() {
+      active = null;
+      start.hidden = !Ctor;
+      stop.hidden = true;
+      transcript.textContent = "";
+      player.listening(false);
+    }
     if (!Ctor) {
-      denied("Speech recognition is not available in this browser.");
-    } else {
-      const recognition = new Ctor();
-      recognition.lang = "en-US";
-      recognition.interimResults = false;
-      recognition.onerror = function (event) {
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          denied("Microphone denied.");
-        }
-      };
-      recognition.onresult = function (event) {
-        let text = "";
-        for (let i = 0; i < event.results.length; i++) {
-          text += event.results[i][0].transcript;
-        }
-        text = text.trim();
-        transcript.textContent = text;
-        post("streamlit:setComponentValue", {value: text, dataType: "json"});
-      };
-      start.onclick = function () {
-        recognition.start();
+      idle();
+      note.textContent = "Speech recognition is unavailable in this browser. Type the question below.";
+    }
+    start.onclick = () => {
+      if (active || !Ctor) return;
+      player.listening(true);
+      try {
+        const recognition = new Ctor();
+        active = recognition;
+        recognition.lang = "en-US";
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        let finalText = "";
+        recognition.onresult = (event) => {
+          if (recognition !== active) return;
+          const results = Array.from(event.results);
+          const join = parts => parts.map(part => part[0].transcript).join(" ").trim();
+          transcript.textContent = join(results);
+          finalText = join(results.filter(part => part.isFinal));
+        };
+        recognition.onerror = (event) => {
+          if (recognition !== active) return;
+          idle();
+          note.textContent = errors[event.error] || "Listening stopped. Try again or type below.";
+        };
+        recognition.onend = () => {
+          if (recognition !== active) return;
+          idle();
+          if (!finalText) {
+            note.textContent = errors["no-speech"];
+          } else if (finalText.length > maxLength) {
+            note.textContent = "Please ask a shorter question.";
+          } else {
+            note.textContent = "";
+            // Interim text stays in this frame. Only one final event crosses to Python.
+            const id = crypto.randomUUID();
+            post("streamlit:setComponentValue", {value: {id, text: finalText}, dataType: "json"});
+          }
+        };
         start.hidden = true;
         stop.hidden = false;
-      };
-      stop.onclick = function () { recognition.stop(); };
-    }
+        note.textContent = "Listening…";
+        recognition.start();
+      } catch {
+        idle();
+        note.textContent = "Could not start listening. Try again or type below.";
+      }
+    };
+    stop.onclick = () => {
+      try { active?.stop(); } catch { idle(); note.textContent = "Listening stopped."; }
+    };
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent || event.data?.type !== "streamlit:render") return;
+      const {args, theme} = event.data;
+      document.body.style.color = theme?.textColor || "#1a2a4a";
+      maxLength = args.max_length;
+      player.render(args.answer, args.play_id);
+    });
+    window.addEventListener("pagehide", () => {
+      const previous = active;
+      idle();
+      previous?.abort();
+      player.cancel();
+    });
+    post("streamlit:componentReady", {apiVersion: 1});
+    const measure = () => post("streamlit:setFrameHeight", {height: document.body.offsetHeight + 8});
+    new ResizeObserver(measure).observe(document.body);
+    measure();
   </script>
 </body>
 </html>

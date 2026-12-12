@@ -280,7 +280,7 @@ def test_model_http_failure_is_a_retryable_visible_failure(monkeypatch):
     opened = []
 
     def _open(request, timeout):
-        opened.append(request.full_url)
+        opened.append((request.full_url, timeout))
         raise _http_error(503)
 
     monkeypatch.setattr("src.navigator_client._open", _open)
@@ -302,7 +302,7 @@ def test_model_http_failure_is_a_retryable_visible_failure(monkeypatch):
     assert "pembrolizumab" not in result.answer
     assert "hidden-body" not in result.answer
     assert TOKEN not in result.answer
-    assert len(opened) == 5
+    assert opened == [(f"{NAVIGATOR_BASE}/chat/completions", 15)] * 2
 
 
 def test_unusable_model_text_is_not_shown(monkeypatch):
@@ -347,3 +347,78 @@ def test_auth_failure_is_visible_and_not_retried(monkeypatch):
     assert result.retryable is False
     assert "pembrolizumab" not in result.answer
     assert len(opened) == 1
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("What phase is this study?", "Phase 2 and Phase 3"),
+    ("Who sponsors this trial?", "Study group"),
+    ("What is the trial identification number?", "NCT10000001"),
+    ("Where is the nearest study site?", "Open site"),
+    ("What's the name of this trial?", "Chance assignment study"),
+])
+def test_local_facts_are_cited_and_still_require_ownership(block_live, question, expected):
+    trial = _kept(phase="PHASE2, PHASE3", sponsor="Study group", locations=[
+        {"country": "US", "status": "COMPLETED", "city": "Miami", "state": "FL", "facility": "Closed"},
+        {"country": "US", "status": "RECRUITING", "city": "Tampa", "state": "FL", "facility": "Open site"},
+    ])
+    args = ("patient-1", trial["trial_id"], question, trial, [], {"location_city": "Miami", "location_state": "FL"})
+    result = answer_kept_trial(_principal(), *args)
+    assert result.grounded and expected in result.answer
+    assert result.citations[0].source_id == trial["trial_id"]
+    with pytest.raises(PermissionError):
+        answer_kept_trial(_principal(patient_id="someone-else"), *args)
+    assert block_live == {"open": 0, "key": 0}
+
+
+def test_missing_fact_is_not_guessed_or_sent_to_navigator(block_live):
+    answer = answer_kept_trial(_principal(), "patient-1", "NCT10000001", "Phase?", _kept(), [], [])
+    assert answer.evidence_limited and not answer.grounded
+    assert block_live == {"open": 0, "key": 0}
+
+
+def test_cache_requires_same_evidence_and_access_and_never_stores_errors(monkeypatch):
+    calls = []
+    cache = {}
+
+    def send(request, timeout):
+        calls.append(request)
+        if len(calls) == 1:
+            return _chat("bad JSON")
+        return _supported_open()(request, timeout)
+
+    monkeypatch.setattr("src.navigator_client._open", send)
+    args = ["patient-1", "NCT10000001", "What does randomization mean?", _kept(), [], {"age": 62}]
+    assert answer_kept_trial(_principal(), *args, answer_cache=cache).failed
+    assert not cache
+    first = answer_kept_trial(_principal(), *args, answer_cache=cache)
+    assert answer_kept_trial(_principal(), *args, answer_cache=cache) == first
+    assert len(calls) == 2
+    with pytest.raises(PermissionError):
+        answer_kept_trial(_principal(patient_id="other"), *args, answer_cache=cache)
+    args[-1]["age"] = 63
+    answer_kept_trial(_principal(), *args, answer_cache=cache)
+    args[3]["summary"] += " Updated."
+    answer_kept_trial(_principal(), *args, answer_cache=cache)
+    assert len(calls) == 4
+
+
+def test_excerpt_keeps_late_exclusion_with_its_exception_and_rejects_compound_shortcut(monkeypatch):
+    rows = "\n".join(f"{i}. Requires lab documentation." for i in range(250))
+    text = f"Inclusion Criteria:\n{rows}\nExclusion Criteria:\n1. Prior radiotherapy\n   except palliative treatment."
+    seen = []
+
+    def send(request, timeout):
+        message = json.loads(request.data)["messages"][1]["content"]
+        seen.append(message)
+        return _chat(json.dumps({"supported": True, "answer": "See the radiotherapy exception.",
+                                 "citation_ids": ["eligibility"]}))
+
+    monkeypatch.setattr("src.navigator_client._open", send)
+    result = answer_kept_trial(
+        _principal(), "patient-1", "NCT10000001",
+        "What phase is this study and does prior radiotherapy matter?",
+        _kept(phase="PHASE2", eligibility_criteria=text), [], [],
+    )
+    assert len(seen) == 1 and "Exclusion Criteria: 1. Prior radiotherapy except palliative treatment." in seen[0]
+    assert "200. Requires lab documentation." not in seen[0]
+    assert result.grounded and "except palliative" in result.citations[0].text

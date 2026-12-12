@@ -1,4 +1,4 @@
-"""Kept-trial discussion. Answers come from Navigator or not at all."""
+"""Kept-trial discussion. Registry facts and cited Navigator answers."""
 
 from .api import Citation, DiscussionAnswer, answer_kept_trial
 

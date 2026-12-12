@@ -14,7 +14,6 @@ import sqlite3
 from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
 import yaml
 import folium
 from streamlit_folium import st_folium
@@ -66,26 +65,23 @@ from src.visit_ia import (
     record_criterion_review,
     note_span_answer,
     confirmed_visit_summary,
-    captioned_replay,
     eligibility_word_groups,
     front_door_receipt,
     fhir_patient_read,
 )
-from src.visit_records.api import AccessDenied, list_saved_trials, save_kept_trial
+from src.visit_records.api import AccessDenied, current_principal, list_saved_trials, logout, save_kept_trial
+from src.visit_voice.panel import question_panel, reset_discussion
 from src.visit_voice import (
     accept_login,
     authenticate,
     discuss_kept_trial,
-    fill_question,
     flatten_record,
     get_profile,
     get_study,
     list_patients,
     list_studies,
-    listen_widget,
     save_attachment,
     save_profile,
-    synthesis_html,
 )
 
 try:
@@ -136,47 +132,50 @@ THEMES = {
     },
 }
 
-if "theme" not in st.session_state:
-    st.session_state.theme = "light"
-
-T = THEMES[st.session_state.theme]
-
-st.set_page_config(
-    page_title="Close to Home — Clinical Trial Matching",
-    page_icon="CT",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
-st.caption(
-    "Course prescreening aid. A failed numeric cutoff stays not met. "
-    "Similarity, a keep action, and this page are not an eligibility determination."
-)
-
-install_pinned_dns()
-
 _ROOT = Path(__file__).resolve().parent
-_css_path = _ROOT / "src" / "styles.css"
-_css = _css_path.read_text(encoding="utf-8")
-_theme = {
-    "__CTH_BG__": T["bg"],
-    "__CTH_CARD__": T["card"],
-    "__CTH_TEXT__": T["text"],
-    "__CTH_MUTED__": T["muted"],
-    "__CTH_PRIMARY__": T["primary"],
-    "__CTH_PRIMARY_DARK__": T["primary-dark"],
-    "__CTH_ACCENT__": T["accent"],
-    "__CTH_RIBBON__": T["ribbon"],
-    "__CTH_BORDER__": T["border"],
-    "__CTH_SUCCESS__": T["success"],
-    "__CTH_WARNING__": T["warning"],
-    "__CTH_DANGER__": T["danger"],
-    "__CTH_SURFACE__": T["surface"],
-    "__CTH_GRADIENT__": T["gradient"],
-    "__CTH_LOGO_BG__": "white" if st.session_state.theme == "dark" else "transparent",
-}
-for _k, _v in _theme.items():
-    _css = _css.replace(_k, _v)
-st.markdown(f"<style>{_css}</style>", unsafe_allow_html=True)
+
+
+def _configure_page() -> None:
+    if "theme" not in st.session_state:
+        st.session_state.theme = "light"
+
+    T = THEMES[st.session_state.theme]
+
+    st.set_page_config(
+        page_title="Close to Home — Clinical Trial Matching",
+        page_icon="CT",
+        layout="wide",
+        initial_sidebar_state="collapsed",
+    )
+    st.caption(
+        "Course prescreening aid. A failed numeric cutoff stays not met. "
+        "Similarity, a keep action, and this page are not an eligibility determination."
+    )
+
+    install_pinned_dns()
+
+    _css_path = _ROOT / "src" / "styles.css"
+    _css = _css_path.read_text(encoding="utf-8")
+    _theme = {
+        "__CTH_BG__": T["bg"],
+        "__CTH_CARD__": T["card"],
+        "__CTH_TEXT__": T["text"],
+        "__CTH_MUTED__": T["muted"],
+        "__CTH_PRIMARY__": T["primary"],
+        "__CTH_PRIMARY_DARK__": T["primary-dark"],
+        "__CTH_ACCENT__": T["accent"],
+        "__CTH_RIBBON__": T["ribbon"],
+        "__CTH_BORDER__": T["border"],
+        "__CTH_SUCCESS__": T["success"],
+        "__CTH_WARNING__": T["warning"],
+        "__CTH_DANGER__": T["danger"],
+        "__CTH_SURFACE__": T["surface"],
+        "__CTH_GRADIENT__": T["gradient"],
+        "__CTH_LOGO_BG__": "white" if st.session_state.theme == "dark" else "transparent",
+    }
+    for _k, _v in _theme.items():
+        _css = _css.replace(_k, _v)
+    st.markdown(f"<style>{_css}</style>", unsafe_allow_html=True)
 
 
 @st.cache_resource
@@ -326,7 +325,7 @@ def _init_state() -> None:
     st.session_state.setdefault("search_radius_miles", 100)
     st.session_state.setdefault("discussion_answer", None)
     st.session_state.setdefault("discussion_trial_id", None)
-    st.session_state.setdefault("stt_question", "")
+    st.session_state.setdefault("discussion_cache", {})
     st.session_state.setdefault("profile_start", "Create a new profile")
     st.session_state.setdefault("selected_profile_label", "")
     st.session_state.setdefault("selected_gold_path", "")
@@ -412,6 +411,7 @@ def _signed_in_caption() -> None:
     who = session.patient_id or "all saved patients"
     st.caption(f"Signed in as {session.username}. Visible records: {who}.")
     if st.button("Sign out", key="sign_out"):
+        logout(session.token)
         st.session_state.visit_session = None
         _start_new_profile()
         st.rerun()
@@ -441,28 +441,36 @@ def _criterion_rows(chosen) -> list[dict]:
     return rows
 
 
-def _ask_kept_trial(question: str, trial, trial_id: str, via: str, chosen) -> None:
-    """Text and voice use the Navigator kept-trial call. Voice does not edit records."""
-    session = st.session_state.get("visit_session")
-    patient_id = Path(st.session_state.get("selected_gold_path") or "").stem or (
-        getattr(session, "patient_id", None) or ""
-    )
-    try:
-        result = discuss_kept_trial(
+@st.fragment
+def _render_trial_discussion() -> None:
+    selected = st.session_state.selected_trials
+    if not discussion_allowed([item.trial.nct_id for item in selected]):
+        return
+    session = current_principal(getattr(st.session_state.visit_session, "token", None))
+    if session is None:
+        st.session_state.visit_session = None
+        _start_new_profile()
+        st.rerun()
+    chosen = selected[0]
+    trial = chosen.trial
+    st.write(f"Selected trial: {trial.nct_id} — {trial.title}")
+
+    def ask(question, via):
+        return discuss_kept_trial(
             session=session,
-            patient_id=patient_id,
-            trial_id=trial_id,
+            patient_id=Path(st.session_state.selected_gold_path).stem or session.patient_id,
+            trial_id=trial.nct_id,
             question=question,
             trial=trial,
             criteria=_criterion_rows(chosen),
             confirmed_facts=_confirmed_facts(st.session_state.profile),
             via=via,
+            answer_cache=st.session_state.discussion_cache,
         )
-    except PermissionError as exc:
-        st.error(str(exc))
-        return
-    st.session_state.discussion_answer = result
-    st.session_state.discussion_trial_id = trial_id
+
+    question_panel(trial.nct_id, ask)
+    # The export must be refreshed with the answer on a fragment-only run.
+    _download_reading()
 
 
 def _render_record_fields(record: dict, *, editable: bool) -> None:
@@ -498,6 +506,7 @@ def _render_record_fields(record: dict, *, editable: bool) -> None:
             st.error(f"The record details were not saved: {exc}")
             return
         st.session_state.record_edits = dict(updated)
+        reset_discussion()
         if receipt.get("persisted"):
             st.success("Record details were saved through the records store.")
         else:
@@ -609,17 +618,11 @@ def _profile_from_pending(pending: dict) -> PatientProfile:
     return profile
 
 
-def _clear_discussion() -> None:
-    st.session_state.discussion_answer = None
-    st.session_state.discussion_trial_id = None
-    st.session_state.stt_question = ""
-
-
 def _reset_match_state() -> None:
     st.session_state.ranked = []
     st.session_state.search_summary = None
     st.session_state.selected_trials = []
-    _clear_discussion()
+    reset_discussion()
 
 
 def _visit_export_bytes() -> bytes:
@@ -645,7 +648,12 @@ def _visit_export_bytes() -> bytes:
         ]
     stored = st.session_state.get("discussion_answer") or {}
     answer = []
-    if isinstance(stored, dict) and stored.get("answer"):
+    if (
+        isinstance(stored, dict)
+        and stored.get("answer")
+        and stored.get("trial_id") == getattr(trial, "nct_id", None)
+        and not stored.get("failed")
+    ):
         answer = [stored.get("answer") or ""]
         answer.extend(f"Source: {item}" for item in stored.get("sources") or [])
     text = visit_export_text([
@@ -655,6 +663,16 @@ def _visit_export_bytes() -> bytes:
         ("Discussion answer", answer),
     ])
     return text.encode("utf-8")
+
+
+def _download_reading() -> None:
+    st.download_button(
+        "Download this visit reading",
+        data=_visit_export_bytes(),
+        file_name="close-to-home-visit.txt",
+        mime="text/plain",
+        use_container_width=True,
+    )
 
 
 def _clear_run() -> None:
@@ -809,7 +827,7 @@ def _keep_one_trial(ranked_trial) -> None:
     st.session_state.selected_trials = [ranked_trial]
     new_id = ranked_trial.trial.nct_id
     if previous_id != new_id:
-        _clear_discussion()
+        reset_discussion()
         st.session_state.discussion_trial_id = new_id
     st.rerun()
 
@@ -928,7 +946,7 @@ def _render_intake_review() -> None:
         st.session_state.ranked = []
         st.session_state.search_summary = None
         st.session_state.selected_trials = []
-        _clear_discussion()
+        reset_discussion()
         st.rerun()
 
 
@@ -2060,7 +2078,7 @@ def _render_matching_body() -> None:
             }
             st.session_state.ranked = ranked
             st.session_state.selected_trials = []
-            _clear_discussion()
+            reset_discussion()
 
     source = st.session_state.get("trials_source") or "none"
     st.write(f"Trials loaded: {len(st.session_state.trials or [])}. Source: {source}.")
@@ -2255,7 +2273,7 @@ def _render_matching_body() -> None:
         _render_selected_readings(kept, summary, ranked)
     if st.session_state.selected_trials and st.button("Clear selected trial"):
         st.session_state.selected_trials = []
-        _clear_discussion()
+        reset_discussion()
         st.rerun()
 
 
@@ -2294,15 +2312,8 @@ def _criterion_agreement_line(kept, profile) -> str:
 def _render_evidence_key(kept, profile, radius) -> None:
     """Label saved facts, computed decisions, and discussion text as different outputs."""
     trial = kept.trial
-    stored = st.session_state.get("discussion_answer")
-    discussion = None
-    if (
-        isinstance(stored, dict)
-        and stored.get("trial_id") == trial.nct_id
-        and st.session_state.get("discussion_trial_id") == trial.nct_id
-        and (stored.get("answer") or "")
-    ):
-        discussion = stored.get("answer") or ""
+    # Answers change on fragment reruns. Keep a single current copy in that pane.
+    discussion = "See Discuss selected trials below for the current answer and its sources."
     miles = getattr(kept, "distance_miles", None)
     distance = f"{miles:.1f} miles" if miles is not None else "not stored"
     facts = [
@@ -2382,170 +2393,115 @@ This is a course prescreening aid, not an eligibility determination.
     )
 
 
-_init_state()
+def main() -> None:
+    _configure_page()
+    _init_state()
 
-_logo_left, _logo_mid, _logo_right = st.columns([1, 2, 1])
-with _logo_mid:
-    st.image(str(_ROOT / "src" / "assets" / "close-to-home-logo.png"), width=500)
+    _logo_left, _logo_mid, _logo_right = st.columns([1, 2, 1])
+    with _logo_mid:
+        st.image(str(_ROOT / "src" / "assets" / "close-to-home-logo.png"), width=500)
 
-_s1, _s2, _s3 = st.columns(3)
-with _s1:
-    sac_ui.stat_card(value=str(len(st.session_state.trials)), label="Trials indexed", color="primary")
-with _s2:
-    sac_ui.stat_card(
-        value=str(len(st.session_state.ranked) if st.session_state.ranked else 0),
-        label="Matches found",
-        color="success",
-    )
-with _s3:
-    sac_ui.stat_card(value="● LIVE", label="System status", color="success")
+    _s1, _s2, _s3 = st.columns(3)
+    with _s1:
+        sac_ui.stat_card(value=str(len(st.session_state.trials)), label="Trials indexed", color="primary")
+    with _s2:
+        sac_ui.stat_card(
+            value=str(len(st.session_state.ranked) if st.session_state.ranked else 0),
+            label="Matches found",
+            color="success",
+        )
+    with _s3:
+        sac_ui.stat_card(value="● LIVE", label="System status", color="success")
 
-with st.sidebar:
-    st.markdown(
-        f"""
-        <div class="theme-toggle">
-            <span style="font-weight:700; color:var(--cth-text);">Theme</span>
-            <span style="font-size:1.4rem;">
-                {"🌙" if st.session_state.theme == "light" else "☀️"}
-            </span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    if st.button(
-        "Switch to " + ("Dark Mode" if st.session_state.theme == "light" else "Light Mode"),
-        use_container_width=True,
-    ):
-        st.session_state.theme = "dark" if st.session_state.theme == "light" else "light"
-        st.rerun()
+    with st.sidebar:
+        st.markdown(
+            f"""
+            <div class="theme-toggle">
+                <span style="font-weight:700; color:var(--cth-text);">Theme</span>
+                <span style="font-size:1.4rem;">
+                    {"🌙" if st.session_state.theme == "light" else "☀️"}
+                </span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button(
+            "Switch to " + ("Dark Mode" if st.session_state.theme == "light" else "Light Mode"),
+            use_container_width=True,
+        ):
+            st.session_state.theme = "dark" if st.session_state.theme == "light" else "light"
+            st.rerun()
 
-    st.download_button(
-        "Download this visit reading",
-        data=_visit_export_bytes(),
-        file_name="close-to-home-visit.txt",
-        mime="text/plain",
-        use_container_width=True,
-    )
-    if st.button("Clear run", use_container_width=True):
-        _clear_run()
-        st.rerun()
-    st.caption(
-        "Clear run removes the session profile, notes, and transcripts. "
-        "A file already downloaded is unchanged."
-    )
-    _signed_in_caption()
+        if st.button("Clear run", use_container_width=True):
+            _clear_run()
+            st.rerun()
+        st.caption(
+            "Clear run removes the session profile, notes, and transcripts. "
+            "A file already downloaded is unchanged."
+        )
+        _signed_in_caption()
 
-    st.markdown(
-        '<div class="cth-section"><span class="cth-section-dot"></span>Data</div>',
-        unsafe_allow_html=True,
-    )
-    st.caption("Matching reads the saved store. This page does not start a corpus download.")
+        st.markdown(
+            '<div class="cth-section"><span class="cth-section-dot"></span>Data</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption("Matching reads the saved store. This page does not start a corpus download.")
 
-if st.session_state.get("page") not in PAGE_OPTIONS:
-    st.session_state.page = PAGE_OPTIONS[0]
-# Unkeyed st.radio folds `index` into the element id. Index follows the current
-# page, so the next run mints a new widget and the click is dropped. A stable
-# key keeps one id across page changes.
-if st.session_state.get("visit_page") not in PAGE_OPTIONS:
-    st.session_state.visit_page = st.session_state.page
-_session = st.session_state.get("visit_session")
-if _session is None:
-    _who = "Not signed in"
-else:
-    _who = f"Signed in as {_session.role}: {_session.username}"
-st.markdown(
-    f'<div class="cth-brand"><div class="cth-brand-name">Close to Home</div>'
-    f'<div class="cth-brand-who">{_who}</div></div>',
-    unsafe_allow_html=True,
-)
-page = st.radio(
-    "Page",
-    PAGE_OPTIONS,
-    horizontal=True,
-    key="visit_page",
-)
-st.session_state.page = page
-if not st.session_state.get("visit_session"):
-    _render_login_forms()
-
-if page == PAGE_OPTIONS[0]:
-    _render_workspace()
-elif page == PAGE_OPTIONS[1]:
-    _render_matching_body()
-    # PAGE — PATIENT VIEW
-    st.subheader("Discuss selected trials")
-    st.caption(
-        "A typed question and a spoken question use the same Navigator answer. "
-        "The spoken reply uses that answer text. "
-        "This pane does not write intake, resolve a conflict, rerank, or change the selection."
-    )
-    if not st.session_state.selected_trials:
-        st.info("Select one trial on this page before asking a question.")
+    if st.session_state.get("page") not in PAGE_OPTIONS:
+        st.session_state.page = PAGE_OPTIONS[0]
+    # Unkeyed st.radio folds `index` into the element id. Index follows the current
+    # page, so the next run mints a new widget and the click is dropped. A stable
+    # key keeps one id across page changes.
+    if st.session_state.get("visit_page") not in PAGE_OPTIONS:
+        st.session_state.visit_page = st.session_state.page
+    _session = st.session_state.get("visit_session")
+    if _session is None:
+        _who = "Not signed in"
     else:
-        chosen = st.session_state.selected_trials[0]
-        trial = getattr(chosen, "trial", None)
-        trial_id = getattr(trial, "nct_id", "") or ""
-        if not discussion_allowed([trial_id]):
+        _who = f"Signed in as {_session.role}: {_session.username}"
+    st.markdown(
+        f'<div class="cth-brand"><div class="cth-brand-name">Close to Home</div>'
+        f'<div class="cth-brand-who">{_who}</div></div>',
+        unsafe_allow_html=True,
+    )
+    page = st.radio(
+        "Page",
+        PAGE_OPTIONS,
+        horizontal=True,
+        key="visit_page",
+    )
+    st.session_state.page = page
+    if not st.session_state.get("visit_session"):
+        _render_login_forms()
+
+    if page == PAGE_OPTIONS[0]:
+        _render_workspace()
+    elif page == PAGE_OPTIONS[1]:
+        _render_matching_body()
+        # PAGE — PATIENT VIEW
+        st.subheader("Discuss selected trials")
+        st.caption(
+            "Ask about the selected trial by typing or speaking. "
+            "Questions cannot change the profile, criteria, or selection."
+        )
+        if not st.session_state.selected_trials:
             st.info("Select one trial on this page before asking a question.")
-        else:
+        elif discussion_allowed([item.trial.nct_id for item in st.session_state.selected_trials]):
             st.markdown(
                 '<div class="cth-section"><span class="cth-section-dot"></span>Voice Input</div>',
                 unsafe_allow_html=True,
             )
-            st.write("Voice Input supplies a question for this trial only. A denied microphone leaves the typed question usable.")
-            spoken_now = listen_widget()
-            if spoken_now:
-                st.session_state.stt_question = spoken_now
-            st.write(f"Selected trial: {trial_id} — {getattr(trial, 'title', '')}")
-            if st.session_state.get("discussion_trial_id") not in (None, trial_id):
-                st.session_state.discussion_answer = None
-            question_key = f"discussion_question_{trial_id}"
-            spoken = fill_question(st.session_state.get("stt_question") or "")
-            if spoken:
-                st.session_state[question_key] = spoken
-                st.session_state.stt_question = ""
-            question = st.text_input(
-                "Ask about this selected trial",
-                key=question_key,
-                placeholder="What does randomization mean in this study?",
-            )
-            ask_text = st.button("Get answer", key="discussion_get_answer")
-            ask_voice = st.button("Ask spoken question", key="discussion_ask_voice")
-            if ask_text and question.strip():
-                _ask_kept_trial(question.strip(), trial, trial_id, "text", chosen)
-            if ask_voice and question.strip():
-                _ask_kept_trial(question.strip(), trial, trial_id, "voice", chosen)
-                st.session_state.pending_speech = True
-            stored = st.session_state.get("discussion_answer")
-            if (
-                isinstance(stored, dict)
-                and stored.get("trial_id") == trial_id
-                and st.session_state.get("discussion_trial_id") == trial_id
-            ):
-                replay = captioned_replay(stored.get("answer") or "")
-                if st.button("Replay with captions", key=f"replay_{trial_id}"):
-                    st.session_state.pending_speech = True
-                    replay = captioned_replay(stored.get("answer") or "")
-                if st.session_state.get("pending_speech") and replay["spoken"]:
-                    components.html(synthesis_html(replay["spoken"]), height=0)
-                    st.session_state.pending_speech = False
-                sac_ui.card(title="Answer", description=replay["captions"] or stored.get("answer") or "", color="primary")
-                if replay["captions"]:
-                    st.write("Captions: " + replay["captions"])
-                elif replay["status"] == "gap":
-                    st.caption("No checked answer is stored to replay.")
-                for source in stored.get("sources") or []:
-                    st.caption(f"Source: {source[:200]}")
-                if stored.get("failed"):
-                    st.caption("Navigator did not return an answer. Retry the question.")
-                if stored.get("missing"):
-                    sac_ui.alert(
-                        "Missing information",
-                        description="I don't have enough information to answer that from the selected trial. Please ask the care team.",
-                        color="warning",
-                    )
-            elif stored:
-                st.caption("The previous answer belonged to a different trial and is not shown.")
-    # PAGE — ABOUT
-else:
-    _render_about()
+            _render_trial_discussion()
+        else:
+            st.info("Select exactly one trial to discuss.")
+        # PAGE — ABOUT
+    else:
+        _render_about()
+
+    if page != PAGE_OPTIONS[1] or not st.session_state.selected_trials:
+        with st.sidebar:
+            _download_reading()
+
+
+if __name__ == "__main__":
+    main()

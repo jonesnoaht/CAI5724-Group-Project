@@ -13,6 +13,7 @@ def discuss_kept_trial(
     criteria,
     confirmed_facts,
     via: str,
+    answer_cache=None,
 ) -> dict:
     """Build the keep receipt and call the discussion API."""
     if via not in ("text", "voice"):
@@ -29,6 +30,9 @@ def discuss_kept_trial(
         "kept": True,
         "kept_by": keeper,
         "title": getattr(trial, "title", "") or "",
+        "phase": getattr(trial, "phase", None),
+        "sponsor": getattr(trial, "sponsor", None),
+        "locations": getattr(trial, "locations", None),
         "summary": getattr(trial, "brief_summary", "") or "",
         "eligibility_criteria": getattr(trial, "eligibility_criteria", "") or "",
     }
@@ -42,6 +46,7 @@ def discuss_kept_trial(
         kept,
         criteria or [],
         confirmed_facts or [],
+        answer_cache=answer_cache,
     )
     return {
         "answer": result.answer,

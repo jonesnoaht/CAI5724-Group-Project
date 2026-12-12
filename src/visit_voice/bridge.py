@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import html
 import json
+from pathlib import Path
+
+_COMPONENT = Path(__file__).resolve().parent / 'listen_component'
+MAX_QUESTION = 500
 
 _BLOCKED = ("records", "flags", "kept selection", "save_profile", "save_attachment")
 
@@ -25,61 +29,13 @@ def fill_question(transcript: str | None) -> str:
 
 
 def recognition_html() -> str:
-    """Speech recognition only. A denied microphone leaves the typed question usable."""
-    return """
-<div>
-  <button type="button" id="cth-listen">Start Listening</button>
-  <button type="button" id="cth-stop" hidden>Stop</button>
-  <p id="cth-mic-note"></p>
-  <div id="cth-transcript"></div>
-</div>
-<script>
-(function () {
-  const note = document.getElementById('cth-mic-note');
-  const transcript = document.getElementById('cth-transcript');
-  const start = document.getElementById('cth-listen');
-  const stop = document.getElementById('cth-stop');
-  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
-  function denied(message) {
-    note.textContent = message + ' Microphone denied. Type the question in the field below.';
-    start.hidden = true;
-  }
-  if (!Ctor) {
-    denied('Speech recognition is not available in this browser.');
-    return;
-  }
-  const recognition = new Ctor();
-  recognition.lang = 'en-US';
-  recognition.interimResults = false;
-  recognition.onerror = function (event) {
-    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-      denied('Microphone denied.');
-    }
-  };
-  recognition.onresult = function (event) {
-    let text = '';
-    for (let i = 0; i < event.results.length; i++) {
-      text += event.results[i][0].transcript;
-    }
-    transcript.textContent = text.trim();
-    if (window.Streamlit && window.Streamlit.setComponentValue) {
-      window.Streamlit.setComponentValue(text.trim());
-    }
-  };
-  start.onclick = function () {
-    recognition.start();
-    start.hidden = true;
-    stop.hidden = false;
-  };
-  stop.onclick = function () { recognition.stop(); };
-})();
-</script>
-"""
+    """Return the same microphone markup the app serves."""
+    return (_COMPONENT / "index.html").read_text(encoding="utf-8")
 
 
 def synthesis_html(text: str) -> str:
     """Speak the same answer text the page shows. Does not change visit state."""
-    spoken = json.dumps(text or "")
+    spoken = json.dumps(text or "").replace("<", "\\u003c")
     visible = html.escape(text or "")
     return f"""
 <div>{visible}</div>
@@ -102,18 +58,22 @@ def blocked_actions() -> tuple[str, ...]:
 _LISTEN = None
 
 
-def listen_widget() -> str:
-    """Return the browser transcript. An empty string means no transcript yet."""
+def listen_widget(*, key: str, answer: str = "", play_id: str = ""):
+    """Keep one frame alive across fragment runs. A key change ends its audio."""
     global _LISTEN
     if _LISTEN is None:
         import streamlit.components.v1 as components
-        from pathlib import Path
+        _LISTEN = components.declare_component("cth_listen", path=str(_COMPONENT))
+    return _LISTEN(key=key, answer=answer, play_id=play_id, max_length=MAX_QUESTION)
 
-        _LISTEN = components.declare_component(
-            "cth_listen",
-            path=str(Path(__file__).resolve().parent / "listen_component"),
-        )
-    value = _LISTEN(default="")
-    if isinstance(value, str):
-        return value.strip()
-    return ""
+
+def new_transcript(event, last_id):
+    """Ignore stale component values and malformed or overlong client input."""
+    if not isinstance(event, dict):
+        return None
+    event_id, text = event.get("id"), event.get("text")
+    if not isinstance(event_id, str) or not 1 <= len(event_id) <= 64 or event_id == last_id:
+        return None
+    if not isinstance(text, str) or not text.strip() or len(text) > MAX_QUESTION:
+        return None
+    return event_id, fill_question(text)
