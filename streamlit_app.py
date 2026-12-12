@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import sqlite3
+from types import SimpleNamespace
 from pathlib import Path
 
 import streamlit as st
@@ -32,7 +33,7 @@ from src.navigator_client import install_pinned_dns
 from src.patient_schema import PatientProfile, missing_required
 from src.intake import IntakeExtractor
 from src.ranking import matches_cancer_type
-from src.geo import city_coords, nearest_site
+from src.geo import city_coords, nearest_site, site_coords
 from src.honesty_bridge import age_cutoff_status
 from src import ui_components as sac_ui
 from src.conflict_review_bridge import submit_conflict_review
@@ -278,6 +279,63 @@ def create_trial_map(profile: PatientProfile, trials: list, radius_miles: int) -
     return m
 
 
+def create_assigned_trial_map(profile, trials: list) -> folium.Map:
+    """Map the saved place and sites for physician-assigned trials only."""
+    patient = None
+    place = ""
+    if profile is not None and profile.location_city and profile.location_state:
+        place = f"{profile.location_city}, {profile.location_state}"
+        patient = city_coords(profile.location_city, profile.location_state)
+    if patient is None:
+        m = folium.Map(location=[39.8283, -98.5795], zoom_start=4, tiles="OpenStreetMap")
+    else:
+        plat, plon = patient
+        m = folium.Map(location=[plat, plon], zoom_start=7, tiles="OpenStreetMap")
+        folium.Marker(
+            [plat, plon],
+            popup=f"<b>Saved place</b><br>{place}",
+            tooltip="Saved place",
+            icon=folium.Icon(color="red", icon="user", prefix="fa"),
+        ).add_to(m)
+    for trial in trials:
+        loc = None
+        coords = None
+        miles = None
+        if patient is not None:
+            miles, loc, coords = nearest_site(trial.locations, *patient)
+        if coords is None:
+            for item in trial.locations or []:
+                coords = site_coords(item)
+                if coords is not None:
+                    loc = item
+                    break
+        if coords is None:
+            continue
+        site = ", ".join(
+            x for x in (
+                (loc or {}).get("facility"),
+                (loc or {}).get("city"),
+                (loc or {}).get("state"),
+            )
+            if x
+        )
+        distance = f"<br>{miles:.0f} miles away (straight line)" if miles is not None else ""
+        folium.Marker(
+            list(coords),
+            popup=f"<b>{trial.nct_id}</b><br>{(trial.title or '')[:80]}<br>{site}{distance}",
+            tooltip=trial.nct_id,
+            icon=folium.Icon(color="green", icon="hospital-o", prefix="fa"),
+        ).add_to(m)
+        if patient is not None:
+            folium.PolyLine(
+                [list(patient), list(coords)],
+                color="#c8503b",
+                weight=2,
+                opacity=0.5,
+            ).add_to(m)
+    return m
+
+
 def parse_uploaded_file(uploaded_file) -> str:
     name = uploaded_file.name.lower()
     data = uploaded_file.read()
@@ -385,6 +443,7 @@ def _render_login_forms() -> None:
                 st.error("That patient login was not accepted.")
             else:
                 st.session_state.visit_session = session
+                _reset_match_state()
                 visible = list_patients(session, _catalog())
                 if len(visible) == 1:
                     _open_saved_profile(visible[0])
@@ -401,6 +460,7 @@ def _render_login_forms() -> None:
                 st.error("That provider login was not accepted.")
             else:
                 st.session_state.visit_session = session
+                _reset_match_state()
                 st.rerun()
 
 
@@ -1324,31 +1384,62 @@ def _open_patient_id() -> str:
     return Path(st.session_state.get("selected_gold_path") or "").stem
 
 
-def _render_saved_trials_for_login() -> None:
+def _render_saved_trials_for_login() -> list:
     """Trials saved for the signed-in patient. Another patient's list is not shown."""
     session = st.session_state.get("visit_session")
     if session is None or getattr(session, "role", "") != "patient":
-        return
+        return []
     patient_id = getattr(session, "patient_id", "") or ""
-    st.subheader("Saved trials")
+    st.subheader("Trials assigned by a physician")
     if not patient_id:
-        st.info("No trials have been saved for this patient.")
-        return
+        st.info("This login has no patient record.")
+        return []
     try:
         rows = list_saved_trials(session, patient_id)
     except AccessDenied:
-        st.info("No trials have been saved for this patient.")
-        return
+        st.info("Those trials are not visible for this login.")
+        return []
     if not rows:
-        st.info("No trials have been saved for this patient.")
-        return
+        st.info("No trials have been assigned for this patient.")
+        return []
+    records = []
     for row in rows:
-        st.write(f"{row['nct_id']} — {row['title']}")
+        nct_id = row["nct_id"]
+        stored = load_corpus_trial(nct_id)
+        stored_url = getattr(stored, "url", None) if stored is not None else None
+        if isinstance(stored_url, str) and stored_url.startswith("https://"):
+            url = stored_url
+        else:
+            url = f"https://clinicaltrials.gov/study/{nct_id}"
+        st.write(f"{nct_id} — {row['title']}")
+        st.link_button(
+            "View on ClinicalTrials.gov",
+            url,
+            key=f"assigned_link_{nct_id}",
+        )
+        if stored is not None:
+            records.append(stored)
+    st.subheader("Assigned trial map")
+    st.caption("The map shows the saved place and sites stored for the assigned trials.")
+    st_folium(
+        create_assigned_trial_map(st.session_state.get("profile"), records),
+        width=700,
+        height=450,
+        key="assigned_trial_map",
+    )
+    if not records:
+        st.caption("No stored site coordinates for these assigned trials.")
+    return rows
 
 
 def _render_workspace() -> None:
     if st.session_state.get("visit_session") is None:
         st.info("Sign in with the patient login or the provider login in the sidebar.")
+        return
+    session = st.session_state.get("visit_session")
+    if getattr(session, "role", "") == "patient":
+        _use_assigned_for_discussion(_render_saved_trials_for_login())
+        _render_discussion_pane()
         return
     _render_saved_trials_for_login()
     visible = _visible_profiles()
@@ -1926,7 +2017,57 @@ def _render_session_review_note(summary, trial_id: str, kept) -> None:
         st.caption("Session-only. This note is not written into the authored profile or the discussion.")
 
 
+def _kept_for_assigned(nct_id: str, title: str):
+    """One discussion row for a physician-assigned trial. Not a corpus pick."""
+    stored = load_corpus_trial(nct_id)
+    if stored is None:
+        from src.clinicaltrials_client import TrialRecord
+
+        stored = TrialRecord(
+            nct_id=nct_id,
+            title=title or nct_id,
+            condition="",
+            brief_summary="",
+            eligibility_criteria="",
+            locations=[],
+        )
+    return SimpleNamespace(trial=stored, distance_miles=None, score=None, criteria=[])
+
+
+def _use_assigned_for_discussion(rows: list) -> None:
+    """The question pane uses one assigned trial. It does not open the match list."""
+    if not rows:
+        st.session_state.selected_trials = []
+        return
+    ids = [row["nct_id"] for row in rows]
+    labels = {row["nct_id"]: f"{row['nct_id']} — {row['title']}" for row in rows}
+    chosen_id = st.selectbox(
+        "Assigned trial",
+        ids,
+        format_func=lambda nct: labels[nct],
+        key="assigned_discussion_trial",
+    )
+    current = st.session_state.selected_trials or []
+    current_id = ""
+    if current:
+        current_id = getattr(getattr(current[0], "trial", None), "nct_id", "") or ""
+    if current_id != chosen_id:
+        title = next(row["title"] for row in rows if row["nct_id"] == chosen_id)
+        st.session_state.selected_trials = [_kept_for_assigned(chosen_id, title)]
+        if current_id:
+            _clear_discussion()
+
+
 def _render_matching_body() -> None:
+    session = st.session_state.get("visit_session")
+    if session is not None and getattr(session, "role", "") == "patient":
+        st.subheader("Matching")
+        st.caption(
+            "This page shows trials a physician assigned to this login. "
+            "It does not search the trial store."
+        )
+        _use_assigned_for_discussion(_render_saved_trials_for_login())
+        return
     st.subheader("Matching")
     _render_stored_studies()
     st.caption("Search radius lives on this page. It is not a patient fact and it is not filled from the note.")
@@ -2238,18 +2379,16 @@ def _render_matching_body() -> None:
         st.success(f"One trial selected: {kept.trial.nct_id}. Discuss it in the pane below.")
         session = st.session_state.get("visit_session")
         patient_id = _open_patient_id()
-        if (
-            session is not None
-            and getattr(session, "role", "") == "provider"
-            and patient_id
-            and st.button("Save this trial for this patient", key="save_kept_trial_for_patient")
-        ):
-            try:
-                save_kept_trial(session, patient_id, kept.trial)
-            except (AccessDenied, ValueError) as exc:
-                st.error(str(exc))
-            else:
-                st.info(f"Saved {kept.trial.nct_id} for {patient_id}.")
+        if session is not None and getattr(session, "role", "") == "provider":
+            if not patient_id:
+                st.info("Open a patient record before assigning a trial.")
+            elif st.button("Save this trial for this patient", key="save_kept_trial_for_patient"):
+                try:
+                    save_kept_trial(session, patient_id, kept.trial)
+                except (AccessDenied, ValueError) as exc:
+                    st.error(str(exc))
+                else:
+                    st.info(f"Saved {kept.trial.nct_id} for {patient_id}.")
         _render_decision_trace(kept, profile, radius)
         _render_evidence_key(kept, profile, radius)
         _render_selected_readings(kept, summary, ranked)
@@ -2453,6 +2592,11 @@ if _session is None:
     _who = "Not signed in"
 else:
     _who = f"Signed in as {_session.role}: {_session.username}"
+_page_options = PAGE_OPTIONS
+if _session is not None and getattr(_session, "role", "") == "patient":
+    _page_options = tuple(item for item in PAGE_OPTIONS if item != "Matching")
+if st.session_state.get("visit_page") not in _page_options:
+    st.session_state.visit_page = _page_options[0]
 st.markdown(
     f'<div class="cth-brand"><div class="cth-brand-name">Close to Home</div>'
     f'<div class="cth-brand-who">{_who}</div></div>',
@@ -2460,7 +2604,7 @@ st.markdown(
 )
 page = st.radio(
     "Page",
-    PAGE_OPTIONS,
+    _page_options,
     horizontal=True,
     key="visit_page",
 )
@@ -2472,15 +2616,23 @@ if page == PAGE_OPTIONS[0]:
     _render_workspace()
 elif page == PAGE_OPTIONS[1]:
     _render_matching_body()
-    # PAGE — PATIENT VIEW
-    st.subheader("Discuss selected trials")
+    _render_discussion_pane()
+else:
+    _render_about()
+
+# PAGE — PATIENT VIEW
+def _render_discussion_pane() -> None:
     st.caption(
         "A typed question and a spoken question use the same Navigator answer. "
         "The spoken reply uses that answer text. "
         "This pane does not write intake, resolve a conflict, rerank, or change the selection."
     )
     if not st.session_state.selected_trials:
-        st.info("Select one trial on this page before asking a question.")
+        session = st.session_state.get("visit_session")
+        if session is not None and getattr(session, "role", "") == "patient":
+            st.info("A physician has not assigned a trial for this login yet.")
+        else:
+            st.info("Select one trial on this page before asking a question.")
     else:
         chosen = st.session_state.selected_trials[0]
         trial = getattr(chosen, "trial", None)
@@ -2546,6 +2698,4 @@ elif page == PAGE_OPTIONS[1]:
                     )
             elif stored:
                 st.caption("The previous answer belonged to a different trial and is not shown.")
-    # PAGE — ABOUT
-else:
-    _render_about()
+# PAGE — ABOUT
