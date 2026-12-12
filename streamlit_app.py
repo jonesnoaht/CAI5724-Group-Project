@@ -1432,6 +1432,88 @@ def _render_saved_trials_for_login() -> list:
     return rows
 
 
+
+# PAGE — PATIENT VIEW
+def _render_discussion_pane() -> None:
+    st.subheader("Discuss selected trials")
+    st.caption(
+        "A typed question and a spoken question use the same Navigator answer. "
+        "The spoken reply uses that answer text. "
+        "This pane does not write intake, resolve a conflict, rerank, or change the selection."
+    )
+    if not st.session_state.selected_trials:
+        session = st.session_state.get("visit_session")
+        if session is not None and getattr(session, "role", "") == "patient":
+            st.info("A physician has not assigned a trial for this login yet.")
+        else:
+            st.info("Select one trial on this page before asking a question.")
+    else:
+        chosen = st.session_state.selected_trials[0]
+        trial = getattr(chosen, "trial", None)
+        trial_id = getattr(trial, "nct_id", "") or ""
+        if not discussion_allowed([trial_id]):
+            st.info("Select one trial on this page before asking a question.")
+        else:
+            st.markdown(
+                '<div class="cth-section"><span class="cth-section-dot"></span>Voice Input</div>',
+                unsafe_allow_html=True,
+            )
+            st.write("Voice Input supplies a question for this trial only. A denied microphone leaves the typed question usable.")
+            spoken_now = listen_widget()
+            if spoken_now:
+                st.session_state.stt_question = spoken_now
+            st.write(f"Selected trial: {trial_id} — {getattr(trial, 'title', '')}")
+            if st.session_state.get("discussion_trial_id") not in (None, trial_id):
+                st.session_state.discussion_answer = None
+            question_key = f"discussion_question_{trial_id}"
+            spoken = fill_question(st.session_state.get("stt_question") or "")
+            if spoken:
+                st.session_state[question_key] = spoken
+                st.session_state.stt_question = ""
+            question = st.text_input(
+                "Ask about this selected trial",
+                key=question_key,
+                placeholder="What does randomization mean in this study?",
+            )
+            ask_text = st.button("Get answer", key="discussion_get_answer")
+            ask_voice = st.button("Ask spoken question", key="discussion_ask_voice")
+            if ask_text and question.strip():
+                _ask_kept_trial(question.strip(), trial, trial_id, "text", chosen)
+            if ask_voice and question.strip():
+                _ask_kept_trial(question.strip(), trial, trial_id, "voice", chosen)
+                st.session_state.pending_speech = True
+            stored = st.session_state.get("discussion_answer")
+            if (
+                isinstance(stored, dict)
+                and stored.get("trial_id") == trial_id
+                and st.session_state.get("discussion_trial_id") == trial_id
+            ):
+                replay = captioned_replay(stored.get("answer") or "")
+                if st.button("Replay with captions", key=f"replay_{trial_id}"):
+                    st.session_state.pending_speech = True
+                    replay = captioned_replay(stored.get("answer") or "")
+                if st.session_state.get("pending_speech") and replay["spoken"]:
+                    components.html(synthesis_html(replay["spoken"]), height=0)
+                    st.session_state.pending_speech = False
+                sac_ui.card(title="Answer", description=replay["captions"] or stored.get("answer") or "", color="primary")
+                if replay["captions"]:
+                    st.write("Captions: " + replay["captions"])
+                elif replay["status"] == "gap":
+                    st.caption("No checked answer is stored to replay.")
+                for source in stored.get("sources") or []:
+                    st.caption(f"Source: {source[:200]}")
+                if stored.get("failed"):
+                    st.caption("Navigator did not return an answer. Retry the question.")
+                if stored.get("missing"):
+                    sac_ui.alert(
+                        "Missing information",
+                        description="I don't have enough information to answer that from the selected trial. Please ask the care team.",
+                        color="warning",
+                    )
+            elif stored:
+                st.caption("The previous answer belonged to a different trial and is not shown.")
+# PAGE — ABOUT
+
 def _render_workspace() -> None:
     if st.session_state.get("visit_session") is None:
         st.info("Sign in with the patient login or the provider login in the sidebar.")
@@ -2620,82 +2702,3 @@ elif page == PAGE_OPTIONS[1]:
 else:
     _render_about()
 
-# PAGE — PATIENT VIEW
-def _render_discussion_pane() -> None:
-    st.caption(
-        "A typed question and a spoken question use the same Navigator answer. "
-        "The spoken reply uses that answer text. "
-        "This pane does not write intake, resolve a conflict, rerank, or change the selection."
-    )
-    if not st.session_state.selected_trials:
-        session = st.session_state.get("visit_session")
-        if session is not None and getattr(session, "role", "") == "patient":
-            st.info("A physician has not assigned a trial for this login yet.")
-        else:
-            st.info("Select one trial on this page before asking a question.")
-    else:
-        chosen = st.session_state.selected_trials[0]
-        trial = getattr(chosen, "trial", None)
-        trial_id = getattr(trial, "nct_id", "") or ""
-        if not discussion_allowed([trial_id]):
-            st.info("Select one trial on this page before asking a question.")
-        else:
-            st.markdown(
-                '<div class="cth-section"><span class="cth-section-dot"></span>Voice Input</div>',
-                unsafe_allow_html=True,
-            )
-            st.write("Voice Input supplies a question for this trial only. A denied microphone leaves the typed question usable.")
-            spoken_now = listen_widget()
-            if spoken_now:
-                st.session_state.stt_question = spoken_now
-            st.write(f"Selected trial: {trial_id} — {getattr(trial, 'title', '')}")
-            if st.session_state.get("discussion_trial_id") not in (None, trial_id):
-                st.session_state.discussion_answer = None
-            question_key = f"discussion_question_{trial_id}"
-            spoken = fill_question(st.session_state.get("stt_question") or "")
-            if spoken:
-                st.session_state[question_key] = spoken
-                st.session_state.stt_question = ""
-            question = st.text_input(
-                "Ask about this selected trial",
-                key=question_key,
-                placeholder="What does randomization mean in this study?",
-            )
-            ask_text = st.button("Get answer", key="discussion_get_answer")
-            ask_voice = st.button("Ask spoken question", key="discussion_ask_voice")
-            if ask_text and question.strip():
-                _ask_kept_trial(question.strip(), trial, trial_id, "text", chosen)
-            if ask_voice and question.strip():
-                _ask_kept_trial(question.strip(), trial, trial_id, "voice", chosen)
-                st.session_state.pending_speech = True
-            stored = st.session_state.get("discussion_answer")
-            if (
-                isinstance(stored, dict)
-                and stored.get("trial_id") == trial_id
-                and st.session_state.get("discussion_trial_id") == trial_id
-            ):
-                replay = captioned_replay(stored.get("answer") or "")
-                if st.button("Replay with captions", key=f"replay_{trial_id}"):
-                    st.session_state.pending_speech = True
-                    replay = captioned_replay(stored.get("answer") or "")
-                if st.session_state.get("pending_speech") and replay["spoken"]:
-                    components.html(synthesis_html(replay["spoken"]), height=0)
-                    st.session_state.pending_speech = False
-                sac_ui.card(title="Answer", description=replay["captions"] or stored.get("answer") or "", color="primary")
-                if replay["captions"]:
-                    st.write("Captions: " + replay["captions"])
-                elif replay["status"] == "gap":
-                    st.caption("No checked answer is stored to replay.")
-                for source in stored.get("sources") or []:
-                    st.caption(f"Source: {source[:200]}")
-                if stored.get("failed"):
-                    st.caption("Navigator did not return an answer. Retry the question.")
-                if stored.get("missing"):
-                    sac_ui.alert(
-                        "Missing information",
-                        description="I don't have enough information to answer that from the selected trial. Please ask the care team.",
-                        color="warning",
-                    )
-            elif stored:
-                st.caption("The previous answer belonged to a different trial and is not shown.")
-# PAGE — ABOUT
