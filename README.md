@@ -82,3 +82,13 @@ Find matching trials uses the saved store. The Matching page includes a paginate
 Discussion of the one kept trial has a text question and a voice question. Speech recognition fills the editable question. Both paths use the same answer call. Browser speech synthesis speaks the answer, and the page shows that text and its sources. Voice cannot edit records, flags, or the kept selection. The text path still works if the microphone is denied.
 
 Partial in this checkout: FHIR and C-CDA intake, a private Qdrant index, prose-criterion labeling, the curator explanation store, pill-bottle photos, visual page retrieval, a full visit export, and TrialGPT or mCODE evaluation numbers.
+
+## UX flow review
+
+The visit review lives in `ux_review/`. It checks the keep gate, invented intake defaults, and contrast. It does not call a model.
+
+```bash
+./.venv/bin/python -m ux_review
+```
+
+Read `ux_review/README.md` before changing patient-facing screens. A blocking finding is a failed change even if the screen looks better.
