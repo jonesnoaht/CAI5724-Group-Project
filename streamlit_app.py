@@ -2684,21 +2684,21 @@ st.markdown(
     f'<div class="cth-brand-who">{_who}</div></div>',
     unsafe_allow_html=True,
 )
-page = st.radio(
-    "Page",
-    _page_options,
-    horizontal=True,
-    key="visit_page",
-)
-st.session_state.page = page
-if not st.session_state.get("visit_session"):
+if _session is None:
     _render_login_forms()
-
-if page == PAGE_OPTIONS[0]:
-    _render_workspace()
-elif page == PAGE_OPTIONS[1]:
-    _render_matching_body()
-    _render_discussion_pane()
 else:
-    _render_about()
+    page = st.radio(
+        "Page",
+        _page_options,
+        horizontal=True,
+        key="visit_page",
+    )
+    st.session_state.page = page
+    if page == PAGE_OPTIONS[0]:
+        _render_workspace()
+    elif page == PAGE_OPTIONS[1]:
+        _render_matching_body()
+        _render_discussion_pane()
+    else:
+        _render_about()
 
