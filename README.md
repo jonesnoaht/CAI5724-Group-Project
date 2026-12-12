@@ -57,7 +57,7 @@ streamlit run streamlit_app.py
 >
 > Publish only `public_demo.py`. It uses 15 fictional patients and 33 trial records. The order and criterion labels are the project's reference examples, independent of the live ranker. Answers use saved fields, straight-line distances and reference counts. There are no accounts, uploads, patient writes or live model calls in this entry point.
 >
-> 1. Use a separate, clean checkout and an unprivileged account with no access to the private patient store, service secrets, or NaviGator keys. Run the following from the repository root in the network namespace of the intended Tailscale node (`nixos-1` in the class setup). Use Python 3.13 and uv.
+> 1. Use a separate, clean checkout and an unprivileged account with no access to the private patient store, service secrets, or NaviGator keys. Run the commands in [Hydrascale](#hydrascale) so they execute in namespace `ns-jonesnoaht` on node `nixos-1`. Use Python 3.13 and uv.
 >
 >    ```bash
 >    uv sync --locked
@@ -71,20 +71,38 @@ streamlit run streamlit_app.py
 > 2. Leave the server running. From a second terminal in the same namespace, check that the health response is `ok`, that the page shows **Public demo**, and that port 10000 is unused. Keep the private app on 8094 and the existing Serve routes on 443 and 8443 private. Never forward the repository directory, class docs or `streamlit_app.py`.
 >
 >    ```bash
->    curl -fsS http://127.0.0.1:8095/_stcore/health
->    tailscale serve status
->    tailscale funnel status
+>    sudo -n hydrascale exec jonesnoaht -- curl -fsS http://127.0.0.1:8095/_stcore/health
+>    sudo -n hydrascale tailscale jonesnoaht -- serve status
+>    sudo -n hydrascale tailscale jonesnoaht -- funnel status
 >    ```
 >
 > 3. When public access is authorized, confirm [Funnel prerequisites](https://tailscale.com/docs/features/tailscale-funnel) including MagicDNS, HTTPS and permission for this node. The following command makes the demo available to anyone on the internet until stopped.
 >
 >    ```bash
->    tailscale funnel --https=10000 http://127.0.0.1:8095
+>    sudo -n hydrascale tailscale jonesnoaht -- funnel --https=10000 http://127.0.0.1:8095
 >    ```
 >
 > 4. Open the printed HTTPS URL on a phone with Tailscale off. Choose CTH-04 and **Discuss this trial**. Ask “Who sponsors this study?” twice, try Replay, deny microphone access and try typing. Switch cases and confirm the old answer clears. Visitors should see no private sign-in, uploads or patient records. Browser speech recognition may use a remote service. Use fictional details only.
 >
-> 5. End the foreground Funnel with Ctrl+C. To remove a remaining route, run `tailscale funnel --https=10000 off`. Check `tailscale funnel status` and verify the external URL has closed before stopping Streamlit. Leave all other routes intact. See the [Funnel command reference](https://tailscale.com/docs/reference/tailscale-cli/funnel).
+> 5. End the foreground Funnel with Ctrl+C. To remove a remaining route, run `sudo -n hydrascale tailscale jonesnoaht -- funnel --https=10000 off`. Check `sudo -n hydrascale tailscale jonesnoaht -- funnel status` and verify the external URL has closed before stopping Streamlit. Leave all other routes intact. See the [Funnel command reference](https://tailscale.com/docs/reference/tailscale-cli/funnel).
+
+## Hydrascale
+
+The class demo node is Hydrascale tailnet `jonesnoaht`, namespace `ns-jonesnoaht`, node `nixos-1` (`100.116.158.55`, `nixos-1.tail3ccf11.ts.net`). That is not the host tailnet `nixos` (`100.95.41.78`).
+
+`hydrascale exec` changes the network namespace only. A bare `tailscale` inside that exec uses the host daemon socket and can print `Logged out` while `nixos-1` is logged in. Status, Serve, and Funnel for this node use `hydrascale tailscale`.
+
+```bash
+sudo -n hydrascale status
+sudo -n hydrascale tailscale jonesnoaht -- status
+sudo -n hydrascale exec jonesnoaht -- ip link set lo up
+sudo -n hydrascale exec jonesnoaht -- /run/current-system/sw/bin/bash -lc 'cd "$1" && exec uv run --locked streamlit run public_demo.py --server.address=127.0.0.1 --server.port=8095 --server.headless=true --server.fileWatcherType=none --client.toolbarMode=minimal --client.showErrorDetails=none --browser.gatherUsageStats=false' _ /path/to/clean-checkout
+sudo -n hydrascale exec jonesnoaht -- curl -fsS http://127.0.0.1:8095/_stcore/health
+sudo -n hydrascale tailscale jonesnoaht -- funnel --https=10000 http://127.0.0.1:8095
+sudo -n hydrascale tailscale jonesnoaht -- funnel --https=10000 off
+```
+
+`/bin/bash` is absent inside the exec. Use `/run/current-system/sw/bin/bash`. The exec keeps the caller’s working directory, so the command must `cd` to the clean checkout. Bring `lo` up before a `127.0.0.1` bind. Do not `tailscale serve reset`. Leave the private app on 8094 and the existing Serve routes on 443 and 8443 unchanged.
 
 ## Git workflow (build locally, push to branch)
 ```bash
