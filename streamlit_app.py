@@ -76,9 +76,11 @@ from src.visit_records.api import (
     AccessDenied,
     list_attachments as list_stored_attachments,
     list_saved_trials,
+    open_attachment as open_stored_attachment,
     save_attachment as store_attachment,
     save_kept_trial,
 )
+from src.visit_records.attachments import ALLOWED_CONTENT_TYPES
 from src.visit_voice import (
     accept_login,
     authenticate,
@@ -1523,72 +1525,190 @@ def _render_discussion_pane() -> None:
 def _render_patient_own_records(session) -> None:
     """This login's saved fields and uploads. Other patients are not listed."""
     patient_id = getattr(session, "patient_id", "") or ""
+    if st.session_state.get("patient_records_bound") != patient_id:
+        for key in (
+            "patient_record_note_text",
+            "patient_record_upload",
+            "patient_record_photo_upload",
+            "patient_record_fhir_upload",
+        ):
+            st.session_state.pop(key, None)
+        st.session_state.patient_records_bound = patient_id
+        st.session_state.patient_note_owner = ""
+        st.session_state.patient_saved_note_text = ""
+        st.session_state.pop("patient_note_saved_token", None)
+        st.session_state.pop("patient_chart_saved_token", None)
     st.subheader("My records")
     st.caption(
-        "These fields and uploads belong to this login. "
-        "Other patients' records are not listed."
+        "The saved profile, stored source attachments, and temporary previews are separate. "
+        "Other patients' records are not listed. "
+        "Uploading or previewing does not change the saved profile."
     )
-    profile = st.session_state.get("profile")
-    if profile is not None:
-        st.write(
-            f"Age: {_shown(profile.age) or 'not provided'} · "
-            f"Sex: {profile.sex or 'not provided'} · "
-            f"Diagnosis: {profile.diagnosis or 'not provided'} · "
-            f"City: {profile.location_city or 'not provided'} · "
-            f"State: {profile.location_state or 'not provided'}"
+    conflict_text = None
+    files = []
+    if not patient_id:
+        st.info("This login has no patient record.")
+    else:
+        try:
+            files = list_stored_attachments(session, patient_id)
+        except AccessDenied:
+            files = None
+        else:
+            parts = []
+            if st.session_state.get("patient_note_owner") == patient_id:
+                parts.append(st.session_state.get("patient_saved_note_text") or "")
+            for item in files:
+                extracted = item.get("extracted_text") or ""
+                if extracted:
+                    parts.append(extracted)
+            conflict_text = "\n".join(part for part in parts if str(part).strip())
+    if files is None:
+        st.warning("Conflict status is not available for this login.")
+        groups = ()
+    else:
+        imported = bool((conflict_text or "").strip())
+        groups = conflict_groups_from_text(conflict_text or "") if imported else ()
+        status = conflict_tab_status(
+            record_imported=imported,
+            conflict_count=len(groups) if imported else None,
         )
-    gold = _active_gold_path()
-    if gold is not None:
-        _render_record_fields(source_record_for_gold_file(gold), editable=False)
-    uploaded = st.file_uploader(
-        "Upload a referral letter, clinic note, or summary",
-        type=["pdf", "txt", "md"],
-        help="The file is stored for this login. Uploading does not fill the saved profile.",
-        key="patient_record_upload",
-    )
-    if uploaded is not None and patient_id:
-        token = f"{uploaded.name}:{getattr(uploaded, 'size', 0)}"
-        if st.session_state.get("patient_upload_token") != token:
-            kind = {
-                ".pdf": "application/pdf",
-                ".txt": "text/plain",
-                ".md": "text/markdown",
-            }.get(Path(uploaded.name).suffix.lower())
-            if kind is None:
-                st.error("This store accepts a PDF or a text note.")
+        if conflict_tab_needs_attention(status):
+            st.warning(status)
+        else:
+            st.write(status)
+    with st.expander("Saved patient profile", expanded=True):
+        profile = st.session_state.get("profile")
+        if profile is not None:
+            st.write(
+                f"Age: {_shown(profile.age) or 'not provided'} · "
+                f"Sex: {profile.sex or 'not provided'} · "
+                f"Diagnosis: {profile.diagnosis or 'not provided'} · "
+                f"City: {profile.location_city or 'not provided'} · "
+                f"State: {profile.location_state or 'not provided'}"
+            )
+        gold = _active_gold_path()
+        if gold is not None:
+            _render_record_fields(source_record_for_gold_file(gold), editable=False)
+        elif profile is None:
+            st.write("No saved profile is open for this login.")
+    st.markdown("**Add a record**")
+    note = st.text_area("Typed note", key="patient_record_note_text")
+    if st.button("Save note as source attachment", key="patient_record_note_save"):
+        body = (note or "").strip()
+        if not body:
+            st.error("The note is empty.")
+        elif not patient_id:
+            st.error("This login has no patient record.")
+        elif "text/plain" not in ALLOWED_CONTENT_TYPES:
+            st.error("This store does not accept a plain-text note.")
+        else:
+            data = body.encode("utf-8")
+            token = f"{patient_id}:{hashlib.sha256(data).hexdigest()}"
+            if st.session_state.get("patient_note_saved_token") == token:
+                st.info("That note is already stored for this login.")
             else:
                 try:
-                    store_attachment(session, patient_id, uploaded.name, kind, uploaded.getvalue())
+                    store_attachment(session, patient_id, "typed-note.txt", "text/plain", data)
                 except (AccessDenied, ValueError) as exc:
                     st.error(str(exc))
                 else:
-                    note_text = ""
-                    if kind == "application/pdf":
-                        reads = compare_pdf_bytes(uploaded.getvalue())
-                        st.session_state.pdf_dual_read = reads
-                        note_text = reads["text_layer"]
-                    else:
-                        note_text = uploaded.getvalue().decode("utf-8", errors="replace")
-                    _store_ingested_note(note_text, vignette_path="")
-                    st.session_state.patient_upload_token = token
+                    st.session_state.patient_note_saved_token = token
+                    st.session_state.patient_note_owner = patient_id
+                    st.session_state.patient_saved_note_text = body
                     st.rerun()
-    if not patient_id:
-        st.info("This login has no patient record.")
-        return
-    try:
-        files = list_stored_attachments(session, patient_id)
-    except AccessDenied:
-        st.info("This login cannot open those records.")
-        return
-    if not files:
-        st.write("No uploaded record is stored for this login.")
-        return
-    st.subheader("Stored uploads")
-    for item in files:
-        name = item.get("original_name") or "uploaded record"
-        size = item.get("byte_size")
-        size_text = f"{size} bytes" if size is not None else "size not stored"
-        st.write(f"{name} — {size_text}")
+    uploaded = st.file_uploader(
+        "Chart file",
+        type=["pdf", "txt", "md"],
+        accept_multiple_files=False,
+        help="Saving stores the file for this login. It does not fill the saved profile.",
+        key="patient_record_upload",
+    )
+    if uploaded is not None and Path(uploaded.name).suffix.lower() == ".pdf":
+        st.caption("Temporary chart preview — not stored until you save it.")
+        _render_pdf_dual_read(compare_pdf_bytes(uploaded.getvalue()))
+    if st.button("Save chart file as source attachment", key="patient_record_chart_save"):
+        if uploaded is None:
+            st.error("Choose a chart file before saving it.")
+        elif not patient_id:
+            st.error("This login has no patient record.")
+        else:
+            kind = {
+                ".pdf": "application/pdf",
+                ".txt": "text/plain",
+                ".md": "text/plain",
+            }.get(Path(uploaded.name).suffix.lower())
+            if kind is None or kind not in ALLOWED_CONTENT_TYPES:
+                st.error("This store accepts a PDF or a text note.")
+            else:
+                data = uploaded.getvalue()
+                token = f"{patient_id}:{uploaded.name}:{hashlib.sha256(data).hexdigest()}"
+                if st.session_state.get("patient_chart_saved_token") == token:
+                    st.info("That chart file is already stored for this login.")
+                else:
+                    try:
+                        store_attachment(session, patient_id, uploaded.name, kind, data)
+                    except (AccessDenied, ValueError) as exc:
+                        st.error(str(exc))
+                    else:
+                        st.session_state.patient_chart_saved_token = token
+                        st.rerun()
+    photo = st.file_uploader(
+        "Photo — temporary preview only",
+        type=["png", "jpg", "jpeg"],
+        accept_multiple_files=False,
+        key="patient_record_photo_upload",
+    )
+    if photo is not None:
+        st.image(photo.getvalue(), caption="Temporary preview — not saved or transcribed")
+    fhir_file = st.file_uploader(
+        "FHIR JSON — temporary preview only",
+        type=["json"],
+        accept_multiple_files=False,
+        key="patient_record_fhir_upload",
+    )
+    if fhir_file is not None:
+        st.caption("Temporary FHIR preview — not saved to your profile")
+        try:
+            payload = json.loads(fhir_file.getvalue().decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            st.error("That file is not valid JSON.")
+        else:
+            kind = payload.get("resourceType") if isinstance(payload, dict) else "not an object"
+            st.write(f"resourceType: {kind or 'missing'}")
+            st.info("Patient-specific fields are withheld. This file is not bound to this login.")
+    with st.expander("Source records and attachments", expanded=False):
+        if files is None:
+            st.info("This login cannot open those records.")
+        elif not files:
+            st.write("No uploaded record is stored for this login.")
+        else:
+            for item in files:
+                name = item.get("original_name") or "uploaded record"
+                size = item.get("byte_size")
+                size_text = f"{size} bytes" if size is not None else "size not stored"
+                st.write(f"{name} — {size_text}")
+                extracted = item.get("extracted_text") or ""
+                if extracted:
+                    st.text(extracted[:2000])
+                if item.get("content_type") == "application/pdf" and patient_id:
+                    try:
+                        raw = open_stored_attachment(session, patient_id, item.get("attachment_id") or "")
+                    except (AccessDenied, LookupError, ValueError):
+                        st.caption("The stored PDF could not be opened for this login.")
+                    else:
+                        _render_pdf_dual_read(compare_pdf_bytes(raw))
+    with st.expander("Conflict report", expanded=False):
+        if not patient_id:
+            st.info("This login has no patient record.")
+        elif files is None:
+            st.info("Conflict status is not available for this login.")
+        elif not groups:
+            st.write("No conflicting age or creatinine mentions are stored for this login.")
+        else:
+            for group in groups:
+                for item in group:
+                    unit = item.fact.unit or ""
+                    st.write(f"{item.fact.value} {unit} — {item.span.text}")
 
 
 def _render_workspace() -> None:

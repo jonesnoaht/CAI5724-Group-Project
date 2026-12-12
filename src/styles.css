@@ -739,3 +739,8 @@ div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
     color: #1B2A4A !important;
     -webkit-text-fill-color: #1B2A4A !important;
 }
+.stFileUploader button[data-testid^="stBaseButton"],
+.stFileUploader button[data-testid^="stBaseButton"] * {
+    color: #1a2a4a !important;
+    -webkit-text-fill-color: #1a2a4a !important;
+}
